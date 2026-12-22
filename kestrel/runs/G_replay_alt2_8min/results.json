@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/tmp/gga",
+  "agent": "agent/agent.py",
+  "games": "off_line",
+  "minutes": 8.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": "local_eval/alt_briefs.json",
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": null,
+  "out": "runs/G_replay_alt2_8min",
+  "agent_env": []
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "off_line": {
+   "n": 1,
+   "mean": 0.2573623559539053,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.2573623559539053,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 2399,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 2399
+   },
+   "elapsed_s": 480.0,
+   "score": 0.2573623559539053,
+   "raw_best": 201,
+   "wall_s": 496.1,
+   "speed": 1.0,
+   "best_by_minute": [
+    67,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+   ],
+   "cadence": {
+    "replies": 2399,
+    "refused": 0,
+    "skipped": 153,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 12.2,
+   "think_ms_p95": 19.7,
+   "think_ms_max": 81.1,
+   "on_time": 1.0
+  }
+ ]
+}

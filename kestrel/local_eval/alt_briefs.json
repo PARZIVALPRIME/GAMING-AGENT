@@ -1,0 +1,10 @@
+{
+ "off_line": {"description": "A racing game. Keep your square over the green track so you do not lose health; grab the blue squares to heal and keep away from the orange ones. You are scored on how long you stay on the track.",
+              "controls": "Space begins the run and begins a new one after you die. Steer with the arrow keys."},
+ "asteroid_capitalist": {"description": "Pilot a ship through hostile space. Shoot down enemy ships to earn dollars, and survive. The dollars are your score.",
+              "controls": "Press the Play button first. Fly with W, A, S, D (or the arrows). The ship aims at the mouse pointer; keep the left button held to shoot. After you lose every life you are back at the menu: press Play again."},
+ "blarglike": {"description": "A turn-based dungeon crawl. Collect nutrients from flowers and batteries for energy, and find the stairs to the next floor before the battery is empty. Score = floor number x nutrients.",
+              "controls": "Any key starts. Each arrow-key press moves one tile (it is ignored while the previous step still animates). Every move costs battery, also into a wall. At 0 battery the run is over and a line of text asks for R: press R to restart."},
+ "cavebots": {"description": "Defend your Core. Dig out of the tunnel, build generators, turrets and bot factories, and survive the mutant waves that come from the east. You are scored on the seconds survived in your best battle.",
+              "controls": "Click PLAY to begin. Left-click a block beside open ground to dig it. Right-click moves the Core. Hover over a building spot or a factory and press Q, W, E or R to build. The arrow keys scroll, and so does resting the pointer at a window edge. When a battle ends click OK and then PLAY."}
+}

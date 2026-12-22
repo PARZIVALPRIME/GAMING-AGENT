@@ -1,0 +1,13 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_lead
+[kestrel] === game 1: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] === game 2: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] === game 3: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=True turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] start: 'click 509 674' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] === game 4: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=True turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] start: 'click 483 674' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}

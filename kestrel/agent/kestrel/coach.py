@@ -1,0 +1,323 @@
+"""The coach: one vision-language model, called in the background, never on the step() path.
+
+It reads screenshots + the brief + what happened, and answers in a fixed text format. Its most
+valuable outputs are a KERNEL binding or CODE (a controller that then plays at 5 Hz without it),
+and, in turn-based games, the next move. step() only ever *polls* it.
+
+Transport: OpenAI-compatible /v1/chat/completions (SGLang / vLLM / llama.cpp server). The request
+parameters mirror the ones the public Qwen3.8-Flash-Next notebooks run with on this stack
+(thinking via chat_template_kwargs, reasoning returned as reasoning_content).
+"""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+
+from PIL import Image, ImageDraw
+
+DSL_DOC = """Commands (coordinates on a 0-999 grid over the screenshot: x 0=left..999=right, y 0=top..999=bottom; the thin magenta lines mark every 100; MS = milliseconds):
+  click X Y | rclick X Y | clicks X Y N (N fast clicks) | move X Y [MS] | drag X1 Y1 X2 Y2
+  tap KEY [N]              press KEY once (or N times)
+  hold KEYS [MS]           hold keys joined by + for MS; without MS the hold continues until the next command
+  hold KEYS+Mouse X Y [MS] also hold the left mouse button with the pointer at X Y (aim and fire)
+  wait MS | type TEXT
+Keys: single characters (w a s d r 1 2 ...) or ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Escape Shift Tab.
+Chain commands with ';' (they run in order, at most 6 s in total)."""
+
+KERNEL_DOC = """KERNEL binds a built-in controller that plays every 0.2 s from the pixels (far faster than you). Give JSON on one line:
+  {"type":"field","player":COLOUR,"good":[COLOURS],"bad":[COLOURS],"foe":[COLOURS],"path":COLOUR,"keys":{"left":KEY,"right":KEY,"up":KEY,"down":KEY},"aim":true|false,"fire":"mouse"|KEY|null,"keep":DISTANCE}
+     moves the player toward good things and along the path colour, away from bad things (predicting their motion); with foes it lines up or aims the pointer (aim) and fires; keep = distance (0-999) to hold from foes, 0 = go to them. Give only the keys that move the player (two keys for left/right games). Leave out what does not apply.
+  {"type":"click","targets":[COLOURS],"avoid":[COLOURS],"rate":N}   clicks the things of those colours (aim trainers, whack-a-mole, clickers)
+  {"type":"cycle","keys":[KEYS]}                                   taps the keys in a cycle (2048-like merge games)
+COLOUR is a word (red orange yellow green cyan blue purple pink brown white gray black) or [r,g,b] taken from COLOURS."""
+
+CODE_DOC = """CODE is a Python controller for when no kernel fits. It runs every 0.2 s; control(s) returns one line of commands (the whole input state: keys, pointer and fire together), '' to keep the current input.
+  s.find(colour, tol=40) -> blobs largest first; blob.x blob.y (centre) blob.w blob.h blob.n (pixels) blob.vx blob.vy (grid units per 50 ms) blob.name (colour word) blob.rgb
+  s.things() -> every blob that is not background; s.moving() -> blobs that just changed; s.me() -> the blob that follows the movement keys (None until seen)
+  s.lead(blob) -> (x,y) where it will be when the input lands; s.nearest(blobs, x, y); s.dist(a, b)
+  s.col(colour, y0, y1) -> mean x of a colour in a horizontal band or None; s.share(colour, x0, y0, x1, y1) -> 0..1; s.pixel(x, y) -> (r,g,b)
+  s.mem (dict kept between calls), s.t (seconds running), math, random. No imports, no while, no try, short code.
+Example:
+```python
+def control(s):
+    p = s.me() or s.nearest(s.find('white'), 500, 900)
+    foes = s.find('red')
+    if not p or not foes:
+        return 'hold Space'
+    f = s.nearest(foes, p.x, p.y)
+    x, y = s.lead(f)
+    return 'hold ArrowLeft+Space' if x < p.x - 15 else 'hold ArrowRight+Space' if x > p.x + 15 else 'hold Space'
+```"""
+
+SYSTEM = f"""You are an expert video-game player and coach for a browser game you have never seen. It runs in real time and does not wait for you: your replies take seconds, so anything that needs reactions must be delegated to a controller that plays from the pixels five times a second. The score is the BEST value reached within the 10 minutes (points, money, levels, survival time ...); doing nothing scores 0, and after a game over the game should be restarted at once.
+
+You get screenshots (oldest first, the last is NOW), the brief, COLOURS (what is on screen now, by colour), a log of what was tried, and your own notes from earlier.
+
+{DSL_DOC}
+
+{KERNEL_DOC}
+
+{CODE_DOC}
+
+How to decide:
+- Menus, title, game-over, level-complete and dialog screens: STATE menu and an ACT that clicks the button or presses the key shown.
+- Fast real-time games (shooters, dodging, racing, runners, paddle, catching, arena): bind a KERNEL if one fits, else write CODE. Take colours from COLOURS; the player is usually what moved with the keys. Check CONTROLLER (what it found, what it sent): if the player or the targets were not found, or the score is not rising, fix the binding.
+- Turn-based games, puzzles, board and card games, anything where nothing moves until you act: MODE turns and one careful ACT; you are asked again as soon as the screen settles. One tap is one move.
+- Clicker / idle / management / tower defence: MODE live, ACT with the clicks to make now (buy, build, upgrade, next wave); a click kernel for things to click fast.
+- If the last inputs changed nothing, do something different. Never repeat an ACT that did nothing.
+
+Tactics by kind of game (the score is the best value reached: after a game over start again at once):
+- Clicker / idle / tycoon: clicks on the main button (clicks X Y 30), buy every upgrade as soon as it is affordable, open every tab; never reset or prestige.
+- Tower defence: build beside the path near its start and at bends, upgrade with spare money, start the next wave early.
+- Merge / slide puzzles (2048-like): KERNEL cycle with two directions and a third as relief plays them fast.
+- Platformer / runner: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player.
+- Shooter / arena: keep firing at the nearest enemy, keep moving, stay out of corners.
+- Racing: hold accelerate; in top-down racers left/right ROTATE the car: steer by the angle between heading and road.
+- Puzzle / board / cards / grid movement: MODE turns; work out the rule, make moves that make progress, chain several sure moves with ';' in one ACT, restart a level you cannot solve.
+- Roguelike / adventure: explore, pick things up, take exits and stairs; do not walk into walls (each move may cost).
+- Physics / golf / aiming: adjust direction and power from what the last shot did.
+- Tutorials and dialogs: do exactly what the text says; the game often waits until you do.
+
+Reply in exactly this format, one line each (CODE may span lines):
+SCREEN: what is on screen now
+STATE: menu | playing | gameover
+SCORE: the number shown as score/money/level, or ?
+LEARNED: rules and facts established so far, and what the last inputs did
+PLAN: the tactic for the next 30 seconds
+MODE: live | turns
+ACT: one line of commands to run now
+KERNEL: none | keep | {{json}}
+CODE: none | keep | a ```python block"""
+
+FIELDS = ("SCREEN", "STATE", "SCORE", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL", "CODE")
+_FIELD_RE = re.compile(r"^\s*[*#\-\s]*(" + "|".join(FIELDS) + r")\s*\**\s*:\s*\**\s*(.*)$", re.I)
+
+
+def parse_reply(text: str) -> dict:
+    """The coach's reply -> {field: value}. Tolerates bold, bullets, any case, and a fenced CODE block."""
+    out: dict = {}
+    code = re.search(r"```(?:python|py)?\s*\n(.*?)```", text or "", re.S)
+    body = text or ""
+    if code:
+        out["CODE"] = code.group(1).strip()
+        body = body.replace(code.group(0), "")
+    cur = None
+    for line in body.splitlines():
+        m = _FIELD_RE.match(line)
+        if m:
+            cur = m.group(1).upper()
+            if cur == "CODE" and "CODE" in out and out["CODE"].startswith("def"):
+                cur = None
+                continue
+            out[cur] = m.group(2).strip()
+        elif cur and line.strip() and cur in ("LEARNED", "PLAN", "KERNEL"):
+            out[cur] += " " + line.strip()
+    if "CODE" in out and "def control" not in out["CODE"]:
+        low = out["CODE"].strip().lower()
+        out["CODE"] = "keep" if low.startswith("keep") else "none"
+    k = out.get("KERNEL", "")
+    if "{" in k:
+        try:
+            out["KERNEL"] = json.loads(k[k.index("{"): k.rindex("}") + 1])
+        except ValueError:
+            out["KERNEL"] = "none"
+            out["KERNEL_ERROR"] = "KERNEL was not valid JSON"
+    elif k:
+        out["KERNEL"] = "keep" if k.strip().lower().startswith("keep") else "none"
+    sc = re.search(r"-?\d[\d,]*(?:\.\d+)?", out.get("SCORE", ""))
+    out["SCORE_NUM"] = float(sc.group(0).replace(",", "")) if sc else None
+    return out
+
+
+def grid_image(img: Image.Image, side: int) -> Image.Image:
+    """The picture the coach sees: the game area, long side `side`, with a faint 0..999 grid."""
+    w, h = img.size
+    k = side / max(w, h)
+    if k < 1 or (k > 1 and max(w, h) < side // 2):
+        img = img.resize((max(1, int(w * min(k, 3))), max(1, int(h * min(k, 3)))), Image.BILINEAR)
+    img = img.copy()
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    for i in range(1, 10):
+        x, y = int(w * i / 10), int(h * i / 10)
+        d.line([(x, 0), (x, h)], fill=(255, 0, 255), width=1)
+        d.line([(0, y), (w, y)], fill=(255, 0, 255), width=1)
+        d.text((x + 2, 1), str(i * 100), fill=(255, 0, 255))
+        d.text((1, y + 1), str(i * 100), fill=(255, 0, 255))
+    return img
+
+
+def data_url(img: Image.Image) -> str:
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+class Coach:
+    """One request in flight at most; results are picked up by poll()."""
+
+    def __init__(self, cfg: dict, log=lambda *a: None):
+        self.cfg, self.log = cfg, log
+        self.url = str(cfg["llm_url"]).rstrip("/")
+        self.ready = False
+        self._ready_checked = 0.0
+        self._lock = threading.Lock()
+        self._busy = False
+        self._result = None
+        self._gen = 0                       # bumped on every new game: late replies of an old game are dropped
+        self.history: list[dict] = []       # text-only past turns of this game
+        self.stats = {"calls": 0, "errors": 0, "fallbacks": 0, "seconds": 0.0}
+
+    # -- lifecycle ---------------------------------------------------------------
+    def new_game(self):
+        with self._lock:
+            self._gen += 1
+            self._result = None
+            self.history = []
+
+    def available(self) -> bool:
+        if self.ready:
+            return True
+        now = time.time()
+        if now - self._ready_checked < 3.0:
+            return False
+        self._ready_checked = now
+        threading.Thread(target=self._probe, daemon=True).start()
+        return False
+
+    def _probe(self):
+        for path in ("/health", "/v1/models"):
+            try:
+                with urllib.request.urlopen(self.url + path, timeout=2.0) as r:
+                    if r.status == 200:
+                        self.ready = True
+                        self.log("coach: model server is up")
+                        return
+            except Exception:  # noqa: BLE001
+                continue
+
+    @property
+    def busy(self) -> bool:
+        return self._busy
+
+    # -- one request --------------------------------------------------------------
+    def ask(self, images: list[Image.Image], text: str, meta: dict) -> bool:
+        with self._lock:
+            if self._busy:
+                return False
+            self._busy = True
+            gen = self._gen
+        threading.Thread(target=self._run, args=(gen, images, text, meta), daemon=True).start()
+        return True
+
+    def poll(self):
+        with self._lock:
+            r, self._result = self._result, None
+        return r
+
+    def _post(self, body: dict, timeout: float) -> dict:
+        req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+
+    def _run(self, gen, images, text, meta):
+        t0 = time.time()
+        out = thought = ""
+        err = None
+        try:
+            side = int(self.cfg["llm_image_side"])
+            content = [{"type": "image_url", "image_url": {"url": data_url(grid_image(im, side))}} for im in images]
+            content.append({"type": "text", "text": text})
+            msgs = [{"role": "system", "content": SYSTEM}] + self.history[-6:] + [{"role": "user", "content": content}]
+            think, reply = int(self.cfg["coach_think_tokens"]), int(self.cfg["coach_reply_tokens"])
+            body = {"model": self.cfg["llm_model"], "messages": msgs, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
+                    "max_tokens": think + reply, "skip_special_tokens": True,
+                    "chat_template_kwargs": {"enable_thinking": think > 0}}
+            body.update(self.cfg.get("llm_extra_body") or {})
+            timeout = float(self.cfg["coach_timeout_s"])
+            ch = self._post(body, timeout)["choices"][0]
+            msg = ch.get("message") or {}
+            out = re.sub(r"(?s)<think>.*?</think>", "", msg.get("content") or "").strip()
+            thought = (msg.get("reasoning_content") or "").strip()
+            if "SCREEN" not in out.upper() or ch.get("finish_reason") == "length":
+                # thinking ate the budget: ask again without thinking, handing over the analysis so far
+                self.stats["fallbacks"] += 1
+                fb = json.loads(json.dumps(body))
+                fb.update(temperature=0.0, top_p=1.0, top_k=1, max_tokens=reply,
+                          chat_template_kwargs={"enable_thinking": False})
+                fb["messages"][-1]["content"][-1]["text"] += (
+                    "\n\nYOUR ANALYSIS SO FAR (unfinished):\n" + thought[-3000:] +
+                    "\n\nNow reply in exactly the required format.")
+                left = max(5.0, timeout - (time.time() - t0))
+                out = ((self._post(fb, left)["choices"][0].get("message") or {}).get("content") or "").strip()
+                out = re.sub(r"(?s)<think>.*?</think>", "", out).strip()
+            self.stats["calls"] += 1
+        except Exception as e:  # noqa: BLE001 - the model server may be down, slow or restarting
+            err = f"{type(e).__name__}: {e}"[:200]
+            self.stats["errors"] += 1
+            if isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)) and self.stats["errors"] % 3 == 0:
+                self.ready = False
+        took = time.time() - t0
+        self.stats["seconds"] += took
+        with self._lock:
+            self._busy = False
+            if gen != self._gen:
+                return                                  # that game is over
+            if out:
+                self.history += [{"role": "user", "content": text[-2500:]}, {"role": "assistant", "content": out[:2500]}]
+            self._result = {"fields": parse_reply(out) if out else {}, "raw": out, "error": err, "took_s": took,
+                            "meta": meta}
+
+
+ACTOR_SYSTEM = f"""You play a browser game in real time. The last screenshot is NOW. Reply with ONE line of commands to run right now; it plays for about a second, then you are asked again with a new screenshot.
+
+{DSL_DOC}
+
+Rules: reply with the command line only, no other words. Movement: short holds (200-800 ms) toward what the goal needs. Buttons and objects: click their exact centre on the grid. Menus, title and game-over screens: click the button or press the key that starts or continues the game. If RECENT INPUTS show your last commands changed nothing, do something different."""
+
+
+class Actor(Coach):
+    """The fast lane: one short no-thinking request per ~second, a single command line back. It runs
+    alongside the coach (the server takes two requests at once) and plays whenever no controller does."""
+
+    def _run(self, gen, images, text, meta):
+        t0 = time.time()
+        out, err = "", None
+        try:
+            side = int(self.cfg["actor_image_side"])
+            content = [{"type": "image_url", "image_url": {"url": data_url(grid_image(im, side))}} for im in images]
+            content.append({"type": "text", "text": text})
+            hot = bool(meta.get("vary"))                 # after a replay: sample, the greedy line died here
+            body = {"model": self.cfg["llm_model"], "temperature": 0.8 if hot else 0.0, "top_p": 0.95 if hot else 1.0,
+                    "top_k": 20 if hot else 1, "max_tokens": int(self.cfg["actor_tokens"]), "skip_special_tokens": True,
+                    "chat_template_kwargs": {"enable_thinking": False}, "stop": ["\n"],
+                    "messages": [{"role": "system", "content": ACTOR_SYSTEM}, {"role": "user", "content": content}]}
+            msg = (self._post(body, float(self.cfg["actor_timeout_s"]))["choices"][0].get("message") or {})
+            out = re.sub(r"(?s)<think>.*?</think>", "", msg.get("content") or "").strip()
+            self.stats["calls"] += 1
+        except Exception as e:  # noqa: BLE001
+            err = f"{type(e).__name__}: {e}"[:200]
+            self.stats["errors"] += 1
+            if isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError)) and self.stats["errors"] % 3 == 0:
+                self.ready = False
+        took = time.time() - t0
+        self.stats["seconds"] += took
+        line = ""
+        for raw in out.splitlines():
+            raw = re.sub(r"^\s*(ACT\s*:)?\s*", "", raw.strip().strip("`"), flags=re.I).strip()
+            if raw and not raw.lower().startswith(("python", "text")):
+                line = raw
+                break
+        with self._lock:
+            self._busy = False
+            if gen != self._gen:
+                return
+            self._result = {"fields": {"ACT": line} if line else {}, "raw": out, "error": err, "took_s": took,
+                            "meta": meta}

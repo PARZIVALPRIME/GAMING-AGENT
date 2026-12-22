@@ -1,0 +1,87 @@
+{
+  "comment": "GGA public dataset. Derived from the host registry; lists only the games this build carries.",
+  "default_viewport": [
+    1600,
+    1000
+  ],
+  "default_minutes": 10,
+  "games": {
+    "asteroid_capitalist": {
+      "title": "Asteroid Capitalist",
+      "genre": "Action",
+      "description": "Fly home through a lawless solar system, destroying rival ships while staying alive. Score is the dollars earned from kills; maximize it.",
+      "controls": "Click Play to start. Use WASD or arrow keys to fly, move the mouse to aim, and hold the left mouse button to fire continuously (a click fires one shot). When the last life is lost the menu returns; click Play again.",
+      "split": "public",
+      "published": true,
+      "entry": "Action/asteroid-capitalist/web_build/dist/index.html",
+      "scoring": {
+        "metric": "dollars",
+        "direction": "maximize",
+        "reference": 5760
+      },
+      "host_split": "public",
+      "leaderboard": "public"
+    },
+    "blarglike": {
+      "title": "Blarglike: Ascend. Detonate. Bloom.",
+      "genre": "Adventure",
+      "description": "Traverse a turn-based dungeon, gathering nutrients from flowers and batteries for power, and take the stairs down before the battery runs out. Score is the current floor number times the nutrients gathered.",
+      "controls": "Press any key to begin; use the arrow keys for one grid step per press (presses made while a step is still animating are ignored). Every move, including bumping a wall, costs battery. When the battery reaches 0 the run ends: a small line of text, '== MISSION SUCCESS == Press 'R' to restart! ==', appears at the left edge; press R to play again.",
+      "split": "public",
+      "published": true,
+      "entry": "Adventure/blarglike/web_build/index.html",
+      "scoring": {
+        "metric": "score",
+        "direction": "maximize",
+        "reference": 902,
+        "floor": 1
+      },
+      "host_split": "public",
+      "leaderboard": "public"
+    },
+    "cavebots": {
+      "title": "Cavebots",
+      "genre": "Strategy",
+      "split": "public",
+      "published": true,
+      "entry": "Strategy/cavebots/web_build/index.html",
+      "viewport": [
+        1600,
+        900
+      ],
+      "comment": "Ebitengine scales its 960x540 screen to fill the window; 1600x900 is exactly 16:9, so the 1600x1000 default's 50 px letterbox bars go away (a pointer resting in a bar edge-scrolls the camera).",
+      "scoring": {
+        "metric": "survival_seconds",
+        "direction": "maximize",
+        "reference": 600,
+        "provisional": false,
+        "reference_provenance": "Episode length, measured 2026-11-04: a 10-minute episode is 600 s of game time and the battle clock runs 1:1 with it at every difficulty (seconds = creepBaseLevel / creepsEvolutionRate). PLAY clicked by the first reply (0.40 s of episode time) starts the battle clock at 0.65 s, so a perfect survivor reads 599 (0.998). A won battle (the mutant base destroyed) reads 600. Replaces the Organizer human-reference sheet value (Final Kaggle Games, 2026-10-06: 900 s; the human Core survived the whole 15-minute recording, session_20260929_120630), which a 10-minute episode cannot reach."
+      },
+      "description": "Dig out from your Core's tunnel, build generators, turrets and bot factories, and hold off the growing mutant attacks from the east. Score is the number of whole seconds your Core survives in your best single battle: the clock starts when PLAY opens the battle, and a battle started after a defeat counts from 0 again. Destroying the mutant base wins the battle and counts as surviving the whole 10-minute episode (600 s).",
+      "controls": "Click PLAY. Left-click a block next to open ground to dig it; right-click to move the Core; hover a building spot or a factory and press Q, W, E or R to build. Arrow keys scroll. After a battle click OK, then PLAY. A pointer resting at a window edge scrolls the camera.",
+      "host_split": "public",
+      "leaderboard": "public"
+    },
+    "off_line": {
+      "title": "Off Line",
+      "genre": "Racing",
+      "description": "Stay on the green line to preserve health, collect blue healing squares, and avoid orange squares. Score is time spent on the line.",
+      "controls": "Press Space to start, and again after dying; use the arrow keys to steer. The playfield is the square in the centre of the frame.",
+      "split": "public",
+      "published": true,
+      "entry": "Racing/off-line/web_build/src/index.html",
+      "scoring": {
+        "metric": "score",
+        "direction": "maximize",
+        "reference": 781
+      },
+      "viewport": [
+        640,
+        640
+      ],
+      "comment": "Fixed 512x512 canvas, centred; a 640x640 viewport shows it at native size instead of 0.6x (survey 2026-09-11). script.js changed 2026-10-08: the course comes from its own generator, seeded with 20260927 and reset every attempt, so every attempt and episode meets the same squares; a collected potion no longer respawns early. Reference 781 was measured on the original random course.",
+      "host_split": "public",
+      "leaderboard": "public"
+    }
+  }
+}

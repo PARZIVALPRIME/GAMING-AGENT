@@ -1,0 +1,54 @@
+# Kestrel — reflex-first agent for the Generalist Gaming Agent competition
+
+Everything here was written against the harness source in `../generalist-gaming-agent/gga/` (API 1.3).
+
+| Path | What it is |
+|---|---|
+| `REPORT.md` | What was learned, the strategy, the 2-month plan, the risks. Start here. |
+| `kestrel_submission.ipynb` | The Kaggle notebook (coach on). Generated; do not edit by hand. |
+| `kestrel_submission_reflex.ipynb` | The same agent with no model at all (needs only the competition data). |
+| `build_notebook.py` | Builds both notebooks from `agent/`. |
+| `agent/agent.py`, `agent/kestrel/` | The agent: `core` (orchestrator), `vis` (pixels), `brief` (reads the brief), `act` (commands to harness programs), `kernels` (controllers, MPC planner, sandbox), `coach` (model client), `cfg` (switches). |
+| `local_eval/run_eval.py` | Plays games headless the way the evaluation service does, with scores. |
+| `local_eval/readers_local.py` | Stand-in score readers for 3 of the 4 sample games (cavebots has none). |
+| `local_eval/compare.py` | Paired comparison of two configurations with intervals. |
+| `local_eval/test_agent.py` | Offline checks: DSL fuzz against the harness validator, hostile observations, parser, sandbox. |
+| `local_eval/mock_llm.py` | A scripted stand-in model server, to test everything around the model without a GPU. |
+| `local_eval/alt_briefs.json` | Reworded briefs for the sample games (wording-robustness test). |
+| `runs/` | Results of the measurements quoted in `REPORT.md`. |
+
+## Local evaluation
+
+Needs Python 3.11+ with `playwright==1.60.0`, `pillow`, `numpy` (and `opencv-python`: optional, but perception is about twice as fast with it), plus Chromium (`playwright install chromium`, or the dataset's `kit/browsers`). On Python 3.10, or without `greenlet`, `local_eval/compat/` is used automatically.
+
+```bash
+# from this folder; H = the dataset root
+H=../generalist-gaming-agent
+
+python local_eval/test_agent.py --harness $H                      # offline checks, about a minute
+
+# reflex layers only, sample games, identity hidden, 3 seeds, 10-minute games as in the competition
+KESTREL_SET=use_llm=false python local_eval/run_eval.py --harness $H --agent agent/agent.py \
+    --games all --repeats 3 --blind --out runs/reflex
+
+# reworded briefs (nothing may depend on the sample games' exact text)
+KESTREL_SET=use_llm=false python local_eval/run_eval.py --harness $H --agent agent/agent.py \
+    --games all --blind --alt-briefs local_eval/alt_briefs.json --out runs/reflex_alt
+
+# ablate one component, then compare with intervals
+KESTREL_SET=use_llm=false,use_lead=false python local_eval/run_eval.py --harness $H --agent agent/agent.py \
+    --games all --repeats 3 --blind --out runs/no_lead
+python local_eval/compare.py runs/no_lead/results.json runs/reflex/results.json
+
+# with a model: start any OpenAI-compatible server, then
+KESTREL_SET='llm_url="http://127.0.0.1:8001",llm_model="flashnext"' python local_eval/run_eval.py ...
+# plumbing only, no GPU:  python local_eval/mock_llm.py --port 8001 &
+```
+
+`--latency-ms 30` emulates the relay between the two Kaggle containers; `--minutes 2` shortens games; `--lenient` keeps playing after a decision over 90 s (the service ends the game there, and so does `run_eval.py` by default).
+
+To add open games to the pool: put the build under `assets/` of a copy of the dataset, add an entry to its `games.json` (`"published": false`, so identity is withheld), and pass a reader with `--extra-readers` (see `readers_local.install`).
+
+## Submitting
+
+Upload `kestrel_submission.ipynb`; attach the competition data, `dfranzen/pennyroyal-v253`, `dfranzen/intel-qwen3.8-flash-next-w4a16-autoround` and `dfranzen/albucino-qwen3-8-flash-next-drafter`; RTX Pro 6000; internet off; Save & Run All; submit that version. Switches are in the CONFIG cell. The reflex variant needs only the competition data and no GPU.

@@ -1,0 +1,104 @@
+{
+	"textures": [
+		{
+			"image": "ships.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 297,
+				"h": 297
+			},
+			"scale": 0.7,
+			"frames": [
+				{
+					"filename": "spaceShips_005.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 239,
+						"h": 211
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 239,
+						"h": 211
+					},
+					"frame": {
+						"x": 5,
+						"y": 5,
+						"w": 239,
+						"h": 211
+					}
+				},
+				{
+					"filename": "spaceShips_003.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 70,
+						"h": 66
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 70,
+						"h": 66
+					},
+					"frame": {
+						"x": 5,
+						"y": 226,
+						"w": 70,
+						"h": 66
+					}
+				},
+				{
+					"filename": "spaceShips_001.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 74,
+						"h": 56
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 74,
+						"h": 56
+					},
+					"frame": {
+						"x": 85,
+						"y": 226,
+						"w": 74,
+						"h": 56
+					}
+				},
+				{
+					"filename": "playerShip2_green.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 78,
+						"h": 53
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 78,
+						"h": 53
+					},
+					"frame": {
+						"x": 169,
+						"y": 226,
+						"w": 78,
+						"h": 53
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://www.codeandweb.com/texturepacker",
+		"version": "3.0",
+		"smartupdate": "$TexturePacker:SmartUpdate:8f7fdf3865388be98bef7fd76120e708:ffe5b3c2246e96d7d0b0fe74e2c58c00:78154fe33c5dfc8c7f67f0a3677ac0ac$"
+	}
+}

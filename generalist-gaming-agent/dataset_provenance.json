@@ -1,0 +1,15 @@
+{
+  "split": "public",
+  "complete": true,
+  "games": 4,
+  "sample_games": [
+    "asteroid_capitalist",
+    "blarglike",
+    "cavebots",
+    "off_line"
+  ],
+  "pinned_browser": null,
+  "harness_commit": "5069720c6bd5b522081fedc2257be4952b14ae92",
+  "harness_dirty": false,
+  "harness_describe": "v0.1.3-266-g5069720"
+}

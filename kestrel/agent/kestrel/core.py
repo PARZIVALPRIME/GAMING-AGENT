@@ -1,0 +1,893 @@
+"""KestrelAgent: reflex first, model in the background.
+
+Three clocks, strictly separated:
+  * 5 Hz  - step(): decode, perceive, let a controller (or the starter / explorer) pick the input,
+            reply within ~85 ms so the reply lands on the very next grid point. Never waits for a model.
+  * ~0.1 Hz - the coach (a VLM, in a thread): understands the game, binds a kernel or writes code,
+            plays turn-based games move by move. Its replies are polled, never awaited.
+  * per attempt - the starter remembers which input left which waiting screen and replays it the
+            moment that screen is back (restart without a model call).
+
+Harness facts this relies on (gga/game.py, gga/inputs.py, gga/protocol.py; API 1.3):
+  * a reply takes effect at the first grid point after it arrives; within ~130 ms that is the next one;
+  * the next observation is that grid point; its image is drawn BEFORE the reply's inputs;
+  * skip keeps the running program; any other reply replaces it; an open hold lasts 10 s at most;
+  * one Agent plays all games: elapsed_s dropping (or equal with an empty last_action) is a new game;
+  * last_action.dropped codes reload/relaunch mean the game restarted from its start;
+  * a decision over 90 s ends the game; an exception plays skip. step() here cannot do either.
+"""
+from __future__ import annotations
+
+import importlib
+import math
+import os
+import random
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+from . import act, cfg as cfgmod, vis
+from .brief import Brief
+from .coach import Actor, Coach
+from .kernels import S, CodeController, Controller, FieldKernel, make_kernel, DIRS
+
+GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
+BUTTON_POINTS = [(500, 620), (500, 500), (500, 750), (500, 400), (500, 880)]
+
+
+class Game:
+    """Everything remembered about the game being played (reset on every new game)."""
+
+    def __init__(self, info: dict, cfg: dict, size: tuple[int, int]):
+        self.brief = Brief(info.get("description"), info.get("controls"))
+        self.W, self.H = size
+        self.box_view = None                 # game area in view pixels
+        self.mapper = act.Mapper(self.W, self.H)
+        self.s = S()
+        self.view = self.prev_view = None
+        self.sig = None
+        self.t = 0.0
+        self.steps = 0
+        self.lag = 4.0                        # frames from the observed frame to the reply's effect (EMA)
+        self.sent_frame = None
+        self.delta = 0.0
+        self.frozen_s = 0.0
+        self.phase = "start"
+        # the brief's own start inputs first, then the usual ones; '@button' may be tried on several candidates
+        generic = (["@button", "@button", "tap Space", "tap Enter", "@button", "click 500 500"] if self.brief.pointer
+                   else GENERIC_STARTS + ["@button", "@button"])
+        starts = list(self.brief.start)
+        self.start_list = starts + [c for c in generic if c not in starts or c == "@button"]
+        self.start_i = 0
+        self.start_wait = None                # (command, sent_t, view before, signature before)
+        self.button_i = 0
+        self.exits: list[list] = []           # [signature of a waiting screen, the command that left it, failed replays]
+        self.seen_play = False                # the game has been away from every known waiting screen since the last exit
+        self.away_s = 0.0                     # seconds spent on screens unlike every known waiting screen
+        self.exit_try = None                  # (index in exits, sent_t, view before): a replay being verified
+        self.act_check = None                 # (command, sent_t, view before, signature): a coach menu ACT being verified
+        # --- attempts and replay (use_replay): what we sent, on which frame of the attempt, and what we saw
+        self.att_start = None                 # episode frame the current attempt began on (its start input took effect)
+        self.att_log: dict[int, list] = {}    # frame of the attempt -> the program that took effect there
+        self.att_sigs: dict[int, np.ndarray] = {}   # frame of the attempt -> screen signature seen there
+        self.att_pending = None               # (steps, is_start): sent last step, effect frame known next step
+        self.att_replayed = False             # this attempt began with a replay
+        self.best = None                      # the longest attempt so far: {"len", "log", "sigs", "fails"}
+        self.replay = None                    # {"cut": frame to hand over at, "bad": diverging looks in a row}
+        self.replay_fail = 0
+        self.replay_off = False
+        self.attempts = 0
+        self.after_replay_until = -1.0        # game time until which play is deliberately varied
+        self.stuck_n = 0                      # actor lines in a row that were the same and changed nothing
+        self.exit_cool = 0.0
+        self.restarts = 0
+        self.last_restart_t = 0.0
+        self.busy_until = -1                  # episode frame until which a timed program of ours runs
+        self.held_key = None                  # identity of the open hold in place
+        self.held_t = 0.0
+        self.dir_log = [((0.0, 0.0), None)]    # per step: (movement direction, frames or None) in force after the reply
+        self.mode = "live"
+        self.ctl: Controller | None = None
+        self.ctl_origin = ""
+        self.ctl_since = 0.0
+        self.ctl_log: list[str] = []
+        self.ctl_error = ""
+        self.best_ctl = None                  # (rate, controller) of the best measured controller
+        self.ctl_score0 = None                # (t, score) when the current controller took over
+        self.notes = ""
+        self.scores: list[tuple[float, float]] = []
+        self.inputs: list[tuple[float, str, float]] = []   # (t, command, screen change after)
+        self.coach_last_ask = -1e9
+        self.coach_last_reply = -1e9
+        self.actor_last_ask = -1e9
+        self.actor_last_reply = -1e9
+        self.coach_asked = 0
+        self.coach_replied = False            # the coach has answered at least once in this game
+        self.turn_pending = False             # turns mode: a move was made, waiting for the screen to settle
+        self.turn_still = 0.0
+        self.snaps: list[tuple[float, bytes]] = []        # a few full frames for the coach (t, jpeg)
+        self.event = ""                       # why the coach should be asked now
+        self.explore_i = 0
+        self.explore_gain: dict[str, float] = {}
+        self.brief_kernel = None              # None: not built yet; False: the brief binds nothing
+        self.pending_act = None               # a coach ACT waiting to be sent
+        self.held_steps = None                # the steps of the open hold in place
+        self.dead_keys: set[str] = set()
+
+
+class KestrelAgent:
+    def __init__(self):
+        self.cfg = cfgmod.load(Path(__file__).resolve().parent.parent)
+        self.rng = random.Random(self.cfg.get("seed", 0))
+        self._log_file = None
+        if self.cfg.get("log_path"):
+            try:
+                self._log_file = open(self.cfg["log_path"], "a", buffering=1)
+            except OSError:
+                self._log_file = None
+        self.coach = Coach(self.cfg, self.log) if self.cfg["use_llm"] else None
+        self.actor = Actor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_actor") else None
+        self.last_elapsed = float("inf")
+        self.g: Game | None = None
+        self.solver = None
+        self.solver_errors = 0
+        self.games = 0
+        self.errors = 0
+        self.log(f"kestrel ready; switches: " + ", ".join(k for k, v in self.cfg.items() if k.startswith("use_") and v))
+
+    def log(self, *a):
+        if not self.cfg.get("log"):
+            return
+        msg = " ".join(str(x) for x in a)
+        try:
+            print(f"[kestrel] {msg}", file=self._log_file or sys.stderr, flush=True)
+        except Exception:  # noqa: BLE001
+            pass
+
+    # ======================================================================== step
+    def step(self, obs, tools):
+        t0 = time.perf_counter()
+        try:
+            action = self._step(obs, tools, t0)
+        except Exception:  # noqa: BLE001 - never let an exception reach the harness (it would play skip anyway)
+            self.errors += 1
+            if self.errors <= 20:
+                self.log("step error:\n" + traceback.format_exc()[-1500:])
+            action = act.skip({"error": True})
+        return action
+
+    def _step(self, obs, tools, t0):
+        la = obs.last_action or {}
+        new = obs.elapsed_s < self.last_elapsed or (obs.elapsed_s == self.last_elapsed and not la)
+        self.last_elapsed = obs.elapsed_s
+        if new or self.g is None:
+            self._new_game(obs, tools)
+        g = self.g
+        g.t = float(obs.elapsed_s)
+        g.steps += 1
+        if not self.cfg["play_published"] and (obs.info or {}).get("game_id"):
+            return act.skip({"why": "published game not played (measurement run)"})
+        if self.solver is not None:
+            if any(d.get("code") in ("reload", "relaunch") for d in la.get("dropped") or []):
+                self.solver = self._load_solver(obs)
+            if self.solver is not None:
+                try:
+                    return self.solver.step(obs, tools)
+                except Exception:  # noqa: BLE001
+                    self.solver_errors += 1
+                    self.log("solver error:\n" + traceback.format_exc()[-800:])
+                    if self.solver_errors >= 10:
+                        self.solver = None      # Kestrel plays the rest of this game
+                    return act.skip({"error": True})
+        self._feedback(obs, la)
+        self._perceive(obs)
+        self._attempt_tick(obs, la)
+        self._poll_coach(obs)
+        self._maybe_ask(obs)
+        self._poll_actor(obs)
+        self._maybe_act(obs)
+        if g.replay is not None:
+            action = self._replay_step(obs)
+            if action is not None:
+                return action
+
+        # a timed program of ours is still running: let it finish (skip keeps it)
+        if obs.frame is not None and obs.frame < g.busy_until and (obs.program_left_s or 0) > 0.0:
+            g.sent_frame = obs.frame
+            self._note_dir(*self._carry())
+            return act.skip({"why": "program"})
+
+        cmd, why = self._decide(obs)
+        return self._send(obs, cmd, why, t0)
+
+    # ======================================================================== per game
+    @staticmethod
+    def _viewport(obs, tools) -> tuple[int, int]:
+        """The viewport, from the most authoritative source at hand: the click tool's bounds (what the harness
+        will check our coordinates against), else obs.info, else the picture itself."""
+        try:
+            props = next(t for t in tools if t.name == "click").parameters["properties"]
+            return int(props["x"]["maximum"]) + 1, int(props["y"]["maximum"]) + 1
+        except Exception:  # noqa: BLE001
+            pass
+        info = obs.info or {}
+        if info.get("width") and info.get("height"):
+            return int(info["width"]), int(info["height"])
+        try:
+            return vis.full(obs.image).size
+        except Exception:  # noqa: BLE001
+            return 1600, 1000
+
+    def _new_game(self, obs, tools):
+        self.games += 1
+        self.g = Game(obs.info or {}, self.cfg, self._viewport(obs, tools))
+        self.solver_errors = 0
+        self.solver = self._load_solver(obs)
+        if self.coach is not None:
+            self.coach.new_game()
+        if self.actor is not None:
+            self.actor.new_game()
+        self.log(f"=== game {self.games}: {self.g.W}x{self.g.H} | {self.g.brief.summary()}")
+
+    def _load_solver(self, obs):
+        """A scripted solver for a published sample game (identified by game_id), else None."""
+        if not (self.cfg.get("use_solvers") and self.cfg["play_published"]):
+            return None
+        try:
+            dispatch = importlib.import_module("solvers.dispatch")
+            name = dispatch.SOLVERS.get(dispatch.game_of(obs))
+            if name is None:
+                return None
+            self.log("sample game: playing with", name)
+            return importlib.import_module(name).Solver()
+        except Exception:  # noqa: BLE001 - a broken solver must not cost the game
+            self.log("solver load failed:\n" + traceback.format_exc()[-800:])
+            return None
+
+    def _feedback(self, obs, la):
+        """Read how the previous reply went: refusals, lost programs, and the real reply lag."""
+        g = self.g
+        if la.get("ok") is False and la.get("error"):
+            err = str(la["error"])
+            self.log("refused:", la.get("tool"), err[:160])
+            g.held_key = None
+        if la.get("frame") is not None and g.sent_frame is not None and la.get("tool") is not None:
+            lag = float(la["frame"] - g.sent_frame)
+            if 0 < lag < 200:
+                g.lag = 0.7 * g.lag + 0.3 * lag
+        for d in la.get("dropped") or []:
+            g.held_key = None
+            if d.get("code") in ("reload", "relaunch") and g.t - g.last_restart_t > 3.0 and g.restarts < 4:
+                g.restarts += 1
+                g.last_restart_t = g.t
+                g.phase, g.start_i, g.start_wait, g.button_i = "start", 0, None, 0
+                self.log("game restarted by the harness:", d.get("code"))
+
+    def _perceive(self, obs):
+        g = self.g
+        cur = vis.decode(obs.image)
+        first = None
+        span = 3
+        if len(obs.frames) >= 2:
+            first = vis.decode(obs.frames[0][1])
+            span = max(1, round((obs.frames[-1][0] - obs.frames[0][0]) * 20))
+        if g.box_view is None or g.steps % 25 == 1:
+            box = vis.content_box(cur)
+            if box != g.box_view:
+                g.box_view = box
+                k = g.W / cur.shape[1]
+                g.mapper = act.Mapper(g.W, g.H, (int(box[0] * k), int(box[1] * k), int(box[2] * k), int(box[3] * k)))
+                g.prev_view = None
+        x0, y0, x1, y1 = g.box_view
+        view = cur[y0:y1, x0:x1]
+        if first is not None and first.shape == cur.shape:
+            first = first[y0:y1, x0:x1]
+        else:
+            first = g.prev_view if (g.prev_view is not None and g.prev_view.shape == view.shape) else None
+            span = 4
+        g.delta = vis.change(view, g.prev_view) if g.prev_view is not None else 1.0
+        g.frozen_s = g.frozen_s + 0.2 if g.delta < 0.0015 else 0.0
+        if g.delta > 0.12:
+            g.s.lose_me()                                # a new screen: the player is not where it was
+        if g.inputs and g.inputs[-1][2] < 0:
+            t_in, c_in, _ = g.inputs[-1]
+            if g.t - t_in >= 0.35:
+                g.inputs[-1] = (t_in, c_in, round(g.delta, 4))
+        g.prev_view, g.view = view, view
+        if g.act_check is not None and g.t - g.act_check[1] >= 0.8:
+            cmd0, _, before, sig0 = g.act_check
+            g.act_check = None
+            if before.shape == view.shape and vis.change(view, before) > 0.10:
+                self._learn_exit(sig0, cmd0)             # the coach's menu input worked: next time, no model call
+        g.sig = vis.sig(view)
+        lead = int(round(g.lag)) + 1 if self.cfg["use_lead"] else 0
+        eff = g.dir_log[-2][0] if len(g.dir_log) >= 2 else (0.0, 0.0)
+        cur, cur_frames = g.dir_log[-1]
+        g.s.update(view, first, span, g.t - g.ctl_since, list((obs.held or {}).get("keys") or []), eff, lead,
+                   cur, cur_frames)
+        if not g.snaps or g.t - g.snaps[-1][0] >= 1.5:
+            g.snaps.append((g.t, obs.image))
+            del g.snaps[:-4]
+
+    # ======================================================================== who plays
+    def _decide(self, obs):
+        g = self.g
+        if self.cfg["use_starter"]:
+            cmd = self._starter(obs)
+            if cmd is not None:
+                return cmd, "start"
+        if g.mode == "live" and not g.coach_replied and g.brief.turn_based and self.cfg["use_turn_mode"] \
+                and self._llm_up():
+            return "", "turns"                         # the brief says every move counts: wait for the coach
+        if g.mode == "turns":
+            return "", "turns"                         # only the coach's ACT plays (sent from _poll_coach)
+        if g.ctl is not None:
+            cmd = g.ctl.step(g.s)
+            if isinstance(g.ctl, CodeController) and g.ctl.errors >= 3:
+                g.ctl_error = g.ctl.last_error
+                self.log("controller stopped:", g.ctl_error)
+                g.ctl, g.event = None, "controller error"
+                cmd = ""
+            if len(g.ctl_log) < 400:
+                g.ctl_log.append(cmd)
+            del g.ctl_log[:-12]
+            return cmd, "ctl"
+        if self.cfg["use_explorer"]:
+            if g.brief_kernel is False and self.actor is not None and g.t - g.actor_last_reply < 3.0:
+                return "", "actor"                    # the actor is playing: no random inputs in between
+            cmd = self._explore(obs)
+            return cmd, ("ctl" if g.brief_kernel else "explore")
+        return "", "idle"
+
+    # ------------------------------------------------------------------------ starter
+    def _starter(self, obs):
+        """Leave waiting screens (title, game over) with the brief's inputs; remember what worked."""
+        g = self.g
+        if g.phase == "play":
+            llm = self._llm_up()
+            # A known waiting screen is back: leave it at once with the input that worked before. "Known" has to
+            # be earned: the screen must have been away (the game was played) and be still now; and a replay that
+            # does not change the screen twice is dropped (it was not a waiting screen: a board, a map, a shop).
+            near = [i for i, e in enumerate(g.exits) if float(np.abs(e[0] - g.sig).mean()) < 5.0]
+            g.away_s = 0.0 if near else g.away_s + 0.2
+            if g.exit_try is not None:
+                i, sent_t, before = g.exit_try
+                if g.t - sent_t >= 0.8:
+                    moved = vis.change(g.view, before) if before.shape == g.view.shape else 1.0
+                    if i < len(g.exits):
+                        g.exits[i][2] = 0 if moved > 0.10 else g.exits[i][2] + 1
+                        if g.exits[i][2] >= 2:
+                            self.log(f"start: '{g.exits[i][1]}' no longer leaves that screen; forgotten")
+                            del g.exits[i]
+                        elif moved > 0.10:
+                            g.restarts += 1
+                            g.event = g.event or "game over (restarted)"
+                        if moved <= 0.10 and g.replay is not None:
+                            g.replay = None             # that was no restart: nothing to replay
+                    g.exit_try = None
+                return None
+            if near and g.t >= g.exit_cool and g.delta < 0.01 and g.seen_play and g.mode == "live":
+                g.exit_cool = g.t + 1.5
+                g.exit_try = (near[0], g.t, g.view.copy())
+                self._attempt_end(obs)
+                return self._expand(g.exits[near[0]][1])
+            if g.away_s >= 1.0:
+                g.seen_play = True
+            # Nothing has changed for a while although we are playing live. With a model to ask, ask it (it sees
+            # whether this is a menu or just a quiet board); only without one, try the start inputs blind.
+            if g.mode == "live" and g.frozen_s >= 2.5 and g.t - g.last_restart_t > 6.0 and g.t > 4.0:
+                g.last_restart_t = g.t
+                g.event = g.event or "screen frozen"
+                if llm:
+                    return None
+                g.phase, g.start_wait, g.button_i = "start", None, 0
+                restart = [c for c in g.brief.restart if c]
+                g.start_list = restart + [c for c in g.start_list if c not in restart or c == "@button"]
+                g.start_i = 0
+            else:
+                return None
+        # phase == "start"
+        if g.start_wait is not None:
+            cmd, sent_t, before, sig = g.start_wait
+            moved = vis.change(g.view, before) if before is not None and before.shape == g.view.shape else 1.0
+            if g.t - sent_t >= 0.55 and moved > 0.10:
+                self._learn_exit(sig, cmd)
+                self.log(f"start: '{cmd}' left the screen (change {moved:.2f}) at {g.t:.1f}s")
+                g.phase, g.start_wait = "play", None
+                g.frozen_s = 0.0
+                return None
+            if g.t - sent_t < 1.0:
+                return ""                               # give it time
+            g.start_wait = None
+            g.start_i += 1
+        if g.start_i >= len(g.start_list) or (g.t > 14.0 and g.restarts == 0 and g.start_i >= len(g.brief.start)):
+            g.phase = "play"                            # out of ideas: the coach / explorer take over
+            g.frozen_s = 0.0
+            return None
+        cmd = self._expand(g.start_list[g.start_i])
+        g.start_wait = (g.start_list[g.start_i] if not g.start_list[g.start_i].startswith("@") else cmd,
+                        g.t, g.view.copy(), g.sig)
+        return cmd
+
+    # ------------------------------------------------------------------------ attempts and replay
+    # Go-Explore inside one episode (Ecoffet et al. 2021: return, then explore), without any emulator state:
+    # the score is the best value reached and a death costs nothing, the harness schedules inputs on exact
+    # frames, and many games play the same way again after a restart. So after a restart the inputs of the
+    # longest attempt are sent again on the same frames of the new attempt, up to shortly before it ended,
+    # and only from there does anyone decide anything. Every look is checked against what was seen on that
+    # frame last time; if the game does not repeat, the replay stops at once and is switched off for the game.
+    def _attempt_tick(self, obs, la):
+        g = self.g
+        if g.att_pending is not None:
+            steps, is_start = g.att_pending
+            g.att_pending = None
+            eff = la.get("frame")
+            if la.get("tool") == "sequence" and la.get("ok") and eff is not None:
+                if is_start:                             # the attempt begins where the start input took effect
+                    g.att_start, g.att_log, g.att_sigs, g.att_replayed = int(eff), {}, {}, False
+                    g.attempts += 1
+                    self._replay_arm()
+                elif g.att_start is not None:
+                    g.att_log[int(eff) - g.att_start] = steps
+        if g.att_start is not None and obs.frame is not None and len(g.att_sigs) < 4000:
+            g.att_sigs[int(obs.frame) - g.att_start] = g.sig
+
+    def _attempt_end(self, obs):
+        """A waiting screen is back: the attempt is over. Keep it if it is the longest."""
+        g = self.g
+        if g.att_start is None or obs.frame is None:
+            return
+        length = int(obs.frame) - g.att_start
+        if g.replay is not None:                         # it ended while still replaying: the game did not repeat
+            g.replay = None
+            self._replay_failed("ended during the replay")
+        if g.best is None or length > g.best["len"] + 20:
+            if length >= int(self.cfg["replay_min_s"] * 20):
+                g.best = {"len": length, "log": dict(g.att_log), "sigs": dict(g.att_sigs), "fails": 0}
+                self.log(f"attempt {g.attempts}: {length / 20:.1f} s, the longest so far")
+        elif g.att_replayed:
+            g.best["fails"] += 1                         # went back, explored, and did no better: go back further
+        g.att_start = None
+        for k in (g.brief_kernel, g.ctl):                # the variation was for that attempt only
+            if isinstance(k, FieldKernel):
+                k.slack, k.noise = 1.5, 0.0
+
+    def _replay_arm(self):
+        g = self.g
+        if not self.cfg.get("use_replay") or g.best is None or g.replay_off or g.mode != "live" or g.lag > 5.0:
+            return
+        # Every other attempt stays fresh, and a best attempt that three replays could not extend is left alone:
+        # measured on off_line (health drains over a whole attempt, so going back a little cannot save it),
+        # replaying every time locked play onto one mediocre opening and scored 0.086 against 0.129 without.
+        if g.attempts % 2 == 1 or g.best["fails"] >= 3:
+            return
+        margin = int(self.cfg["replay_margin_s"] * 20 * (2 ** min(g.best["fails"], 5)))   # 1.5, 3, 6, 12 ... s
+        cut = g.best["len"] - min(margin, int(0.6 * g.best["len"]))
+        if cut >= 20:
+            g.replay = {"cut": cut, "bad": 0}
+            g.att_replayed = True
+
+    def _replay_failed(self, why):
+        g = self.g
+        g.replay_fail += 1
+        g.replay_off = g.replay_fail >= 2
+        self.log(f"replay stopped ({why})" + ("; switched off for this game" if g.replay_off else ""))
+
+    def _replay_step(self, obs):
+        """One grid point of a replay: the program that took effect 4 frames from here last time, or skip."""
+        g = self.g
+        if g.att_start is None or obs.frame is None or g.mode != "live" or g.phase != "play":
+            g.replay = None
+            return None
+        r = int(obs.frame) - g.att_start
+        ref = g.best["sigs"].get(r)
+        if ref is not None and r >= 8:
+            g.replay["bad"] = g.replay["bad"] + 1 if float(np.abs(ref - g.sig).mean()) > 10.0 else 0
+            if g.replay["bad"] >= 2:
+                g.replay = None
+                self._replay_failed(f"the screen differs at {r / 20:.1f} s")
+                return None
+        if r + 4 >= g.replay["cut"]:
+            g.replay = None
+            g.after_replay_until = g.t + 6.0
+            g.event = g.event or f"replayed the best attempt up to {r / 20:.0f} s; it died {g.best['len'] / 20:.0f} s in"
+            self.log(f"replay handed over at {r / 20:.1f} s of attempt {g.attempts} (best {g.best['len'] / 20:.1f} s)")
+            for k in (g.brief_kernel, g.ctl):            # the same decisions would die the same death: vary them
+                if isinstance(k, FieldKernel):
+                    k.vary(self.rng)
+            return None
+        g.pending_act = None
+        g.sent_frame = obs.frame
+        steps = g.best["log"].get(r + 4)
+        self._note_dir(*self._carry())
+        if steps is None:
+            return act.skip({"why": "replay"})
+        g.held_key = None
+        g.att_pending = (steps, False)
+        return act.sequence(steps, {"why": "replay"})
+
+    def _learn_exit(self, sig, cmd):
+        g = self.g
+        if not any(float(np.abs(sig - e[0]).mean()) < 5.0 for e in g.exits):
+            g.exits.append([sig, cmd, 0])
+            del g.exits[:-6]
+        g.away_s, g.seen_play = 0.0, False
+
+    def _llm_up(self) -> bool:
+        return self.coach is not None and self.coach.ready
+
+    def _expand(self, cmd: str) -> str:
+        """'@button' -> a click on the most button-like thing on screen (else on usual button places)."""
+        if not cmd.startswith("@"):
+            return cmd
+        g = self.g
+        cands = [b for b in g.s.things() if 40 <= b.w <= 520 and 25 <= b.h <= 260 and 0.7 <= b.w / max(1, b.h) <= 9
+                 and 150 <= b.x <= 850]
+        cands.sort(key=lambda b: abs(b.x - 500) + 0.6 * abs(b.y - 620))
+        pts = [(b.x, b.y) for b in cands[:3]] + BUTTON_POINTS
+        x, y = pts[g.button_i % len(pts)]
+        g.button_i += 1
+        return f"click {x} {y}"
+
+    # ------------------------------------------------------------------------ explorer
+    def _brief_kernel(self):
+        b = self.g.brief
+        if not (self.cfg["use_brief_binding"] and self.cfg["use_kernels"]) or b.turn_based or not b.move_keys:
+            return None
+        if not b.roles and not b.aim:
+            return None
+        params = {"type": "field", "keys": b.move_keys, "good": b.roles.get("good"), "bad": b.roles.get("bad"),
+                  "foe": b.roles.get("foe"), "path": (b.roles.get("path") or [None])[0], "aim": b.aim,
+                  "fire": "mouse" if (b.fire_hold or b.aim) else None}
+        return FieldKernel(params, self.cfg)
+
+    def _explore(self, obs):
+        """No controller and no model answer yet: play from the brief alone."""
+        g = self.g
+        if g.brief_kernel is None:
+            g.brief_kernel = self._brief_kernel() or False
+            if g.brief_kernel:
+                self.log("brief-bound kernel:", g.brief_kernel.describe()[:200])
+        if g.brief_kernel:
+            return g.brief_kernel.step(g.s)
+        b = g.brief
+        prims = []
+        for name, k in b.move_keys.items():
+            if k not in g.dead_keys:
+                prims.append(f"hold {k} 600" if not b.turn_based else f"tap {k}")
+        for k in b.action_keys:
+            if k not in g.dead_keys and k.lower() not in ("escape", "r"):
+                prims.append(f"tap {k}")
+        if b.pointer:
+            mv = g.s.moving()[:3] or g.s.things()[:4]
+            for bl in mv:
+                prims.append(f"click {bl.x} {bl.y}")
+            prims.append(f"click {self.rng.randint(150, 850)} {self.rng.randint(150, 850)}")
+        if not prims:
+            prims = ["tap Space", "hold ArrowRight 600", "hold ArrowLeft 600", "hold ArrowUp 600", "click 500 500"]
+        # credit the last primitive with the change it caused, then prefer what changes the screen
+        if g.inputs and g.inputs[-1][2] >= 0:
+            verb = g.inputs[-1][1].split(" ")[0] + " " + (g.inputs[-1][1].split(" ") + [""])[1]
+            g.explore_gain[verb] = 0.7 * g.explore_gain.get(verb, 0.02) + 0.3 * g.inputs[-1][2]
+        if self.rng.random() < 0.3:
+            cmd = prims[g.explore_i % len(prims)]
+            g.explore_i += 1
+        else:
+            def gain(p):
+                parts = p.split(" ")
+                return g.explore_gain.get(parts[0] + " " + (parts + [""])[1], 0.02) + self.rng.random() * 0.01
+            cmd = max(prims, key=gain)
+        return cmd
+
+    # ======================================================================== coach
+    def _maybe_ask(self, obs):
+        g, c = self.g, self.coach
+        if c is None or c.busy or not c.available():
+            return
+        since = g.t - g.coach_last_ask
+        if since < self.cfg["coach_min_gap_s"] and g.coach_asked:
+            return
+        why = None
+        if not g.coach_asked:
+            if g.t >= self.cfg["coach_first_s"] and (g.phase == "play" or g.t > 2.0):
+                why = "first look"
+        elif g.mode == "turns":
+            if g.turn_pending:
+                g.turn_still = g.turn_still + 0.2 if g.delta < 0.004 else 0.0
+                if g.turn_still >= self.cfg["turn_settle_s"] or g.t - g.coach_last_reply > 4.0:
+                    why = "your move"
+            elif since > 2.0:
+                why = "your move"
+        elif g.event:
+            why = g.event
+        elif since >= (self.cfg["coach_every_s"] if g.ctl is not None else 5.0):
+            why = "routine"
+        if why is None:
+            return
+        from PIL import Image  # local import keeps module import light
+        imgs = []
+        x0, y0, x1, y1 = g.mapper.box
+        old = [s for s in g.snaps if 1.0 <= g.t - s[0] <= 6.0]
+        for jpeg in ([old[0][1]] if old and g.mode != "turns" else []) + [obs.image]:
+            try:
+                imgs.append(vis.full(jpeg).crop((x0, y0, x1, y1)))
+            except Exception:  # noqa: BLE001
+                pass
+        if not imgs:
+            return
+        text = self._coach_text(obs, why)
+        if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games}):
+            g.coach_last_ask = g.t
+            g.coach_asked += 1
+            g.event = ""
+            g.turn_pending = False
+
+    def _maybe_act(self, obs):
+        """Ask the fast lane for the next command line when nothing better is playing."""
+        g, a = self.g, self.actor
+        if a is None or a.busy or g.phase != "play" or g.ctl is not None or g.brief_kernel or g.pending_act:
+            return
+        if g.t - g.actor_last_ask < self.cfg["actor_min_gap_s"] or not a.available():
+            return
+        if g.mode == "turns" or (g.brief.turn_based and not g.coach_replied and self.cfg["use_turn_mode"]):
+            return                                     # every move counts there: only the coach's ACT plays
+        x0, y0, x1, y1 = g.mapper.box
+        try:
+            img = vis.full(obs.image).crop((x0, y0, x1, y1))
+        except Exception:  # noqa: BLE001
+            return
+        parts = [f"BRIEF: {g.brief.description}\nCONTROLS: {g.brief.controls}"]
+        if g.notes:
+            parts.append("COACH NOTES:\n" + g.notes[-600:])
+        if g.inputs:
+            parts.append("RECENT INPUTS (time: command -> share of the screen that changed):\n" + "\n".join(
+                f"  {t:.1f}: {c[:70]} -> {('%.3f' % d) if d >= 0 else '?'}" for t, c, d in g.inputs[-5:]))
+        if g.stuck_n >= 2:
+            parts.append(f"WARNING: you sent '{g.inputs[-1][1][:60]}' {g.stuck_n + 1} times and the screen did not change. "
+                         "Send a DIFFERENT command: another key, another place to click, or the start/continue button.")
+        parts.append(f"TIME: {g.t:.0f} s played. Your command line:")
+        vary = g.t < g.after_replay_until
+        if vary:
+            parts.insert(-1, "You died around here last time. Do something DIFFERENT from the obvious move.")
+        if a.ask([img], "\n\n".join(parts), {"t": g.t, "sig": g.sig, "game": self.games, "vary": vary}):
+            g.actor_last_ask = g.t
+
+    def _poll_actor(self, obs):
+        g, a = self.g, self.actor
+        if a is None:
+            return
+        r = a.poll()
+        if r is None or r["meta"].get("game") != self.games:
+            return
+        line = r["fields"].get("ACT")
+        if r["error"] or not line:
+            if r["error"] and a.stats["errors"] % 20 == 1:
+                self.log("actor error:", r["error"])
+            return
+        if (g.t - r["meta"]["t"] > self.cfg["actor_stale_s"] or g.ctl is not None or g.pending_act
+                or g.phase != "play" or g.mode == "turns" or g.brief_kernel
+                or float(np.abs(r["meta"]["sig"] - g.sig).mean()) >= 12.0):
+            return
+        # the same line again after it changed nothing: count it, the next request says so
+        last = next((x for x in reversed(g.inputs) if x[2] >= 0), None)
+        g.stuck_n = g.stuck_n + 1 if (last is not None and last[1] == line and last[2] < 0.003) else 0
+        g.pending_act = line
+        g.actor_last_reply = g.t
+        a.stats["used"] = a.stats.get("used", 0) + 1
+        if a.stats["used"] % 25 == 1:
+            self.log(f"actor ({r['took_s']:.2f}s, {a.stats['used']} used, {a.stats['errors']} errors): {line[:90]}")
+
+    def _palette(self) -> str:
+        g = self.g
+        rows = {}
+        for b in g.s.things()[:30]:
+            r = rows.setdefault(b.name, {"n": 0, "rgb": b.rgb, "ex": []})
+            r["n"] += 1
+            if len(r["ex"]) < 3:
+                mv = " moving" if math.hypot(b.vx, b.vy) > 0.6 else ""
+                r["ex"].append(f"{b.x},{b.y} {b.w}x{b.h}{mv}")
+        me = g.s.me()
+        out = [f"{k} {list(v['rgb'])} x{v['n']}: " + "; ".join(v["ex"]) for k, v in rows.items()]
+        out.append("background " + str([int(v) for v in g.s.bg]))
+        if me is not None:
+            out.append(f"the {me.name} thing at {me.x},{me.y} follows the movement keys (the player)")
+        return "\n".join(out)
+
+    def _coach_text(self, obs, why) -> str:
+        g = self.g
+        info = obs.info or {}
+        parts = [f"BRIEF: {g.brief.description}\nCONTROLS: {g.brief.controls}",
+                 f"TIME: {g.t:.0f} s played, {float(info.get('remaining_s') or 0):.0f} s left. Asked because: {why}.",
+                 "COLOURS (now):\n" + self._palette()]
+        if g.scores:
+            parts.append("SCORE readings (time s: value): " + ", ".join(f"{t:.0f}: {v:g}" for t, v in g.scores[-6:]))
+        if g.best is not None:
+            parts.append(f"ATTEMPTS: {g.attempts}; the longest lasted {g.best['len'] / 20:.0f} s. After a restart its inputs are "
+                         "replayed automatically until shortly before it ended; what you decide matters from there on.")
+        if g.restarts:
+            parts.append(f"The game has been restarted {g.restarts} time(s) after a waiting or game-over screen.")
+        if g.ctl is not None:
+            st = f"CONTROLLER running for {g.t - g.ctl_since:.0f} s: {g.ctl.describe()[:300]}\n  last commands: " + \
+                 " | ".join(c or "(keep)" for c in g.ctl_log[-6:])
+            if isinstance(g.ctl, CodeController) and g.ctl.last_error:
+                st += f"\n  last error: {g.ctl.last_error}"
+            parts.append(st)
+        elif g.ctl_error:
+            parts.append(f"Your last controller was stopped: {g.ctl_error}")
+            g.ctl_error = ""
+        if g.best_ctl is not None:
+            parts.append(f"Best controller so far gained {g.best_ctl[0]:.1f} score per minute: {g.best_ctl[1].describe()[:200]}")
+        if g.inputs:
+            parts.append("RECENT INPUTS (time: command -> share of the screen that changed):\n" + "\n".join(
+                f"  {t:.1f}: {c[:80]} -> {('%.3f' % d) if d >= 0 else '?'}" for t, c, d in g.inputs[-8:]))
+        if g.notes:
+            parts.append("YOUR NOTES:\n" + g.notes[-1200:])
+        parts.append(f"MODE now: {g.mode}. The last screenshot is NOW. Reply in the required format.")
+        return "\n\n".join(parts)
+
+    def _poll_coach(self, obs):
+        g, c = self.g, self.coach
+        if c is None:
+            return
+        r = c.poll()
+        if r is None or r["meta"].get("game") != self.games:
+            return
+        g.coach_last_reply = g.t
+        f = r["fields"]
+        g.coach_replied = g.coach_replied or bool(f)
+        if r["error"] or not f:
+            self.log("coach error:", r["error"] or "empty reply")
+            return
+        age = g.t - r["meta"]["t"]
+        self.log(f"coach ({r['took_s']:.1f}s, age {age:.1f}s, {r['meta']['why']}): STATE={f.get('STATE')} MODE={f.get('MODE')} "
+                 f"SCORE={f.get('SCORE')} ACT={str(f.get('ACT'))[:70]} KERNEL={str(f.get('KERNEL'))[:90]} "
+                 f"CODE={'yes' if str(f.get('CODE', '')).startswith('def') else f.get('CODE')}")
+        g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
+        if f.get("SCORE_NUM") is not None:
+            g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
+            del g.scores[:-40]
+            self._tournament()
+        if age > self.cfg["coach_stale_s"]:
+            return
+        state = str(f.get("STATE", "")).lower()
+        mode = "turns" if ("turn" in str(f.get("MODE", "")).lower() and self.cfg["use_turn_mode"]) else "live"
+        waiting = any(w in state for w in ("menu", "over", "dialog", "pause"))
+        new_ctl = None
+        if not waiting and mode == "live":
+            code, kern = f.get("CODE"), f.get("KERNEL")
+            if self.cfg["use_code"] and isinstance(code, str) and code.startswith("def"):
+                new_ctl = self._try(lambda: CodeController(code), "code")
+            if new_ctl is None and self.cfg["use_kernels"] and isinstance(kern, dict):
+                new_ctl = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
+            if new_ctl is None and code == "none" and kern == "none" and g.ctl is not None and g.ctl_origin == "coach":
+                self._install(None, "")
+        g.mode = mode
+        if new_ctl is not None and g.ctl is not None and (
+                (new_ctl.source and new_ctl.source == g.ctl.source) or
+                (not new_ctl.source and not g.ctl.source and new_ctl.describe() == g.ctl.describe())):
+            new_ctl = None                              # the same controller again: keep what it has learned
+        if new_ctl is not None:
+            self._install(new_ctl, "coach")
+        # the ACT line: always for waiting screens and turns; in live mode only when nothing else plays
+        actline = str(f.get("ACT") or "").strip()
+        scene_same = float(np.abs(r["meta"]["sig"] - g.sig).mean()) < 12.0 if r["meta"].get("sig") is not None else True
+        live_ok = (g.ctl is None and new_ctl is None and not g.brief_kernel and age <= self.cfg["actor_stale_s"] + 1.5)
+        if actline and scene_same and (waiting or mode == "turns" or live_ok):
+            g.pending_act = actline
+            if mode == "turns":
+                g.turn_pending, g.turn_still = True, 0.0
+            if waiting:
+                g.phase = "play"
+                g.act_check = (actline, g.t, g.view.copy(), g.sig)   # if it leaves the screen, remember it
+        elif mode == "turns":
+            g.turn_pending, g.turn_still = True, 0.0
+
+    def _try(self, build, kind):
+        """Build a controller and run it on the current frame a few times before trusting it."""
+        g = self.g
+        try:
+            ctl = build()
+            probe = S()
+            probe.update(g.s.view, g.s.first, g.s.span, 0.0, g.s.held, (0.0, 0.0), g.s.lead_frames)
+            for _ in range(int(self.cfg["ctl_trial_calls"])):
+                out = ctl.step(probe)
+                if not isinstance(out, str):
+                    raise ValueError("control(s) must return a string")
+                if isinstance(ctl, CodeController) and ctl.errors:
+                    raise ValueError(ctl.last_error)
+                if out:
+                    steps, _ = act.compile_ops(act.parse(out), g.mapper)
+                    if not steps or not act.checked(steps, g.mapper):
+                        raise ValueError(f"not a command line: {out[:80]!r}")
+            if isinstance(ctl, CodeController):
+                ctl.errors = 0
+            return ctl
+        except Exception as e:  # noqa: BLE001
+            g.ctl_error = f"{kind} rejected: {type(e).__name__}: {e}"[:300]
+            self.log(g.ctl_error)
+            return None
+
+    def _install(self, ctl, origin):
+        g = self.g
+        g.ctl, g.ctl_origin, g.ctl_since, g.ctl_log = ctl, origin, g.t, []
+        g.ctl_score0 = g.scores[-1] if g.scores else None
+        g.s.mem = {}
+        g.held_key = None
+        self.log("controller:", ctl.describe()[:200] if ctl is not None else "none")
+
+    def _tournament(self):
+        """Keep the controller with the best measured score rate; fall back to it if a newer one does worse."""
+        g = self.g
+        if not self.cfg["use_tournament"] or g.ctl is None or g.ctl_score0 is None or len(g.scores) < 2:
+            return
+        t0, s0 = g.ctl_score0
+        t1, s1 = g.scores[-1]
+        if t1 - t0 < 20.0:
+            return
+        rate = (s1 - s0) / (t1 - t0) * 60.0
+        if g.best_ctl is None or rate > g.best_ctl[0]:
+            g.best_ctl = (rate, g.ctl)
+        elif g.best_ctl[1] is not g.ctl and rate < 0.5 * g.best_ctl[0] and t1 - t0 >= 40.0:
+            self.log(f"tournament: back to the better controller ({g.best_ctl[0]:.1f}/min vs {rate:.1f}/min)")
+            self._install(g.best_ctl[1], "coach")
+
+    # ======================================================================== output
+    def _send(self, obs, cmd, why, t0):
+        g = self.g
+        if g.pending_act:                               # a coach ACT waits for its turn: it goes first
+            cmd, why, g.pending_act = g.pending_act, "coach", None
+        g.sent_frame = obs.frame
+        if not cmd:
+            # keep what is held, but re-arm the 10 s watchdog of an open hold before it lets go
+            if g.held_key is not None and g.held_steps and g.t - g.held_t >= self.cfg["hold_refresh_s"]:
+                g.held_t = g.t
+                self._note_dir(g.dir_log[-1][0], g.dir_log[-1][1])
+                g.att_pending = (g.held_steps, False)
+                return act.sequence(g.held_steps, {"why": "refresh"})
+            self._note_dir(*self._carry())
+            return act.skip({"why": why})
+        steps, open_hold = act.compile_ops(act.parse(cmd), g.mapper)
+        if not steps or not act.checked(steps, g.mapper):
+            self._note_dir(*self._carry())
+            return act.skip({"why": "unusable", "cmd": cmd[:60]})
+        frames = act.frames_of(steps)
+        key = act.state_key(steps)
+        if open_hold and frames == 0 and key == g.held_key and g.t - g.held_t < self.cfg["hold_refresh_s"]:
+            self._note_dir(*self._carry())
+            return act.skip({"why": "same"})            # the same hold is already in place
+        g.held_key, g.held_t, g.held_steps = (key, g.t, steps) if open_hold else (None, g.t, None)
+        if frames > 0 and why != "ctl":                 # a controller decides again at every grid point
+            g.busy_until = (obs.frame or 0) + int(round(g.lag)) + frames
+        first = steps[0]
+        dx = dy = 0.0
+        inv = {v: k for k, v in g.brief.move_keys.items()}
+        inv.update({"a": "left", "d": "right", "w": "up", "s": "down", "ArrowLeft": "left", "ArrowRight": "right",
+                    "ArrowUp": "up", "ArrowDown": "down"})
+        for k in first.get("keys", []):
+            d = DIRS.get(inv.get(k, ""))
+            if d:
+                dx, dy = dx + d[0], dy + d[1]
+        n = math.hypot(dx, dy)
+        self._note_dir((dx / n, dy / n) if n else (0.0, 0.0),
+                       None if (open_hold and len(steps) == 1) else int(first.get("duration_frames", 0)))
+        if why != "ctl" or not g.inputs or g.inputs[-1][1] != cmd:
+            g.inputs.append((g.t, cmd, -1.0))
+            del g.inputs[:-30]
+        g.att_pending = (steps, why == "start")
+        return act.sequence(steps, {"why": why, "cmd": cmd[:80], "ms": round((time.perf_counter() - t0) * 1000, 1)})
+
+    def _carry(self):
+        """The movement in force when a reply changes nothing: an open hold goes on, a timed move runs out."""
+        d, fr = self.g.dir_log[-1]
+        if fr is None:
+            return d, None
+        left = fr - 4
+        return (d, left) if left > 0 else ((0.0, 0.0), None)
+
+    def _note_dir(self, d, frames):
+        log = self.g.dir_log
+        log.append((d, frames))
+        del log[:-4]

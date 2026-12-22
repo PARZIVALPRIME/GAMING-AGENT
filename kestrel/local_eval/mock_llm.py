@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""A stand-in model server for plumbing tests (OpenAI-compatible, no model).
+
+It answers /health, /v1/models and /v1/chat/completions with scripted coach replies chosen by
+keywords in the brief, after an artificial delay. It exists to test everything AROUND the model
+without a GPU: request format, background threading, reply parsing, kernel binding, controller
+sandbox + trial, turn mode, staleness rules. It says nothing about how well a real model plays:
+the off_line reply below is an oracle binding (what a perfect coach would say).
+
+    python local_eval/mock_llm.py --port 8001 --delay 3
+"""
+import argparse
+import json
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+REPLIES = [
+    ("green line", """SCREEN: a vertical line with falling squares; the player is the blue square at the bottom
+STATE: playing
+SCORE: ?
+LEARNED: left/right arrows move the blue square; orange squares hurt; blue squares heal; stay on the line
+PLAN: stay on the line, step aside for orange squares, come straight back
+MODE: live
+ACT: hold ArrowLeft 50
+KERNEL: {"type":"field","player":"blue","bad":["orange"],"good":["blue"],"path":"green","keys":{"left":"ArrowLeft","right":"ArrowRight"}}
+CODE: none"""),
+    ("turn-based dungeon", """SCREEN: a dungeon grid
+STATE: playing
+SCORE: 1
+LEARNED: one tap is one step
+PLAN: explore to the right and down, look for stairs
+MODE: turns
+ACT: tap ArrowRight 2; tap ArrowDown
+KERNEL: none
+CODE: none"""),
+    ("rival ships", """SCREEN: space, my green ship, red enemies
+STATE: playing
+SCORE: 0
+LEARNED: mouse aims, holding the button fires
+PLAN: keep firing at the nearest red ship while circling
+MODE: live
+ACT: hold w+Mouse 500 300
+KERNEL: none
+CODE:
+```python
+def control(s):
+    foes = s.find('red')
+    p = s.me()
+    px, py = (p.x, p.y) if p else (500, 500)
+    if not foes:
+        return 'hold w+Mouse 500 300'
+    f = s.nearest(foes, px, py)
+    x, y = s.lead(f)
+    key = 'a' if int(s.t) % 4 < 2 else 'd'
+    return f'hold {key}+Mouse {x} {y}'
+```"""),
+]
+DEFAULT = """SCREEN: unknown
+STATE: playing
+SCORE: ?
+LEARNED: nothing yet
+PLAN: try the controls
+MODE: live
+ACT: click 500 500
+KERNEL: none
+CODE: none"""
+
+
+class H(BaseHTTPRequestHandler):
+    delay = 2.0
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        self._send({"ok": True, "data": [{"id": "mock"}]})
+
+    def do_POST(self):
+        req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
+        text = json.dumps(req.get("messages", [])[-1:]).lower()
+        images = text.count("image_url")
+        reply = next((r for k, r in REPLIES if k in text), DEFAULT)
+        time.sleep(self.delay)
+        self._send({"choices": [{"message": {"content": reply, "reasoning_content": "(mock)"}, "finish_reason": "stop"}],
+                    "usage": {"prompt_tokens": 1000 + 800 * images, "completion_tokens": 200}})
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8001)
+    ap.add_argument("--delay", type=float, default=2.0)
+    a = ap.parse_args()
+    H.delay = a.delay
+    ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()

@@ -1,0 +1,162 @@
+{
+ "args": {
+  "harness": "/tmp/gga",
+  "agent": "agent/agent.py",
+  "games": "off_line,asteroid_capitalist",
+  "minutes": 1.0,
+  "repeats": 2,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": null,
+  "out": "runs/B_full_nollm",
+  "agent_env": []
+ },
+ "agent_load_s": 0.7,
+ "summary": {
+  "off_line": {
+   "n": 2,
+   "mean": 0.09026888604353393,
+   "sd": 0.006337704824975462
+  },
+  "asteroid_capitalist": {
+   "n": 2,
+   "mean": 0.1579861111111111,
+   "sd": 0.004910463758239916
+  }
+ },
+ "mean_scored": 0.12412749857732253,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 299,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 299
+   },
+   "elapsed_s": 60.0,
+   "score": 0.08578745198463508,
+   "raw_best": 67,
+   "wall_s": 76.2,
+   "speed": 1.0,
+   "best_by_minute": [
+    66
+   ],
+   "cadence": {
+    "replies": 299,
+    "refused": 0,
+    "skipped": 40,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 49.5,
+   "think_ms_p95": 57.1,
+   "think_ms_max": 70.7,
+   "on_time": 1.0
+  },
+  {
+   "game": "off_line",
+   "repeat": 1,
+   "steps": 299,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 299
+   },
+   "elapsed_s": 60.0,
+   "score": 0.09475032010243278,
+   "raw_best": 74,
+   "wall_s": 76.2,
+   "speed": 1.0,
+   "best_by_minute": [
+    74
+   ],
+   "cadence": {
+    "replies": 299,
+    "refused": 0,
+    "skipped": 39,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 48.2,
+   "think_ms_p95": 58.6,
+   "think_ms_max": 75.4,
+   "on_time": 1.0
+  },
+  {
+   "game": "asteroid_capitalist",
+   "repeat": 0,
+   "steps": 299,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 299
+   },
+   "elapsed_s": 60.0,
+   "score": 0.1545138888888889,
+   "raw_best": 890,
+   "wall_s": 128.2,
+   "speed": 0.538,
+   "best_by_minute": [
+    890
+   ],
+   "cadence": {
+    "replies": 299,
+    "refused": 0,
+    "skipped": 2,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 48.1,
+   "think_ms_p95": 65.3,
+   "think_ms_max": 83.2,
+   "on_time": 1.0
+  },
+  {
+   "game": "asteroid_capitalist",
+   "repeat": 1,
+   "steps": 299,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 299
+   },
+   "elapsed_s": 60.0,
+   "score": 0.16145833333333334,
+   "raw_best": 930,
+   "wall_s": 127.2,
+   "speed": 0.547,
+   "best_by_minute": [
+    930
+   ],
+   "cadence": {
+    "replies": 299,
+    "refused": 0,
+    "skipped": 2,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 44.2,
+   "think_ms_p95": 61.8,
+   "think_ms_max": 73.8,
+   "on_time": 1.0
+  }
+ ]
+}

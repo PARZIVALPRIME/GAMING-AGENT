@@ -1,0 +1,8 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_lead
+[kestrel] === game 1: 1600x900 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['q', 'w', 'e', 'r'] pointer=True aim=False turn=False start=['@button', 'click 500 500'] restart=['@button'] roles={}
+[kestrel] start: 'click 458 508' left the screen (change 0.48) at 0.8s
+[kestrel] start: 'click 495 927' left the screen (change 0.49) at 9.6s
+[kestrel] start: 'click 492 651' left the screen (change 1.00) at 15.4s
+[kestrel] start: 'click 443 682' left the screen (change 0.27) at 29.6s
+[kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=False aim=False turn=True start=['tap Space'] restart=['tap r'] roles={}
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 0.8s

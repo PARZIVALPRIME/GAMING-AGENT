@@ -1,0 +1,68 @@
+4.5s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+4.5s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+4.5s 3 0.00s - to python to disable frozen modules.
+4.5s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+4.8s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+4.8s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+4.8s 7 0.00s - to python to disable frozen modules.
+4.8s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+6.8s 9 generalist-gaming-agent -> /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py
+6.9s 10 dfranzen/pennyroyal-v253/versions/1 -> /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+6.9s 11 dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -> /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json
+6.9s 12 dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -> /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json
+6.9s 13 All 4 Strategic Recovery inputs are mounted.
+7.1s 14 rerun=False
+7.1s 15 wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253
+7.1s 16 flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1
+7.1s 17 draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+9.6s 18 common setup done at 3s
+9.7s 19 server interpreter: /usr/bin/python3.12 (3, 12, True)
+9.7s 20 commit run (not a competition rerun): the model server starts only in the rerun
+9.7s 21 {"use_starter": true, "use_explorer": true, "use_brief_binding": true, "use_llm": true, "use_kernels": true, "use_code": true, "use_turn_mode": true, "use_tournament": true, "use_lead": true, "use_solvers": true, "use_actor": true, "play_published": true}
+9.7s 22 Writing /kaggle/working/kestrel/__init__.py
+9.8s 23 Writing /kaggle/working/kestrel/cfg.py
+9.8s 24 Writing /kaggle/working/kestrel/vis.py
+9.8s 25 Writing /kaggle/working/kestrel/brief.py
+9.8s 26 Writing /kaggle/working/kestrel/act.py
+9.8s 27 Writing /kaggle/working/kestrel/kernels.py
+9.8s 28 Writing /kaggle/working/kestrel/coach.py
+9.8s 29 Writing /kaggle/working/kestrel/core.py
+9.8s 30 Writing /kaggle/working/solvers/__init__.py
+9.9s 31 Writing /kaggle/working/solvers/dispatch.py
+9.9s 32 Writing /kaggle/working/solvers/generic.py
+9.9s 33 Writing /kaggle/working/solvers/asteroid_capitalist.py
+9.9s 34 Writing /kaggle/working/solvers/blarglike.py
+9.9s 35 Writing /kaggle/working/solvers/cavebots.py
+9.9s 36 Writing /kaggle/working/solvers/off_line.py
+9.9s 37 Writing /kaggle/working/agent.py
+10.3s 38 [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_lead, use_solvers, use_actor
+10.3s 39 
+10.3s 40 [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_lead, use_solvers, use_actor
+10.3s 41 [kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}
+10.3s 42 
+10.3s 43 [kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}
+10.5s 44 [kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': ['yellow'], 'bad': ['red'], 'foe': None, 'path': None, 'aim': False, 'fire':
+10.5s 45 
+10.5s 46 [kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': ['yellow'], 'bad': ['red'], 'foe': None, 'path': None, 'aim': False, 'fire':
+10.6s 47 [kestrel] sample game: playing with solvers.off_line
+10.6s 48 
+10.6s 49 [kestrel] sample game: playing with solvers.off_line
+10.6s 50 [kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}
+10.6s 51 
+10.6s 52 [kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}
+10.6s 53 smoke ok: 40 steps, slowest step 53 ms
+10.6s 54 solvers ok: solvers.off_line
+25.2s 55 [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_lead, use_solvers, use_actor
+25.2s 56 
+25.2s 57 [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_lead, use_solvers, use_actor
+25.3s 58 serving at 18s
+25.3s 59 [GGA InferenceServer] Loaded agent: KestrelAgent
+25.3s 60 [GGA InferenceServer] Not a rerun; wrote placeholder /kaggle/working/submission.parquet so this notebook version can be submitted. The scored submission is written by the gateway during the competition rerun.
+29.1s 61 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+29.1s 62 cells[i][c] = re.sub('\\\\\|', '|', cell)
+29.2s 63 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+29.2s 64 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+29.8s 65 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+29.9s 66 [NbConvertApp] Writing 309756 bytes to __notebook__.ipynb
+31.3s 67 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+31.9s 68 [NbConvertApp] Writing 1583099 bytes to __results__.html

@@ -1,0 +1,13 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_lead, use_solvers, use_replay, use_actor
+[kestrel] === game 1: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] attempt 1: 3.4 s, the longest so far
+[kestrel] replay handed over at 1.8 s of attempt 2 (best 3.4 s)
+[kestrel] replay handed over at 1.2 s of attempt 4 (best 3.4 s)
+[kestrel] attempt 5: 17.6 s, the longest so far
+[kestrel] replay handed over at 16.0 s of attempt 6 (best 17.6 s)
+[kestrel] attempt 7: 46.0 s, the longest so far
+[kestrel] replay handed over at 44.4 s of attempt 8 (best 46.0 s)
+[kestrel] replay handed over at 42.8 s of attempt 10 (best 46.0 s)
+[kestrel] replay handed over at 39.8 s of attempt 12 (best 46.0 s)

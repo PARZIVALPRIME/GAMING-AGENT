@@ -1,0 +1,61 @@
+{
+ "args": {
+  "harness": "/tmp/gga",
+  "agent": "agent/idle_agent.py",
+  "games": "off_line",
+  "minutes": 0.5,
+  "repeats": 1,
+  "blind": false,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": null,
+  "out": "runs/A_idle",
+  "agent_env": []
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "off_line": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 149,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 149
+   },
+   "elapsed_s": 30.0,
+   "score": 0.0,
+   "raw_best": 0,
+   "wall_s": 46.8,
+   "speed": 1.0,
+   "best_by_minute": [
+    0
+   ],
+   "cadence": {
+    "replies": 149,
+    "refused": 0,
+    "skipped": 149,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 3.4,
+   "think_ms_p95": 5.2,
+   "think_ms_max": 8.1,
+   "on_time": 1.0
+  }
+ ]
+}
