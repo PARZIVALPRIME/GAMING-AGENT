@@ -117,6 +117,23 @@ assert r["KERNEL"] == "none" and r["CODE"] == "keep" and r["SCORE_NUM"] is None,
 assert coach.parse_reply("") == {"SCORE_NUM": None}
 print("3. coach reply parsing: ok")
 
+# Delivery and effect are separate observations even when commands arrive at 5 Hz.
+from types import SimpleNamespace
+from kestrel.core import Game
+credit = KestrelAgent()
+g = credit.g = Game({}, credit.cfg, (320, 240))
+dark = np.zeros((20, 20, 3), np.uint8)
+light = np.full_like(dark, 255)
+ack = SimpleNamespace(last_action={"ok": True, "tool": "sequence"})
+for stamp, cmd in ((1., "tap a"), (1.2, "tap b")):
+    g.inputs.append((stamp, cmd, -1.))
+    g.credit_sent = (stamp, cmd, "explore")
+    credit._credit_input(ack, dark if stamp == 1. else light)
+credit._credit_input(SimpleNamespace(last_action={"tool": "skip", "ok": True}), light)
+assert [row[2] for row in g.inputs] == [1., 0.]
+assert g.explore_gain["tap a"] > g.explore_gain["tap b"]
+print("3b. consecutive 5 Hz inputs credited to the correct image transition")
+
 # ---- 4. sandbox ---------------------------------------------------------------------------------
 for bad in ("import os\ndef control(s):\n    return ''", "def control(s):\n    return open('/etc/passwd').read()",
             "def control(s):\n    while True:\n        pass", "def control(s):\n    return s.__class__.__name__",

@@ -52,3 +52,23 @@ To add open games to the pool: put the build under `assets/` of a copy of the da
 ## Submitting
 
 Upload `kestrel_submission.ipynb`; attach the competition data, `dfranzen/pennyroyal-v253`, `dfranzen/intel-qwen3.8-flash-next-w4a16-autoround` and `dfranzen/albucino-qwen3-8-flash-next-drafter`; RTX Pro 6000; internet off; Save & Run All; submit that version. Switches are in the CONFIG cell. The reflex variant needs only the competition data and no GPU.
+# Evaluation update: merge planner and action timing
+
+The full notebook includes a coach-bound `merge` controller for classic 4x4
+arrow-key 2048 boards. It uses screenshot pixels only, expects the classic tile
+colours, and needs a board bounding box from the coach. It declines unreadable
+bindings rather than guessing a move. This is not a general solver for other
+merge rules, themes or board sizes.
+
+Run `python local_eval/bench_merge.py` from this directory for the paired
+16-seed rendered-board experiment (500 decisions per seed). Median peak tiles
+were 16 for the default two-key cycle, 128 for a three-direction cycle and 256
+for the board planner. The fixture supplies the correct box: it tests play,
+not whether the real model will recognize a board or bind the correct box.
+No leaderboard score follows from these numbers.
+
+Two changes apply beyond this skill: action feedback now compares the
+acknowledgement frame to the following frame, even under consecutive inputs;
+the turn coach no longer requests a new move while a prior move is queued or
+its program is still running. Use the saved executed v3 notebook as the control
+for GPU testing. The version logs are commit logs, not hidden-game traces.

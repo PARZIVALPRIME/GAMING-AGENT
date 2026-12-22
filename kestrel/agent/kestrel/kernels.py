@@ -23,6 +23,7 @@ import time
 import numpy as np
 
 from . import vis
+from .merge import MergeKernel
 
 DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
@@ -506,7 +507,7 @@ class ClickKernel(Controller):
         return f"clicks {x} {y} {self.rate}" if self.rate > 1 else f"click {x} {y}"
 
 
-KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel}
+KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel, "merge": MergeKernel}
 
 
 def _as_list(v):

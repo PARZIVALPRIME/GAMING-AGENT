@@ -75,7 +75,7 @@ How to decide:
 Tactics by kind of game (the score is the best value reached: after a game over start again at once):
 - Clicker / idle / tycoon: clicks on the main button (clicks X Y 30), buy every upgrade as soon as it is affordable, open every tab; never reset or prestige.
 - Tower defence: build beside the path near its start and at bends, upgrade with spare money, start the next wave early.
-- Merge / slide puzzles (2048-like): KERNEL cycle with two directions and a third as relief plays them fast.
+- Classic 4x4 2048 with arrow keys, beige empty squares and numbered pastel tiles: use MODE live and KERNEL {{"type":"merge","box":[LEFT,TOP,RIGHT,BOTTOM]}} (outer board edges on the 0-999 grid). It reads all cells and chooses legal merges. For other themes or rejected bindings use MODE turns or a cycle controller.
 - Platformer / runner: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player.
 - Shooter / arena: keep firing at the nearest enemy, keep moving, stay out of corners.
 - Racing: hold accelerate; in top-down racers left/right ROTATE the car: steer by the angle between heading and road.

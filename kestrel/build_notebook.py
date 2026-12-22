@@ -6,7 +6,7 @@
 
 The agent code is copied verbatim from agent/ into %%writefile cells, so the notebook and the local
 evaluation always run the same files. The model-server cells (inputs, common setup, SGLang launch)
-are copied VERBATIM from the public reference notebook ref_workbooks/gga-v55-predictive-credited.ipynb
+are taken from the public reference notebook ref_workbooks/gga-v55-predictive-credited.ipynb
 (cells 2, 3 and 5): that stack is Daniel Franzen's (Pennyroyal SGLang + Qwen3.8-Flash-Next W4A16 +
 albucino drafter) as packaged by flexonafft / ozertuu, it is the only serving path verified on the
 competition machine, and retyping 30 kB of launch flags would only add ways to be wrong.
@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REF = HERE.parent / "ref_workbooks" / "gga-v55-predictive-credited.ipynb"
 AGENT = HERE / "agent"
-MODULES = ["__init__", "cfg", "vis", "brief", "act", "kernels", "coach", "core"]
+MODULES = ["__init__", "cfg", "vis", "brief", "act", "merge", "kernels", "coach", "core"]
 SOLVERS = ["__init__", "dispatch", "generic", "asteroid_capitalist", "blarglike", "cavebots", "off_line"]
 
 
@@ -51,8 +51,6 @@ KESTREL_CONFIG = {
     "llm_url": "http://127.0.0.1:8001", "llm_model": "flashnext", "llm_image_side": 1024,
     "seed": 0,
 }
-SMOKE_GAME = None                # e.g. "off_line" or ["blarglike", "cavebots"]: play them in the commit run (never in the rerun)
-SMOKE_MINUTES = 2.0
 SMOKE_BLIND = True               # hide game_id/title/genre, so Kestrel (not the sample solvers) plays, as on hidden games
 '''
 
@@ -65,6 +63,17 @@ sys.path.insert(0, str(harness))
 os.environ["GGA_ROOT"] = str(harness)
 WORKING_DIR = Path("/kaggle/working"); WORKING_DIR.mkdir(parents=True, exist_ok=True)
 print("harness:", harness, "| rerun:", RERUN)
+'''
+
+INTERACTIVE_CONFIG = '''
+import os
+TEST_IN_EDITOR = True  # False for a quick pre-flight only
+_interactive = os.getenv("KAGGLE_KERNEL_RUN_TYPE", "").strip().lower() == "interactive"
+_scored = os.getenv("KAGGLE_IS_COMPETITION_RERUN", "").strip().lower() in {"1", "true"}
+RUN_BLIND_TEST = TEST_IN_EDITOR and _interactive and not _scored
+SMOKE_GAME = ["off_line", "asteroid_capitalist", "blarglike", "cavebots"] if RUN_BLIND_TEST else None
+SMOKE_MINUTES = 3.0
+print("Run mode:", "scored rerun" if _scored else "interactive blind test" if RUN_BLIND_TEST else "pre-flight only")
 '''
 
 WRITE_CONFIG = '''import json
@@ -129,28 +138,38 @@ if KESTREL_CONFIG.get("use_solvers") and KESTREL_CONFIG.get("play_published"):
 del _agent
 
 if SMOKE_GAME and not RERUN:
-    # Diagnosis: with FULL_COMMIT = True in an interactive GPU session, wait for the model, then watch the
-    # [kestrel] coach / actor lines below to see what the model decides on a game it is not told the name of.
+    # A scored rerun never starts this diagnostic.
     from gga.game import Game
     if globals().get("FULL_COMMIT"):
         while time.time() - NOTEBOOK_START_TIME < SERVE_AT_S and not _flash_healthy():
             time.sleep(5)
-        print("model up:", _flash_healthy())
-    chromium.wait() if "chromium" in globals() else None
+        if not _flash_healthy():
+            show_log_tail(3000)
+            raise RuntimeError("Blind GPU test requires a healthy model; see the SGLang log above.")
+    if "chromium" in globals() and chromium.wait() != 0:
+        raise RuntimeError("Chromium setup failed; cannot run the practice games.")
     agent = mod.Agent()
+    report = []
     for _gid in ([SMOKE_GAME] if isinstance(SMOKE_GAME, str) else SMOKE_GAME):
-        game = Game(_gid); game.initialize({"minutes": SMOKE_MINUTES}); tools = game.tools(); n = bad = 0
-        while not game.is_terminal():
-            obs = game.get_observation()
-            if game.is_terminal(): break
-            if SMOKE_BLIND:
-                obs.info = {k: v for k, v in obs.info.items() if k not in ("game_id", "title", "genre")}
-            a = agent.step(obs, tools); r = game.handle_tool(a.tool, a.params); n += 1
-            bad += (not r.get("ok")) and r.get("error") != "episode is stopped"
-        game.stop()
-        print(f"{_gid}: {n} replies, {bad} refused, lag histogram {game.cadence_stats['lag']}")
-    if getattr(agent, "actor", None) is not None:
-        print("actor stats:", agent.actor.stats, "| coach stats:", agent.coach.stats)
+        game = Game(_gid)
+        try:
+            game.initialize({"minutes": SMOKE_MINUTES}); tools = game.tools()
+            lanes = {k: v for k in ("actor", "coach") if (v := getattr(agent, k, None)) is not None}
+            start = {k: dict(v.stats) for k, v in lanes.items()}
+            while not game.is_terminal():
+                obs = game.get_observation()
+                if game.is_terminal(): break
+                if SMOKE_BLIND:
+                    obs.info = {k: v for k, v in obs.info.items() if k not in ("game_id", "title", "genre")}
+                a = agent.step(obs, tools)
+                game.handle_tool(a.tool, a.params)
+        finally:
+            game.stop()
+        row = {"game": _gid, "blind": SMOKE_BLIND, "cadence": dict(game.cadence_stats),
+               "model": {k: {s: n - start[k].get(s, 0) for s, n in v.stats.items()} for k, v in lanes.items()}}
+        report.append(row)
+        Path("/kaggle/working/kestrel_blind_test.json").write_text(json.dumps(report, indent=2))
+        print(json.dumps(row), flush=True)
 '''
 
 SERVE_FULL = '''from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
@@ -209,17 +228,22 @@ def main():
           "Switches are in the CONFIG cell.\n\n"
         + ("**Inputs to attach** (RTX Pro 6000, internet off): the competition data, `dfranzen/pennyroyal-v253`, "
            "`dfranzen/intel-qwen3.8-flash-next-w4a16-autoround`, `dfranzen/albucino-qwen3-8-flash-next-drafter`.\n\n"
-           "**Credits.** The three cells under *Model server* are copied verbatim from the public notebook "
+           "**Run All** in the interactive GPU editor tests the real model on all four sample games with their identities hidden "
+           "(3 game minutes each). Save Version runs the quick pre-flight; the scored rerun skips practice. No flag edits needed.\n\n"
+           "**Credits.** The three cells under *Model server* are adapted from the public notebook "
            "*Qwen, You Have 10 Minutes | GGA* (flexonafft), which packages Daniel Franzen's Pennyroyal SGLang stack; "
            "the coach's controller idea follows AutoPILOT (Zhao et al., arXiv:2611.28202). Everything under *The agent* is ours.\n"
            if full else "")),
-        code(CONFIG_CELL % {"use_llm": "True" if full else "False"})]
+        code((CONFIG_CELL % {"use_llm": "True" if full else "False"}) +
+             (INTERACTIVE_CONFIG if full else "SMOKE_GAME = None\nSMOKE_MINUTES = 2.0\n"))]
     if full:
         ref = json.loads(REF.read_text())["cells"]
         srcs = ["".join(ref[i]["source"]) for i in (2, 3, 5)]
         assert "GGA_INPUTS" in srcs[0] and "NOTEBOOK_START_TIME" in srcs[1] and "def launch_flash" in srcs[2], \
             "the reference notebook's cells moved: check the indices"
-        cells += [md("## Model server (verbatim from the public Qwen3.8-Flash-Next notebooks)\n"
+        assert srcs[1].splitlines().count("FULL_COMMIT = False") == 1, "reference setup changed"
+        srcs[1] = srcs[1].replace("FULL_COMMIT = False", "FULL_COMMIT = RUN_BLIND_TEST")
+        cells += [md("## Model server (from the public Qwen3.8-Flash-Next notebooks)\n"
                      "Inputs, common setup (Chromium for the optional smoke game), then the SGLang launch. "
                      "In a commit run the server does not start (`FULL_COMMIT = False`); in the competition rerun it does."),
                   code(srcs[0]), code(srcs[1]), code(srcs[2]), code(SUPERVISOR)]

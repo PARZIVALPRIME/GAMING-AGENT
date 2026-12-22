@@ -33,6 +33,7 @@ from . import act, cfg as cfgmod, vis
 from .brief import Brief
 from .coach import Actor, Coach
 from .kernels import S, CodeController, Controller, FieldKernel, make_kernel, DIRS
+from .merge import MergeKernel
 
 GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
 BUTTON_POINTS = [(500, 620), (500, 500), (500, 750), (500, 400), (500, 880)]
@@ -100,6 +101,7 @@ class Game:
         self.notes = ""
         self.scores: list[tuple[float, float]] = []
         self.inputs: list[tuple[float, str, float]] = []   # (t, command, screen change after)
+        self.credit_sent = self.credit_effect = None
         self.coach_last_ask = -1e9
         self.coach_last_reply = -1e9
         self.actor_last_ask = -1e9
@@ -292,10 +294,7 @@ class KestrelAgent:
         g.frozen_s = g.frozen_s + 0.2 if g.delta < 0.0015 else 0.0
         if g.delta > 0.12:
             g.s.lose_me()                                # a new screen: the player is not where it was
-        if g.inputs and g.inputs[-1][2] < 0:
-            t_in, c_in, _ = g.inputs[-1]
-            if g.t - t_in >= 0.35:
-                g.inputs[-1] = (t_in, c_in, round(g.delta, 4))
+        self._credit_input(obs, view)
         g.prev_view, g.view = view, view
         if g.act_check is not None and g.t - g.act_check[1] >= 0.8:
             cmd0, _, before, sig0 = g.act_check
@@ -312,6 +311,26 @@ class KestrelAgent:
             g.snaps.append((g.t, obs.image))
             del g.snaps[:-4]
 
+    def _credit_input(self, obs, view):
+        g = self.g
+        ack = obs.last_action or {}
+        if g.credit_effect is not None:
+            stamp, cmd, lane, before = g.credit_effect
+            if before.shape == view.shape and not ack.get("dropped"):
+                gain = round(vis.change(view, before), 4)
+                for i in range(len(g.inputs) - 1, -1, -1):
+                    if g.inputs[i][:2] == (stamp, cmd):
+                        g.inputs[i] = (stamp, cmd, gain)
+                        break
+                if lane == "explore":
+                    key = " ".join(cmd.split()[:2])
+                    g.explore_gain[key] = .7 * g.explore_gain.get(key, .02) + .3 * gain
+        # Pixels in the acknowledgement still precede the acknowledged input.
+        g.credit_effect = None
+        if g.credit_sent and ack.get("ok") and ack.get("tool") == "sequence" and not ack.get("dropped"):
+            g.credit_effect = (*g.credit_sent, view)
+        g.credit_sent = None
+
     # ======================================================================== who plays
     def _decide(self, obs):
         g = self.g
@@ -326,6 +345,13 @@ class KestrelAgent:
             return "", "turns"                         # only the coach's ACT plays (sent from _poll_coach)
         if g.ctl is not None:
             cmd = g.ctl.step(g.s)
+            if isinstance(g.ctl, MergeKernel) and g.ctl.misses >= 4:
+                g.ctl_error = "merge board no longer readable; inspect screenshot and play a turn"
+                self.log(g.ctl_error)
+                self._install(None, "")
+                g.mode = "turns" if self.cfg["use_turn_mode"] else "live"
+                g.event = "unreadable board"
+                return "", "merge-unreadable"
             if isinstance(g.ctl, CodeController) and g.ctl.errors >= 3:
                 g.ctl_error = g.ctl.last_error
                 self.log("controller stopped:", g.ctl_error)
@@ -568,10 +594,7 @@ class KestrelAgent:
             prims.append(f"click {self.rng.randint(150, 850)} {self.rng.randint(150, 850)}")
         if not prims:
             prims = ["tap Space", "hold ArrowRight 600", "hold ArrowLeft 600", "hold ArrowUp 600", "click 500 500"]
-        # credit the last primitive with the change it caused, then prefer what changes the screen
-        if g.inputs and g.inputs[-1][2] >= 0:
-            verb = g.inputs[-1][1].split(" ")[0] + " " + (g.inputs[-1][1].split(" ") + [""])[1]
-            g.explore_gain[verb] = 0.7 * g.explore_gain.get(verb, 0.02) + 0.3 * g.inputs[-1][2]
+        # Pixel change is evidence of an effect, not evidence of scoring.
         if self.rng.random() < 0.3:
             cmd = prims[g.explore_i % len(prims)]
             g.explore_i += 1
@@ -595,6 +618,13 @@ class KestrelAgent:
             if g.t >= self.cfg["coach_first_s"] and (g.phase == "play" or g.t > 2.0):
                 why = "first look"
         elif g.mode == "turns":
+            # The observation at the input's delivery frame is still the OLD board.
+            # Never plan another move from it, or from half a multi-step program.
+            if g.pending_act or (obs.program_left_s or 0) > 0:
+                g.turn_still = 0.0
+                return
+            if g.inputs and g.t - g.inputs[-1][0] <= (g.lag + 1) / 20:
+                return
             if g.turn_pending:
                 g.turn_still = g.turn_still + 0.2 if g.delta < 0.004 else 0.0
                 if g.turn_still >= self.cfg["turn_settle_s"] or g.t - g.coach_last_reply > 4.0:
@@ -762,6 +792,8 @@ class KestrelAgent:
                 new_ctl = self._try(lambda: CodeController(code), "code")
             if new_ctl is None and self.cfg["use_kernels"] and isinstance(kern, dict):
                 new_ctl = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
+                if new_ctl is None and kern.get("type") == "merge" and self.cfg["use_turn_mode"]:
+                    mode = "turns"
             if new_ctl is None and code == "none" and kern == "none" and g.ctl is not None and g.ctl_origin == "coach":
                 self._install(None, "")
         g.mode = mode
@@ -792,6 +824,8 @@ class KestrelAgent:
             ctl = build()
             probe = S()
             probe.update(g.s.view, g.s.first, g.s.span, 0.0, g.s.held, (0.0, 0.0), g.s.lead_frames)
+            if isinstance(ctl, MergeKernel) and ctl.read(probe) is None:
+                raise ValueError("board box or tile palette does not match; use turns instead")
             for _ in range(int(self.cfg["ctl_trial_calls"])):
                 out = ctl.step(probe)
                 if not isinstance(out, str):
@@ -875,6 +909,7 @@ class KestrelAgent:
                        None if (open_hold and len(steps) == 1) else int(first.get("duration_frames", 0)))
         if why != "ctl" or not g.inputs or g.inputs[-1][1] != cmd:
             g.inputs.append((g.t, cmd, -1.0))
+            g.credit_sent = (g.t, cmd, why)
             del g.inputs[:-30]
         g.att_pending = (steps, why == "start")
         return act.sequence(steps, {"why": why, "cmd": cmd[:80], "ms": round((time.perf_counter() - t0) * 1000, 1)})
