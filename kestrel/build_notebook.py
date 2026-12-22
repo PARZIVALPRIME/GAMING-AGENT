@@ -162,14 +162,19 @@ if SMOKE_GAME and not RERUN:
                 if SMOKE_BLIND:
                     obs.info = {k: v for k, v in obs.info.items() if k not in ("game_id", "title", "genre")}
                 a = agent.step(obs, tools)
+                if SMOKE_BLIND and agent.solver is not None:
+                    raise RuntimeError(f"{_gid}: blind test selected a sample solver; results invalid.")
                 game.handle_tool(a.tool, a.params)
         finally:
             game.stop()
-        row = {"game": _gid, "blind": SMOKE_BLIND, "cadence": dict(game.cadence_stats),
+        fresh = agent.g.fresh_coach_replies if agent.g is not None and lanes else 0
+        row = {"game": _gid, "blind": SMOKE_BLIND, "fresh_coach_replies": fresh, "cadence": dict(game.cadence_stats),
                "model": {k: {s: n - start[k].get(s, 0) for s, n in v.stats.items()} for k, v in lanes.items()}}
         report.append(row)
         Path("/kaggle/working/kestrel_blind_test.json").write_text(json.dumps(report, indent=2))
         print(json.dumps(row), flush=True)
+        if SMOKE_BLIND and KESTREL_CONFIG["use_llm"] and (not game.cadence_stats["replies"] or not fresh):
+            raise RuntimeError(f"{_gid}: blind test did not demonstrate a fresh coach reply. See report and coach log.")
 '''
 
 SERVE_FULL = '''from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
@@ -254,7 +259,7 @@ def main():
     for m in MODULES:
         cells.append(code(f"%%writefile /kaggle/working/kestrel/{m}.py\n" + (AGENT / "kestrel" / f"{m}.py").read_text()))
     cells.append(md("## Sample-game solvers\nScripted pixel solvers for the 4 published games only (they send `game_id`). "
-                    "They raise the public LB and have no effect on the private one. Copied verbatim from the public notebook "
+                    "Dispatch requires an explicit published game ID. Solver implementations are from the public notebook "
                     "*GGA first agent: Qwen and pixel solvers* (Sameer Shaikh), MIT."))
     cells.append(code('from pathlib import Path\nPath("/kaggle/working/solvers").mkdir(parents=True, exist_ok=True)'))
     for m in SOLVERS:

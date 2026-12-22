@@ -11,23 +11,13 @@ SOLVERS = {
     "cavebots": "solvers.cavebots",
     "off_line": "solvers.off_line",
 }
-# The sample games' briefs (games.json description), in case an observation lacks game_id
-BRIEFS = {
-    "asteroid_capitalist": "Fly home through a lawless solar system",
-    "blarglike": "Traverse a turn-based dungeon, gathering nutrients",
-    "cavebots": "Dig out from your Core's tunnel",
-    "off_line": "Stay on the green line to preserve health",
-}
 RESTARTS = ("reload", "relaunch")
 
 
 def game_of(obs: Observation) -> str | None:
     """The sample game this observation is from, or None for any other game."""
-    game_id = obs.info.get("game_id")
-    if game_id in SOLVERS:
-        return game_id
-    description = obs.info.get("description") or ""
-    return next((g for g, brief in BRIEFS.items() if description.startswith(brief)), None)
+    game_id = (obs.info or {}).get("game_id")
+    return game_id if game_id in SOLVERS else None
 
 
 class Agent:

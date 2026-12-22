@@ -134,6 +134,29 @@ assert [row[2] for row in g.inputs] == [1., 0.]
 assert g.explore_gain["tap a"] > g.explore_gain["tap b"]
 print("3b. consecutive 5 Hz inputs credited to the correct image transition")
 
+registry = json.loads((Path(args.harness) / "games.json").read_text(encoding="utf8"))["games"]
+for gid, brief in registry.items():
+    obs = SimpleNamespace(info={"description": brief["description"], "controls": brief["controls"]})
+    assert credit._load_solver(obs) is None, gid
+    obs.info["game_id"] = "unknown"
+    assert credit._load_solver(obs) is None, gid
+    obs.info["game_id"] = gid
+    assert type(credit._load_solver(obs)).__module__ == "solvers." + gid
+print("3c. all four unmodified sample briefs route to generalist unless explicitly identified")
+
+g.mode, g.t = "turns", 50.
+def poll(text, stamp):
+    result = dict(fields=coach.parse_reply(text), meta=dict(t=stamp, game=credit.games, why="test"),
+                  error=None, took_s=1.)
+    credit.coach = SimpleNamespace(poll=lambda: result)
+    credit._poll_coach(None)
+poll("not a formatted reply", 50.)
+poll("MODE: live", 1.)
+assert g.mode == "turns" and not g.coach_replied and g.fresh_coach_replies == 0
+poll("STATE: playing", 49.)
+assert g.mode == "turns" and g.coach_replied and g.fresh_coach_replies == 1
+print("3d. stale and unparsed replies do not count; partial replies preserve turn mode")
+
 # ---- 4. sandbox ---------------------------------------------------------------------------------
 for bad in ("import os\ndef control(s):\n    return ''", "def control(s):\n    return open('/etc/passwd').read()",
             "def control(s):\n    while True:\n        pass", "def control(s):\n    return s.__class__.__name__",

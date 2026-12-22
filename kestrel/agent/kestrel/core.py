@@ -108,6 +108,7 @@ class Game:
         self.actor_last_reply = -1e9
         self.coach_asked = 0
         self.coach_replied = False            # the coach has answered at least once in this game
+        self.fresh_coach_replies = 0
         self.turn_pending = False             # turns mode: a move was made, waiting for the screen to settle
         self.turn_still = 0.0
         self.snaps: list[tuple[float, bytes]] = []        # a few full frames for the coach (t, jpeg)
@@ -767,9 +768,8 @@ class KestrelAgent:
             return
         g.coach_last_reply = g.t
         f = r["fields"]
-        g.coach_replied = g.coach_replied or bool(f)
-        if r["error"] or not f:
-            self.log("coach error:", r["error"] or "empty reply")
+        if r["error"] or not any(f.get(k) for k in ("MODE", "ACT", "KERNEL", "CODE", "STATE")):
+            self.log("coach error:", r["error"] or "no control fields in reply")
             return
         age = g.t - r["meta"]["t"]
         self.log(f"coach ({r['took_s']:.1f}s, age {age:.1f}s, {r['meta']['why']}): STATE={f.get('STATE')} MODE={f.get('MODE')} "
@@ -782,8 +782,13 @@ class KestrelAgent:
             self._tournament()
         if age > self.cfg["coach_stale_s"]:
             return
+        g.coach_replied = True
+        g.fresh_coach_replies += 1
         state = str(f.get("STATE", "")).lower()
-        mode = "turns" if ("turn" in str(f.get("MODE", "")).lower() and self.cfg["use_turn_mode"]) else "live"
+        mode = g.mode
+        mode_text = str(f.get("MODE", "")).lower().strip("* ")
+        if mode_text in ("turns", "live"):
+            mode = mode_text if self.cfg["use_turn_mode"] else "live"
         waiting = any(w in state for w in ("menu", "over", "dialog", "pause"))
         new_ctl = None
         if not waiting and mode == "live":

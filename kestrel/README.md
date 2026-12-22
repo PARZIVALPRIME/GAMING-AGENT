@@ -19,6 +19,13 @@ Everything here was written against the harness source in `../generalist-gaming-
 
 ## Local evaluation
 
+The executed v5 interactive run selected all four sample solvers from brief text
+after their IDs had been hidden. Its 3,596 replies test solver cadence, not
+generalist performance. The submission now dispatches solvers only by explicit
+published ID. In a blind GPU run, each game must have no scripted solver and
+at least one fresh parsed coach response; a zero actor count alone is not a
+failure (turn-based play and bound controllers deliberately suppress the actor).
+
 Needs Python 3.11+ with `playwright==1.60.0`, `pillow`, `numpy` (and `opencv-python`: optional, but perception is about twice as fast with it), plus Chromium (`playwright install chromium`, or the dataset's `kit/browsers`). On Python 3.10, or without `greenlet`, `local_eval/compat/` is used automatically.
 
 ```bash
