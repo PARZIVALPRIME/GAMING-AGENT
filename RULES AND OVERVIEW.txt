@@ -82,6 +82,9 @@ The game does not wait for your agent. It runs at 20 frames per second with a de
 Scoring
 Each game measures progress in its own terms (points, money, levels reached, …). That value is mapped to [0, 1] between a floor, where doing nothing scores 0, and a human baseline, which scores 1:
 
+\[
+\text{Score}_i = \min\left(1,\max\left(0,\frac{\text{value}_i-\text{floor}_i}{\text{human}_i-\text{floor}_i}\right)\right)
+\]
 Leaderboard
 All 32 games run in every submission. The public leaderboard score is the unweighted arithmetic mean over 16 of them, including the four sample games. The private leaderboard score is the unweighted arithmetic mean over the other 16, and it decides the final ranking. Only public scores are visible during the competition. Your final rank uses the better private score of your (up to two) selected final submissions.
 
