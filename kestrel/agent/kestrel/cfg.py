@@ -18,6 +18,9 @@ DEFAULTS = {
     "use_kernels": True,          # coach may bind a built-in parameterized controller (KERNEL:)
     "use_code": True,             # coach may write a closed-loop controller (CODE:)
     "use_turn_mode": True,        # coach plays turn-based games move by move (MODE: turns)
+    "use_fast_turns": True,       # preserve explicit turn rules and alternate quick moves with full reviews
+    "use_turn_recovery": True,    # request a strategic review on repeated directional turns with flat visible score
+    "use_live_review": False,     # experimental review of flat visible readings
     "use_tournament": True,       # keep the controller with the best measured progress
     "use_lead": True,             # predictive aiming / dodging with measured reply lag
     "use_solvers": True,          # play the 4 published sample games with the public pixel solvers (public LB only)
@@ -26,6 +29,9 @@ DEFAULTS = {
                                   # (off_line repeats exactly); a score gain is NOT shown (see REPORT addendum)
     "replay_min_s": 3.0,          # attempts shorter than this are not worth replaying
     "replay_margin_s": 1.5,       # hand over this long before the replayed attempt ended (grows after failures)
+    "use_menu_stack": True,       # start step: in a column of like-sized buttons, click the top one first
+    "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
+    "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays
     "actor_tokens": 60,
     "actor_image_side": 768,

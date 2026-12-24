@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import importlib
 import math
+import re
 import os
 import random
 import sys
@@ -31,6 +32,7 @@ import numpy as np
 
 from . import act, cfg as cfgmod, vis
 from .brief import Brief
+from .nav import Nav
 from .coach import Actor, Coach
 from .kernels import S, CodeController, Controller, FieldKernel, make_kernel, DIRS
 from .merge import MergeKernel
@@ -109,6 +111,14 @@ class Game:
         self.coach_asked = 0
         self.coach_replied = False            # the coach has answered at least once in this game
         self.fresh_coach_replies = 0
+        self.turn_programs = 0
+        self.turn_trace = []
+        self.turn_score = None
+        self.turn_reviews = 0
+        self.live_readings = []
+        self.live_reviews = 0
+        self.last_live_review = -1e9
+        self.last_review_at = -1
         self.turn_pending = False             # turns mode: a move was made, waiting for the screen to settle
         self.turn_still = 0.0
         self.snaps: list[tuple[float, bytes]] = []        # a few full frames for the coach (t, jpeg)
@@ -117,6 +127,17 @@ class Game:
         self.explore_gain: dict[str, float] = {}
         self.brief_kernel = None              # None: not built yet; False: the brief binds nothing
         self.pending_act = None               # a coach ACT waiting to be sent
+        # --- goto (use_nav): the coach points at a tile, nav.py walks there one verified step at a time
+        self.nav = Nav(self.brief.move_keys) if cfg.get("use_nav") else None
+        self.nav_goal = None                  # (x, y) on the 0..999 grid, while a walk is on
+        self.nav_before = None                # (picture before the press, direction): a press being read
+        self.nav_sent_t = -1e9
+        self.nav_still = 0
+        self.nav_n = 0                        # presses of this walk
+        self.nav_log: list[str] = []          # what each press of this walk did
+        self.nav_report = ""                  # how the last walk ended, for the coach
+        self.nav_walks = 0
+        self.nav_px = None                    # the goal in pixels of the game-area picture (follows a moving thing)
         self.held_steps = None                # the steps of the open hold in place
         self.dead_keys: set[str] = set()
 
@@ -343,6 +364,8 @@ class KestrelAgent:
                 and self._llm_up():
             return "", "turns"                         # the brief says every move counts: wait for the coach
         if g.mode == "turns":
+            if g.nav_goal is not None or g.nav_before is not None:
+                return self._nav_step(obs), "nav"       # a goto is being walked, or a press is being read
             return "", "turns"                         # only the coach's ACT plays (sent from _poll_coach)
         if g.ctl is not None:
             cmd = g.ctl.step(g.s)
@@ -554,6 +577,23 @@ class KestrelAgent:
         cands = [b for b in g.s.things() if 40 <= b.w <= 520 and 25 <= b.h <= 260 and 0.7 <= b.w / max(1, b.h) <= 9
                  and 150 <= b.x <= 850]
         cands.sort(key=lambda b: abs(b.x - 500) + 0.6 * abs(b.y - 620))
+        if self.cfg.get("use_menu_stack", True) and len(cands) >= 2:
+            # A column of like-sized buttons is a menu (Play / Settings / Credits ...): the first entry is the
+            # one that starts the game. Measured on Cavebots: the nearest-to-lower-centre rule clicked Credits.
+            ref = cands[0]
+            col = sorted((b for b in cands if abs(b.x - ref.x) <= 60 and 0.6 <= b.h / max(1, ref.h) <= 1.6),
+                         key=lambda b: b.y)
+            # the labels differ in width, so the column is told by its even spacing (a title above sits apart)
+            run, best = [], []
+            for b in col:
+                if len(run) >= 2 and abs((b.y - run[-1].y) - (run[-1].y - run[-2].y)) > 0.2 * (run[-1].y - run[-2].y):
+                    run = [run[-1]]
+                if not run or b.y - run[-1].y >= 1.2 * ref.h:
+                    run.append(b)
+                if len(run) > len(best):
+                    best = list(run)
+            if len(best) >= 3 or (len(best) == 2 and len(col) == 2):
+                cands = best + [b for b in cands if b not in best]
         pts = [(b.x, b.y) for b in cands[:3]] + BUTTON_POINTS
         x, y = pts[g.button_i % len(pts)]
         g.button_i += 1
@@ -607,6 +647,28 @@ class KestrelAgent:
         return cmd
 
     # ======================================================================== coach
+    def _stalled_turn(self):
+        g = self.g
+        if not self.cfg["use_turn_recovery"] or g.mode != "turns" or len(g.turn_trace) < 4:
+            return None
+        if g.last_review_at >= 0 and g.turn_programs - g.last_review_at < 4:
+            return None
+        recent = g.turn_trace[-4:]
+        scores = [v for _, v in recent]
+        if None in scores or len(set(scores)) != 1:
+            return None
+        keys = [k for k, _ in recent]
+        key = max(keys, key=keys.count)
+        return key if key and keys.count(key) >= 3 else None
+
+    def _live_plateau(self):
+        g = self.g
+        if not self.cfg["use_live_review"] or g.mode != "live" or len(g.live_readings) != 3:
+            return False
+        first, _, last = g.live_readings
+        return (last[0] - first[0] >= 12 and first[0] > g.last_live_review
+                and g.t - g.last_live_review >= 30 and len({v for _, v in g.live_readings}) == 1)
+
     def _maybe_ask(self, obs):
         g, c = self.g, self.coach
         if c is None or c.busy or not c.available():
@@ -621,7 +683,7 @@ class KestrelAgent:
         elif g.mode == "turns":
             # The observation at the input's delivery frame is still the OLD board.
             # Never plan another move from it, or from half a multi-step program.
-            if g.pending_act or (obs.program_left_s or 0) > 0:
+            if g.pending_act or (obs.program_left_s or 0) > 0 or g.nav_goal is not None or g.nav_before is not None:
                 g.turn_still = 0.0
                 return
             if g.inputs and g.t - g.inputs[-1][0] <= (g.lag + 1) / 20:
@@ -650,7 +712,32 @@ class KestrelAgent:
         if not imgs:
             return
         text = self._coach_text(obs, why)
-        if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games}):
+        live_review = why == "routine" and self._live_plateau()
+        if live_review:
+            why = "verify live plateau"
+            text += ("\nThree playing frames report the same number. Compare the screenshots: is a run active, "
+                     "or are we on a results screen? Distinguish CURRENT from BEST. Report only the current "
+                     "objective value in SCORE, or ? if unknown. If on a waiting screen, use STATE: menu and ACT "
+                     "on its visible continue button. If playing, identify evidence of progress in PLAN. Keep a "
+                     "working controller; if it fails, change one targeting or movement rule. Do not restart on "
+                     "the basis of the number alone.")
+        stalled = self._stalled_turn() if why == "your move" else None
+        if stalled:
+            why = "review repeated direction"
+            text += (f"\nTACTIC REVIEW: Recent turns repeatedly began with {stalled} while the displayed score "
+                     "stayed flat. This alone does not prove the move was blocked. Inspect the player, exits, "
+                     "resources and hazards. Name a visible intermediate goal in PLAN and choose one legal "
+                     "probe toward it. Change route unless the screen shows continued progress. "
+                     "Do not restart a live attempt just because its score is flat.")
+        quick = (self.cfg["use_fast_turns"] and why == "your move" and g.coach_replied
+                 and g.coach_asked % 5 != 0 and not g.event and not g.ctl_error)
+        if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games, "quick_turn": quick}):
+            if stalled:
+                g.turn_reviews += 1
+                g.last_review_at = g.turn_programs
+            if live_review:
+                g.live_reviews += 1
+                g.last_live_review = g.t
             g.coach_last_ask = g.t
             g.coach_asked += 1
             g.event = ""
@@ -754,6 +841,14 @@ class KestrelAgent:
         if g.inputs:
             parts.append("RECENT INPUTS (time: command -> share of the screen that changed):\n" + "\n".join(
                 f"  {t:.1f}: {c[:80]} -> {('%.3f' % d) if d >= 0 else '?'}" for t, c, d in g.inputs[-8:]))
+        if g.nav is not None and not g.nav.dead and g.mode == "turns" and len(g.brief.move_keys) >= 3:
+            parts.append("WALKING: if a key press moves your character one tile, `goto X Y` as the whole ACT walks it to the "
+                         "tile at X Y (0-999 grid: point at the centre of the thing to reach) by the shortest route around "
+                         "walls, one checked step at a time, wasting no moves. Use it instead of chains of taps to reach "
+                         "an item, an exit or stairs; choose the target that the goal of the game needs most."
+                         + (f"\nLAST WALK: {g.nav_report}" if g.nav_report else ""))
+        elif g.nav is not None and g.nav.dead and g.nav_report:
+            parts.append(f"LAST WALK: {g.nav_report}. Do not use goto in this game.")
         if g.notes:
             parts.append("YOUR NOTES:\n" + g.notes[-1200:])
         parts.append(f"MODE now: {g.mode}. The last screenshot is NOW. Reply in the required format.")
@@ -775,21 +870,35 @@ class KestrelAgent:
         self.log(f"coach ({r['took_s']:.1f}s, age {age:.1f}s, {r['meta']['why']}): STATE={f.get('STATE')} MODE={f.get('MODE')} "
                  f"SCORE={f.get('SCORE')} ACT={str(f.get('ACT'))[:70]} KERNEL={str(f.get('KERNEL'))[:90]} "
                  f"CODE={'yes' if str(f.get('CODE', '')).startswith('def') else f.get('CODE')}")
-        g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
-        if f.get("SCORE_NUM") is not None:
-            g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
-            del g.scores[:-40]
-            self._tournament()
+        if not r["meta"].get("quick_turn"):
+            g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
         if age > self.cfg["coach_stale_s"]:
             return
         g.coach_replied = True
         g.fresh_coach_replies += 1
         state = str(f.get("STATE", "")).lower()
+        if state == "playing" and f.get("SCORE_NUM") is not None:
+            g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
+            del g.scores[:-40]
+            self._tournament()
+        else:
+            g.ctl_score0 = None
         mode = g.mode
         mode_text = str(f.get("MODE", "")).lower().strip("* ")
         if mode_text in ("turns", "live"):
             mode = mode_text if self.cfg["use_turn_mode"] else "live"
+        if self.cfg["use_fast_turns"] and self.cfg["use_turn_mode"] and g.brief.explicit_turns:
+            mode = "turns"
         waiting = any(w in state for w in ("menu", "over", "dialog", "pause"))
+        display = str(f.get("SCORE", "")).strip()
+        if mode == "live" and state == "playing" and display.replace(",", "").replace(".", "", 1).isdigit() and f.get("SCORE_NUM") is not None:
+            g.live_readings.append((r["meta"]["t"], f["SCORE_NUM"]))
+            del g.live_readings[:-3]
+        else:
+            g.live_readings.clear()
+        g.turn_score = f.get("SCORE_NUM") if not waiting else None
+        if waiting or mode != "turns":
+            g.turn_trace.clear()
         new_ctl = None
         if not waiting and mode == "live":
             code, kern = f.get("CODE"), f.get("KERNEL")
@@ -812,7 +921,15 @@ class KestrelAgent:
         actline = str(f.get("ACT") or "").strip()
         scene_same = float(np.abs(r["meta"]["sig"] - g.sig).mean()) < 12.0 if r["meta"].get("sig") is not None else True
         live_ok = (g.ctl is None and new_ctl is None and not g.brief_kernel and age <= self.cfg["actor_stale_s"] + 1.5)
-        if actline and scene_same and (waiting or mode == "turns" or live_ok):
+        goto = self._goto_of(actline) if (mode == "turns" and not waiting) else None
+        g.nav_goal = None                               # any new coach reply ends the walk in progress
+        if goto is not None and scene_same:
+            g.nav_goal, g.nav_n, g.nav_log, g.nav_still = goto, 0, [], 0
+            g.nav_px = None
+            g.nav.new_goal()
+            g.nav_walks += 1
+            g.turn_pending = False
+        elif actline and scene_same and (waiting or mode == "turns" or live_ok):
             g.pending_act = actline
             if mode == "turns":
                 g.turn_pending, g.turn_still = True, 0.0
@@ -821,6 +938,57 @@ class KestrelAgent:
                 g.act_check = (actline, g.t, g.view.copy(), g.sig)   # if it leaves the screen, remember it
         elif mode == "turns":
             g.turn_pending, g.turn_still = True, 0.0
+
+    # ------------------------------------------------------------------------ goto
+    def _goto_of(self, actline: str):
+        """(x, y) when the ACT line starts with `goto X Y` and walking is possible here, else None."""
+        g = self.g
+        m = re.match(r"\s*(?:goto|go to|walk to)\s+(\d{1,3})[\s,]+(\d{1,3})\b", actline or "", re.I)
+        if m is None or g.nav is None or g.nav.dead:
+            return None
+        return float(m.group(1)), float(m.group(2))
+
+    def _nav_picture(self, obs):
+        x0, y0, x1, y1 = self.g.mapper.box
+        return np.asarray(vis.full(obs.image).crop((x0, y0, x1, y1)))
+
+    def _nav_step(self, obs) -> str:
+        """One grid point of a walk: wait for the screen to settle, read what the last press did, then
+        press the next key of the shortest known route. Returns a command line or '' (wait)."""
+        g, nav = self.g, self.g.nav
+        if (obs.program_left_s or 0) > 0 or g.pending_act:
+            return ""
+        if g.t - g.nav_sent_t <= (g.lag + 2) / 20:
+            return ""                                   # the press is not on screen yet
+        g.nav_still = g.nav_still + 1 if g.delta < 0.004 else 0
+        if g.nav_still < 2 and g.t - g.nav_sent_t < 1.6:
+            return ""                                   # still animating
+        img = self._nav_picture(obs)
+        if g.nav_before is not None:
+            before, d = g.nav_before
+            g.nav_before = None
+            g.nav_log.append(f"{d}: {nav.observe(before, img, d)}")
+        if g.nav_goal is None:
+            return ""
+        h, w = img.shape[:2]
+        if g.nav_px is None:
+            g.nav_px = ((g.nav_goal[0] + 0.5) * w / 1000.0, (g.nav_goal[1] + 0.5) * h / 1000.0)
+        g.nav_px = nav.retarget(img, g.nav_px)           # a thing that moved is followed
+        d, status = nav.next_move(img, g.nav_px)
+        if d is not None and g.nav_n >= int(self.cfg["nav_max_moves"]):
+            d, status = None, "stopped at the move limit"
+        if d is None:
+            blocked = sum(s.endswith("blocked") for s in g.nav_log)
+            g.nav_report = (f"goto {g.nav_goal[0]:.0f} {g.nav_goal[1]:.0f}: {status} after {g.nav_n} presses"
+                            + (f", {blocked} into walls" if blocked else "")
+                            + (". Steps: " + ", ".join(g.nav_log[-12:]) if g.nav_log else ""))
+            self.log("nav:", g.nav_report[:200])
+            g.nav_goal = None
+            g.turn_pending, g.turn_still = True, 0.0     # the coach moves next, on the settled screen
+            return ""
+        g.nav_n += 1
+        g.nav_before, g.nav_sent_t, g.nav_still = (img, d), g.t, 0
+        return f"tap {nav.keys[d]}"
 
     def _try(self, build, kind):
         """Build a controller and run it on the current frame a few times before trusting it."""
@@ -852,7 +1020,7 @@ class KestrelAgent:
     def _install(self, ctl, origin):
         g = self.g
         g.ctl, g.ctl_origin, g.ctl_since, g.ctl_log = ctl, origin, g.t, []
-        g.ctl_score0 = g.scores[-1] if g.scores else None
+        g.ctl_score0 = None
         g.s.mem = {}
         g.held_key = None
         self.log("controller:", ctl.describe()[:200] if ctl is not None else "none")
@@ -860,10 +1028,15 @@ class KestrelAgent:
     def _tournament(self):
         """Keep the controller with the best measured score rate; fall back to it if a newer one does worse."""
         g = self.g
-        if not self.cfg["use_tournament"] or g.ctl is None or g.ctl_score0 is None or len(g.scores) < 2:
+        if not self.cfg["use_tournament"] or g.ctl is None or not g.scores:
+            return
+        t1, s1 = g.scores[-1]
+        if t1 < g.ctl_since:
+            return
+        if g.ctl_score0 is None or (len(g.scores) > 1 and s1 < g.scores[-2][1]):
+            g.ctl_score0 = (t1, s1)
             return
         t0, s0 = g.ctl_score0
-        t1, s1 = g.scores[-1]
         if t1 - t0 < 20.0:
             return
         rate = (s1 - s0) / (t1 - t0) * 60.0
@@ -917,6 +1090,13 @@ class KestrelAgent:
             g.credit_sent = (g.t, cmd, why)
             del g.inputs[:-30]
         g.att_pending = (steps, why == "start")
+        if g.mode == "turns" and why == "coach":
+            g.turn_programs += 1
+            if self.cfg["use_turn_recovery"]:
+                first = steps[0].get("keys", [])
+                direction = first[0] if len(first) == 1 and first[0] in g.brief.move_keys.values() else None
+                g.turn_trace.append((direction, g.turn_score))
+                del g.turn_trace[:-4]
         return act.sequence(steps, {"why": why, "cmd": cmd[:80], "ms": round((time.perf_counter() - t0) * 1000, 1)})
 
     def _carry(self):

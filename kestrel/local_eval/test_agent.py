@@ -157,6 +157,61 @@ poll("STATE: playing", 49.)
 assert g.mode == "turns" and g.coach_replied and g.fresh_coach_replies == 1
 print("3d. stale and unparsed replies do not count; partial replies preserve turn mode")
 
+from kestrel.brief import Brief
+g.brief = Brief("Explore a turn-based dungeon.", "Arrows to move.")
+poll("STATE: playing\nMODE: live", 49.)
+assert g.mode == "turns"
+credit.cfg["use_fast_turns"] = False
+poll("STATE: playing\nMODE: live", 49.)
+assert g.mode == "live"
+assert not Brief("Solve this real-time board puzzle.").explicit_turns
+
+client = coach.Coach(credit.cfg)
+requests = []
+def fake_post(body, timeout):
+    requests.append(body)
+    return {"choices": [{"message": {"content": "SCREEN: board\nSTATE: playing\nSCORE: ?\nACT: tap w"}}]}
+client._post = fake_post
+for quick in (True, False):
+    client._run(client._gen, [], "objective", {"quick_turn": quick})
+    assert client.poll()["fields"]["ACT"] == "tap w"
+    assert bool(client.history) == (not quick)
+assert [r["chat_template_kwargs"]["enable_thinking"] for r in requests] == [False, True]
+assert requests[0]["max_tokens"] == 160
+print("3e. explicit turn routing, baseline switch, fast and strategic request formats passed")
+g.mode = "turns"
+g.turn_programs = 12
+g.turn_trace = [("ArrowDown", 2)] * 4
+assert credit._stalled_turn() == "ArrowDown"
+g.last_review_at = 10
+assert not credit._stalled_turn()
+g.last_review_at = -1
+for observed in (3, None):
+    g.turn_trace[-1] = ("ArrowDown", observed)
+    assert not credit._stalled_turn()
+g.turn_trace = [(k, 2) for k in ("ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp")]
+assert not credit._stalled_turn()
+print("3f. turn recovery distinguishes repetition, progress, missing readings and cooldown")
+credit.cfg["use_live_review"] = True
+for text in ("22 Energy, 12 Iron, 4 Stone", "1050 (best), current run $60", "?"):
+    assert coach.parse_reply("SCORE: " + text)["SCORE_NUM"] is None
+assert coach.parse_reply("SCORE: $1,050")["SCORE_NUM"] == 1050
+g.t = 70.
+for stamp in (49., 56., 61.):
+    poll("STATE: playing\nMODE: live\nSCORE: 610", stamp)
+assert credit._live_plateau()
+g.last_live_review = 65.
+assert not credit._live_plateau()
+g.last_live_review = -1e9
+poll("STATE: playing\nMODE: live\nSCORE: 610 (best), current 20", 65.)
+assert not credit._live_plateau() and not g.live_readings
+for stamp, val in ((49., 610), (56., 610), (61., 630)):
+    poll(f"STATE: playing\nMODE: live\nSCORE: {val}", stamp)
+assert not credit._live_plateau()
+poll("STATE: menu\nMODE: live\nSCORE: 610", 67.)
+assert not g.live_readings
+print("3g. live review detects sustained flat readings; excludes progress, menus, mixed scores and cooldown")
+
 # ---- 4. sandbox ---------------------------------------------------------------------------------
 for bad in ("import os\ndef control(s):\n    return ''", "def control(s):\n    return open('/etc/passwd').read()",
             "def control(s):\n    while True:\n        pass", "def control(s):\n    return s.__class__.__name__",

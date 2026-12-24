@@ -19,6 +19,31 @@ Everything here was written against the harness source in `../generalist-gaming-
 
 ## Local evaluation
 
+The single-run candidate leaves live plateau review off, keeps turn recovery,
+and rejects mixed or best-score text as numeric controller feedback. Controller
+rate comparisons start on a fresh playing-frame reading after installation.
+Interactive blind practice saves and displays a four-frame contact sheet per
+game (`kestrel_<game>_evidence.jpg` in Kaggle working output); scored reruns do
+not record these sheets. Unknown objective values are missing data, not zero.
+
+`use_live_review` uses the next routine coach request to inspect a possible
+plateau after three numeric playing-screen readings agree over at least 12
+seconds. Menus and ambiguous readings break the streak. It asks whether the
+number is current or best, never restarts solely on that signal, and waits at
+least 30 seconds before another review. The report records `live_reviews`.
+
+`use_turn_recovery` adds a strategic review when three of four emitted turn
+programs start with the same movement key and all four have the same known
+visible score. It does not ban that key or assume a flat score means failure.
+The blind report counts these requests under `turn_reviews`. Compare actual
+game progress at equal duration; review counts are not scores.
+
+The post-0.386 candidate keeps the v5.1 model and four inputs. `use_fast_turns`
+keeps explicitly turn-based briefs in turn mode and uses a short non-thinking
+coach request for routine moves between full reviews. Disable this switch to
+compare with v5.1. Compare blind `turn_programs_sent`, visible game progress,
+and refusals at equal episode length: more moves alone is not a better score.
+
 The executed v5 interactive run selected all four sample solvers from brief text
 after their IDs had been hidden. Its 3,596 replies test solver cadence, not
 generalist performance. The submission now dispatches solvers only by explicit

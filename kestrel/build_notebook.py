@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REF = HERE.parent / "ref_workbooks" / "gga-v55-predictive-credited.ipynb"
 AGENT = HERE / "agent"
-MODULES = ["__init__", "cfg", "vis", "brief", "act", "merge", "kernels", "coach", "core"]
+MODULES = ["__init__", "cfg", "vis", "brief", "act", "merge", "kernels", "nav", "coach", "core"]
 SOLVERS = ["__init__", "dispatch", "generic", "asteroid_capitalist", "blarglike", "cavebots", "off_line"]
 
 
@@ -40,6 +40,11 @@ KESTREL_CONFIG = {
     "use_kernels": True,         # coach may bind a built-in controller (KERNEL:)
     "use_code": True,            # coach may write a controller (CODE:)
     "use_turn_mode": True,       # coach plays turn-based games move by move
+    "use_fast_turns": True,      # v6 candidate; False restores v5.1 turn scheduling
+    "use_turn_recovery": True,   # False restores v6 review scheduling
+    "use_live_review": False,    # v6.2 showed no verified benefit; keep the established turn path
+    "use_menu_stack": True,      # candidate: in a column of like-sized menu buttons the start step clicks the top one
+    "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag
     "use_solvers": True,         # sample games (game_id given) play with the public pixel solvers: public LB only
@@ -152,6 +157,9 @@ if SMOKE_GAME and not RERUN:
     report = []
     for _gid in ([SMOKE_GAME] if isinstance(SMOKE_GAME, str) else SMOKE_GAME):
         game = Game(_gid)
+        samples = []
+        marks = iter(sorted({0.0, 2.0, *(SMOKE_MINUTES * 60 * f for f in (.10, .35, .65, .95))}))
+        next_mark = next(marks)
         try:
             game.initialize({"minutes": SMOKE_MINUTES}); tools = game.tools()
             lanes = {k: v for k in ("actor", "coach") if (v := getattr(agent, k, None)) is not None}
@@ -165,14 +173,33 @@ if SMOKE_GAME and not RERUN:
                 if SMOKE_BLIND and agent.solver is not None:
                     raise RuntimeError(f"{_gid}: blind test selected a sample solver; results invalid.")
                 game.handle_tool(a.tool, a.params)
+                if obs.elapsed_s >= next_mark:
+                    samples.append((obs.elapsed_s, obs.image))
+                    next_mark = next(marks, float("inf"))
         finally:
             game.stop()
         fresh = agent.g.fresh_coach_replies if agent.g is not None and lanes else 0
-        row = {"game": _gid, "blind": SMOKE_BLIND, "fresh_coach_replies": fresh, "cadence": dict(game.cadence_stats),
+        row = {"game": _gid, "blind": SMOKE_BLIND, "fresh_coach_replies": fresh,
+               "turn_programs_sent": agent.g.turn_programs if agent.g else 0,
+               "turn_reviews": agent.g.turn_reviews if agent.g else 0,
+               "live_reviews": agent.g.live_reviews if agent.g else 0, "cadence": dict(game.cadence_stats),
                "model": {k: {s: n - start[k].get(s, 0) for s, n in v.stats.items()} for k, v in lanes.items()}}
         report.append(row)
         Path("/kaggle/working/kestrel_blind_test.json").write_text(json.dumps(report, indent=2))
         print(json.dumps(row), flush=True)
+        if samples:
+            from PIL import ImageDraw
+            from IPython.display import display
+            sheet = Image.new("RGB", (1280, 384 * ((len(samples) + 1) // 2)), "black")
+            draw = ImageDraw.Draw(sheet)
+            for idx, (stamp, jpeg) in enumerate(samples):
+                shot = Image.open(io.BytesIO(jpeg)).convert("RGB")
+                shot.thumbnail((640, 356))
+                x, y = idx % 2 * 640, idx // 2 * 384
+                sheet.paste(shot, (x, y))
+                draw.text((x + 6, y + 357), f"{_gid} | {stamp:.1f} game seconds", fill="white")
+            sheet.save(Path("/kaggle/working") / f"kestrel_{_gid}_evidence.jpg")
+            display(sheet)
         if SMOKE_BLIND and KESTREL_CONFIG["use_llm"] and (not game.cadence_stats["replies"] or not fresh):
             raise RuntimeError(f"{_gid}: blind test did not demonstrate a fresh coach reply. See report and coach log.")
 '''
@@ -234,7 +261,9 @@ def main():
         + ("**Inputs to attach** (RTX Pro 6000, internet off): the competition data, `dfranzen/pennyroyal-v253`, "
            "`dfranzen/intel-qwen3.8-flash-next-w4a16-autoround`, `dfranzen/albucino-qwen3-8-flash-next-drafter`.\n\n"
            "**Run All** in the interactive GPU editor tests the real model on all four sample games with their identities hidden "
-           "(3 game minutes each). Save Version runs the quick pre-flight; the scored rerun skips practice. No flag edits needed.\n\n"
+           "(3 game minutes each). The practice sheets include the opening and 2-second views to check the menu selection. "
+           "Menu-column selection is enabled; experimental tile walking is disabled. Save Version runs the quick pre-flight; "
+           "the scored rerun skips practice. No flag edits needed.\n\n"
            "**Credits.** The three cells under *Model server* are adapted from the public notebook "
            "*Qwen, You Have 10 Minutes | GGA* (flexonafft), which packages Daniel Franzen's Pennyroyal SGLang stack; "
            "the coach's controller idea follows AutoPILOT (Zhao et al., arXiv:2611.28202). Everything under *The agent* is ours.\n"

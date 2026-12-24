@@ -38,6 +38,8 @@ class Brief:
         self.drag = "drag" in c
         self.turn_based = bool(re.search(r"turn-based|turn based|one (grid )?step per press|each move|per move|"
                                          r"\bpuzzle\b|\bcard|\bboard\b|\bchess\b|solitaire|\bmatch-?3\b", low))
+        self.explicit_turns = bool(re.search(r"\bturn[- ]based\b", low)) and not re.search(
+            r"\b(?:not|isn't|never) (?:a )?turn[- ]based\b|\breal[- ]time\b", low)
         self.start = self._start(c)
         self.restart = self._restart(c) or self.start
         self.roles = self._roles(low)

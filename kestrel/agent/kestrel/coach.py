@@ -42,7 +42,7 @@ CODE_DOC = """CODE is a Python controller for when no kernel fits. It runs every
   s.things() -> every blob that is not background; s.moving() -> blobs that just changed; s.me() -> the blob that follows the movement keys (None until seen)
   s.lead(blob) -> (x,y) where it will be when the input lands; s.nearest(blobs, x, y); s.dist(a, b)
   s.col(colour, y0, y1) -> mean x of a colour in a horizontal band or None; s.share(colour, x0, y0, x1, y1) -> 0..1; s.pixel(x, y) -> (r,g,b)
-  s.mem (dict kept between calls), s.t (seconds running), math, random. No imports, no while, no try, short code.
+  s.mem (dict kept between calls), s.t (seconds running), math, random. No imports, lambda, while or try. Use s.nearest or a short for loop instead of min(..., key=lambda ...).
 Example:
 ```python
 def control(s):
@@ -87,7 +87,7 @@ Tactics by kind of game (the score is the best value reached: after a game over 
 Reply in exactly this format, one line each (CODE may span lines):
 SCREEN: what is on screen now
 STATE: menu | playing | gameover
-SCORE: the number shown as score/money/level, or ?
+SCORE: one numeric value for the CURRENT objective specified in the brief, only if visible or unambiguously computable from the screenshot. Never substitute best score, inventory, elapsed session time or a level number for a different objective. If unclear write ?.
 LEARNED: rules and facts established so far, and what the last inputs did
 PLAN: the tactic for the next 30 seconds
 MODE: live | turns
@@ -130,8 +130,9 @@ def parse_reply(text: str) -> dict:
             out["KERNEL_ERROR"] = "KERNEL was not valid JSON"
     elif k:
         out["KERNEL"] = "keep" if k.strip().lower().startswith("keep") else "none"
-    sc = re.search(r"-?\d[\d,]*(?:\.\d+)?", out.get("SCORE", ""))
-    out["SCORE_NUM"] = float(sc.group(0).replace(",", "")) if sc else None
+    sc = re.fullmatch(r"\$?(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s+points?)?",
+                      out.get("SCORE", "").strip(), re.I)
+    out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
     return out
 
 
@@ -235,8 +236,16 @@ class Coach:
             side = int(self.cfg["llm_image_side"])
             content = [{"type": "image_url", "image_url": {"url": data_url(grid_image(im, side))}} for im in images]
             content.append({"type": "text", "text": text})
-            msgs = [{"role": "system", "content": SYSTEM}] + self.history[-6:] + [{"role": "user", "content": content}]
+            quick = bool(meta.get("quick_turn"))
+            system = (DSL_DOC + "\nYou are executing the coach's plan on a settled game board. "
+                      "Use the brief, current screenshot and recent commands. Choose one legal move toward the objective, "
+                      "not the last blocked move. On a menu, start or resume. Reply in exactly four lines: "
+                      "SCREEN: short observation\nSTATE: playing/menu/gameover\nSCORE: current objective from the brief as one number, or ? if unclear\nACT: command."
+                      ) if quick else SYSTEM
+            msgs = [{"role": "system", "content": system}] + ([] if quick else self.history[-6:]) + [{"role": "user", "content": content}]
             think, reply = int(self.cfg["coach_think_tokens"]), int(self.cfg["coach_reply_tokens"])
+            if quick:
+                think, reply = 0, 160
             body = {"model": self.cfg["llm_model"], "messages": msgs, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
                     "max_tokens": think + reply, "skip_special_tokens": True,
                     "chat_template_kwargs": {"enable_thinking": think > 0}}
@@ -270,7 +279,7 @@ class Coach:
             self._busy = False
             if gen != self._gen:
                 return                                  # that game is over
-            if out:
+            if out and not meta.get("quick_turn"):
                 self.history += [{"role": "user", "content": text[-2500:]}, {"role": "assistant", "content": out[:2500]}]
             self._result = {"fields": parse_reply(out) if out else {}, "raw": out, "error": err, "took_s": took,
                             "meta": meta}
