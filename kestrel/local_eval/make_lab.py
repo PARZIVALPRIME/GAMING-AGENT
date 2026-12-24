@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Build a Kaggle "lab" notebook: a submission notebook's model server and agent, then the open-game pool
+(local_eval/pool.py) played blind with scores, instead of the pre-flight and serve cells.
+
+    python local_eval/make_lab.py --base ../version-5-1-0.386.ipynb --out ../lab-v51.ipynb --minutes 5
+    python local_eval/make_lab.py --base ../version-5-1-0.386.ipynb --also v8=../version-8-0.333.ipynb --out ../lab-v51-v8.ipynb
+
+Run it on Kaggle with the same inputs as the base notebook, GPU on and INTERNET ON (the pool is cloned
+from GitHub). Never submit a lab notebook: it has no serve cell.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from extract_notebook import extract  # noqa: E402
+
+
+def _cell(kind: str, src: str) -> dict:
+    lines = src.splitlines(keepends=True)
+    if kind == "markdown":
+        return {"cell_type": "markdown", "metadata": {}, "source": lines}
+    return {"cell_type": "code", "metadata": {}, "source": lines, "outputs": [], "execution_count": None}
+
+
+def _src(c: dict) -> str:
+    return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+
+
+def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str]) -> None:
+    nb = json.loads(base.read_text(encoding="utf-8"))
+    cells = []
+    for c in nb["cells"]:
+        s = _src(c)
+        if "GGAInferenceServer" in s or "Load the agent exactly as the evaluation does" in s:
+            continue
+        if c["cell_type"] == "markdown" and s.lstrip().startswith(("## Pre-flight", "## Serve")):
+            continue
+        c = dict(c, outputs=[], execution_count=None) if c["cell_type"] == "code" else c
+        cells.append(c)
+        if c["cell_type"] == "code" and "KESTREL_CONFIG = {" in s:
+            cells.append(_cell("code", "# LAB: start the model server in any run mode; no sample-game practice\n"
+                                       "RUN_BLIND_TEST = True\nSMOKE_GAME = None\n"))
+
+    others = {}
+    for spec in also:
+        tag, _, path = spec.partition("=")
+        tmp = Path(tempfile.mkdtemp(prefix=f"lab_{tag}_"))
+        extract(Path(path), tmp)
+        others[tag] = {str(p.relative_to(tmp)).replace("\\", "/"): p.read_text(encoding="utf-8")
+                       for p in tmp.rglob("*") if p.is_file()}
+
+    tools = {name: (HERE / name).read_text(encoding="utf-8") for name in ("pool.py", "readers_local.py", "run_eval.py")}
+    lab = [
+        _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
+                          f"Base agent: `{base.name}`" + (f"; also: {', '.join(others)}" if others else "") +
+                          f". {minutes:g} game minutes per game. Needs INTERNET ON. Do not submit this notebook."),
+        _cell("code", "import json, os\nfrom pathlib import Path\nLAB = Path('/kaggle/working/lab'); LAB.mkdir(parents=True, exist_ok=True)\n"
+                      f"for name, text in json.loads({json.dumps(json.dumps(tools))}).items():\n"
+                      "    (LAB / name).write_text(text)\n"
+                      f"OTHERS = json.loads({json.dumps(json.dumps(others))})\n"
+                      "AGENTS = {'base': '/kaggle/working/agent.py'}\n"
+                      "for tag, files in OTHERS.items():\n"
+                      "    root = Path('/kaggle/working/agent_' + tag)\n"
+                      "    for rel, text in files.items():\n"
+                      "        (root / rel).parent.mkdir(parents=True, exist_ok=True); (root / rel).write_text(text)\n"
+                      "    AGENTS[tag] = str(root / 'agent.py')\n"
+                      "print('lab tools written; agents:', AGENTS)\n"),
+        _cell("code", "import sys, subprocess\nsys.path.insert(0, str(LAB))\nimport pool\n"
+                      "POOL_SRC, POOL = Path('/kaggle/working/pool_src'), Path('/kaggle/working/pool')\n"
+                      "pool.fetch(POOL_SRC)\n"
+                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {json.dumps(games.split(',') if games else None)})\n"),
+        _cell("code", "import time\nt0 = time.time()\n"
+                      "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
+                      "    time.sleep(10)\n"
+                      "print('model healthy' if _flash_healthy() else 'MODEL NOT UP: results will be reflex-only',\n"
+                      "      f'after {time.time() - NOTEBOOK_START_TIME:.0f}s from notebook start')\n"),
+        _cell("code", f"MINUTES = {minutes}\nRESULTS = {{}}\n"
+                      "env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/tmp/browsers', PYTHONUNBUFFERED='1')\n"
+                      "for tag, agent_path in AGENTS.items():\n"
+                      "    out = Path('/kaggle/working/lab_runs') / tag\n"
+                      "    cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(POOL), '--extra-readers',\n"
+                      "           str(POOL / 'extra_readers.json'), '--agent', agent_path, '--games', ','.join(POOL_GAMES),\n"
+                      "           '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]\n"
+                      "    print('=====', tag, flush=True)\n"
+                      "    subprocess.run(cmd, env=env, check=False)\n"
+                      "    RESULTS[tag] = json.loads((out / 'results.json').read_text())\n"),
+        _cell("code", "rows = sorted({g for r in RESULTS.values() for g in r['summary']})\n"
+                      "tags = list(RESULTS)\n"
+                      "raw = {t: {e['game']: e['raw_best'] for e in RESULTS[t]['episodes']} for t in tags}\n"
+                      "print(f\"{'game':18s}\" + ''.join(f'{t + \" score\":>14s}{t + \" raw\":>10s}' for t in tags))\n"
+                      "for g in rows:\n"
+                      "    line = f'{g:18s}'\n"
+                      "    for t in tags:\n"
+                      "        m = RESULTS[t]['summary'][g]['mean']\n"
+                      "        line += f\"{'-' if m is None else f'{m:.3f}':>14s}{str(raw[t].get(g)):>10s}\"\n"
+                      "    print(line)\n"
+                      "print(f\"{'MEAN':18s}\" + ''.join(f\"{(RESULTS[t]['mean_scored'] or 0):>14.3f}{'':>10s}\" for t in tags))\n"
+                      "print('\\nLAB_JSON', json.dumps({t: {'mean': RESULTS[t]['mean_scored'], 'raw': raw[t],\n"
+                      "      'status': {e['game']: e['status'] for e in RESULTS[t]['episodes']}} for t in tags}))\n"),
+        _cell("code", "# coach activity per game (from the agent log): first lines that mention the coach or a controller\n"
+                      "for tag in AGENTS:\n"
+                      "    log = Path('/kaggle/working/lab_runs') / tag / 'agent.log'\n"
+                      "    if log.is_file():\n"
+                      "        lines = log.read_text(errors='replace').splitlines()\n"
+                      "        print('=====', tag, len(lines), 'log lines')\n"
+                      "        for l in [l for l in lines if any(k in l for k in ('coach (', 'start:', 'KERNEL', 'CODE', 'STATE=', 'error'))][:150]:\n"
+                      "            print(l[:220])\n"),
+    ]
+    nb["cells"] = cells + lab
+    # notebooks downloaded from Kaggle carry isGpuEnabled=false, which drops the accelerator on import
+    nb["metadata"].pop("papermill", None)
+    nb["metadata"]["kaggle"] = dict(nb["metadata"].get("kaggle", {}), accelerator="nvidiaRtxPro6000",
+                                    isGpuEnabled=True, isInternetEnabled=True, language="python", sourceType="notebook")
+    out.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+    print(f"{out}: {len(nb['cells'])} cells ({len(cells)} from the base, {len(lab)} lab)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--minutes", type=float, default=5.0)
+    ap.add_argument("--games", default=None)
+    ap.add_argument("--also", action="append", default=[], help="tag=other_notebook.ipynb (agent only; same server)")
+    a = ap.parse_args()
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also)
+
+
+if __name__ == "__main__":
+    main()

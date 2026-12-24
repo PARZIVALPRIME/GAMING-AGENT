@@ -60,8 +60,15 @@ def install(harness_root: Path, extra: dict | None = None) -> list[str]:
             "        details:{floor:g.gmlplayer_floor, nutrients:g.gmlplayer_nutrients}}"),
     }
     # extra open games: {"game_id": {"path": "<file under assets/>", "body": "<js returning {state,value}>",
-    #                                "replace": [[anchor, replacement], ...]}}
+    #                                "replace": [[anchor, replacement], ...]}}  ("js": full script instead of body)
     for game, spec in (extra or {}).items():
-        readers[game] = js_reader(game, spec["path"], spec["body"], spec.get("replace", ()))
+        replace = tuple(tuple(r) for r in spec.get("replace", ()))
+        if "js" in spec:
+            js = spec["js"]
+            if spec["path"].endswith(".html"):
+                js = "<script>" + js + "</script>"
+            readers[game] = Reader(game, (Hook(spec["path"], pins[spec["path"]], replace=replace, append=js),))
+        else:
+            readers[game] = js_reader(game, spec["path"], spec["body"], replace)
     gga.readers.READERS.update(readers)
     return sorted(readers)

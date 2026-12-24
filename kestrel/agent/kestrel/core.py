@@ -26,6 +26,7 @@ import random
 import sys
 import time
 import traceback
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,7 @@ from . import act, cfg as cfgmod, vis
 from .brief import Brief
 from .nav import Nav
 from .coach import Actor, Coach
+from . import kernels as kernels_mod
 from .kernels import S, CodeController, Controller, FieldKernel, make_kernel, DIRS
 from .merge import MergeKernel
 
@@ -99,6 +101,17 @@ class Game:
         self.ctl_log: list[str] = []
         self.ctl_error = ""
         self.best_ctl = None                  # (rate, controller) of the best measured controller
+        # --- survival tournament (use_attempt_tournament): who was playing when each attempt ended, and how long
+        # those attempts lasted. Needs no model and no score reading: only the restarts the starter sees.
+        self.trials: dict[str, dict] = {}     # arm key -> {"ctl", "origin", "lens": [attempt seconds], "broken"}
+        self.att_share: dict[str, int] = {}   # controller key -> grid points it was in charge of, this attempt
+        self.att_steps = 0
+        self.ctl_next = None                  # (controller, t first deferred): a coach controller waiting its turn
+        self.ctl_key = ""                     # key of the controller in charge now
+        self.ctl_attempts0 = 0                # attempts finished when the controller in charge took over
+        self.tourney_note = ""                # what the tournament did last, for the coach
+        self.att_first: list[float] = []      # seconds of the first three attempts: are attempts short in this game?
+        self.last_trial_t = -1e9              # when a new coach controller last began a trial
         self.ctl_score0 = None                # (t, score) when the current controller took over
         self.notes = ""
         self.scores: list[tuple[float, float]] = []
@@ -145,6 +158,7 @@ class Game:
 class KestrelAgent:
     def __init__(self):
         self.cfg = cfgmod.load(Path(__file__).resolve().parent.parent)
+        kernels_mod.configure(self.cfg)
         self.rng = random.Random(self.cfg.get("seed", 0))
         self._log_file = None
         if self.cfg.get("log_path"):
@@ -176,7 +190,7 @@ class KestrelAgent:
         t0 = time.perf_counter()
         try:
             action = self._step(obs, tools, t0)
-        except Exception:  # noqa: BLE001 - never let an exception reach the harness (it would play skip anyway)
+        except (Exception, kernels_mod._Budget):  # noqa: BLE001 - never let an exception reach the harness
             self.errors += 1
             if self.errors <= 20:
                 self.log("step error:\n" + traceback.format_exc()[-1500:])
@@ -225,6 +239,10 @@ class KestrelAgent:
             return act.skip({"why": "program"})
 
         cmd, why = self._decide(obs)
+        if self.cfg.get("debug"):                        # one line per decision, for local analysis only
+            me = g.s._cache.get("me")
+            self.log(f"dbg t={g.t:.1f} {why} me={me!r} names={sorted(g.s._me_names)} eff={g.s.eff_dir} "
+                     f"lag={g.lag:.1f} d={g.delta:.3f} cmd={cmd[:70]!r} {g.s.mem.get('dbg', '')}")
         return self._send(obs, cmd, why, t0)
 
     # ======================================================================== per game
@@ -379,7 +397,19 @@ class KestrelAgent:
             if isinstance(g.ctl, CodeController) and g.ctl.errors >= 3:
                 g.ctl_error = g.ctl.last_error
                 self.log("controller stopped:", g.ctl_error)
-                g.ctl, g.event = None, "controller error"
+                if self._att_on():
+                    if g.ctl_key in g.trials:
+                        g.trials[g.ctl_key]["broken"] = True
+                    arms = self._arms()
+                    best = max(arms, key=arms.get) if arms else None
+                    if best is not None and g.trials[best]["ctl"] is not None:
+                        self._install(g.trials[best]["ctl"], g.trials[best]["origin"])   # the best arm so far
+                    else:
+                        self._install(None, "")
+                else:
+                    g.ctl = None                                 # as in v7.1
+                    g.ctl_key = self._key_of(None)
+                g.event = "controller error"
                 cmd = ""
             if len(g.ctl_log) < 400:
                 g.ctl_log.append(cmd)
@@ -484,6 +514,14 @@ class KestrelAgent:
                     g.att_log[int(eff) - g.att_start] = steps
         if g.att_start is not None and obs.frame is not None and len(g.att_sigs) < 4000:
             g.att_sigs[int(obs.frame) - g.att_start] = g.sig
+        if g.att_start is not None and g.phase == "play":
+            key = self._key_of(g.ctl)
+            g.att_share[key] = g.att_share.get(key, 0) + 1
+            g.att_steps += 1
+        if g.ctl_next is not None and g.t - g.ctl_next[1] >= self._defer_cap():
+            ctl, g.ctl_next = g.ctl_next[0], None        # it has waited long enough
+            if not g.trials.get(self._key_of(ctl), {}).get("broken"):
+                self._install(ctl, "coach")
 
     def _attempt_end(self, obs):
         """A waiting screen is back: the attempt is over. Keep it if it is the longest."""
@@ -503,7 +541,172 @@ class KestrelAgent:
         g.att_start = None
         for k in (g.brief_kernel, g.ctl):                # the variation was for that attempt only
             if isinstance(k, FieldKernel):
-                k.slack, k.noise = 1.5, 0.0
+                k.slack, k.noise = k.slack0, 0.0
+        self._attempt_scored(length / 20.0)
+
+    # ------------------------------------------------------------------------ survival tournament
+    # In a game that ends and restarts, how long an attempt lasted is a reading of progress the agent can
+    # take by itself at every death, with no model and no score on screen. And the score is the BEST value
+    # reached, so a poor attempt costs nothing but its time: trying things is cheap, losing the best player
+    # is not. The coach rewrites its controller on almost every reply (recorded sessions: one Off Line
+    # controller survived 77 s, the next ones 5 s, and each replaced the one before it; in another session
+    # no coach controller outlived the brief-bound planner it had replaced). So the players of a game are
+    # arms: the brief-bound planner and every coach controller. Each attempt belongs to one arm:
+    #   * a new coach controller waits for the next restart, then plays att_trial_attempts attempts;
+    #   * otherwise the arm whose attempts lasted longest plays (mean of its best two of the last six),
+    #     and one attempt in four goes to another arm that is not hopeless, because arms change: the
+    #     planner learns the player's speed, a controller meets a later part of the level.
+    # Nothing here acts in a game without restarts; there the coach's newest controller plays at once.
+    def _att_on(self) -> bool:
+        """The survival tournament applies to this game: it is switched on, and the brief says that the score IS
+        how long an attempt lasts (Brief.survival), so the tournament ranks players by the game's own measure.
+        In every other game nothing changes: the coach's latest controller plays."""
+        if not self.cfg.get("use_attempt_tournament"):
+            return False
+        g = self.g
+        if not (g.brief.survival or not self.cfg.get("att_require_brief", True)):
+            return False
+        # ... and attempts are short here. Judged once, on the first three attempts: where an attempt is a
+        # long battle (real-model run of Cavebots: 95 s), waiting for "the next restart" would hold the coach's
+        # controller back for most of the game, and there are too few attempts to compare anyone by.
+        first = sorted(g.att_first)
+        return not first or first[len(first) // 2] <= float(self.cfg.get("att_short_s", 30.0))
+
+    def _key_of(self, ctl) -> str:
+        if ctl is None:
+            return "brief" if self.g.brief_kernel else "none"
+        src = getattr(ctl, "source", "") or ""
+        return ("code:%08x" % zlib.crc32(src.encode())) if src else ("kernel:" + ctl.describe()[:160])
+
+    @staticmethod
+    def _fitness(lens) -> float:
+        top = sorted(lens[-6:], reverse=True)[:2]
+        return sum(top) / len(top) if top else 0.0
+
+    def _arms(self) -> dict:
+        """Arms that have played: key -> fitness. Broken controllers are out."""
+        return {k: self._fitness(tr["lens"]) for k, tr in self.g.trials.items() if tr["lens"] and not tr["broken"]}
+
+    def _attempt_scored(self, seconds: float):
+        """An attempt ended after `seconds`: credit the arm that played it, then seat the next arm."""
+        g = self.g
+        share, steps = g.att_share, g.att_steps
+        g.att_share, g.att_steps = {}, 0
+        if steps < 5:
+            return
+        key = max(share, key=share.get)
+        if len(g.att_first) < 3:
+            g.att_first.append(float(seconds))
+        if g.attempts <= 60 or g.attempts % 10 == 0:
+            self.log(f"attempt {g.attempts}: {seconds:.1f} s, played by {key}")
+        if not self._att_on() or g.mode != "live":
+            return
+        if key != "none" and share[key] >= 0.6 * steps:
+            if key == "brief":
+                tr = g.trials.setdefault(key, {"ctl": None, "origin": "", "lens": [], "broken": False})
+            else:
+                tr = g.trials.get(key)                   # coach controllers are entered when installed
+            if tr is not None:
+                tr["lens"].append(round(seconds, 1))
+                del tr["lens"][:-8]
+        self._seat_next()
+
+    def _on_trial(self) -> bool:
+        """The controller in charge is a coach controller that has not had its trial attempts yet."""
+        g = self.g
+        if g.ctl is None or g.ctl_origin != "coach" or g.attempts < 2:
+            return False
+        tr = g.trials.get(g.ctl_key)
+        return tr is not None and not tr["broken"] and len(tr["lens"]) < self._trial_attempts()
+
+    def _losers(self) -> int:
+        """Coach controllers that had their trial and clearly lost it (the best arm lasts att_margin times as long)."""
+        arms = self._arms()
+        if not arms:
+            return 0
+        top = max(arms.values())
+        return sum(1 for k, f in arms.items() if k != "brief" and float(self.cfg.get("att_margin", 1.3)) * f < top)
+
+    def _trial_attempts(self) -> int:
+        """Attempts a new coach controller gets. Seen with the real model on Off Line: every reply brought a
+        new controller, each lasted about 4 s where the planner lasted 15-18 s, and two trial attempts each
+        cost a quarter of the play. So once two have clearly lost, the next ones get a single attempt."""
+        return int(self.cfg["att_trial_attempts"]) if self._losers() < 2 else 1
+
+    def _seat_next(self):
+        """At a restart: who plays the next attempt."""
+        g = self.g
+        if self._on_trial():
+            return                                       # the challenger finishes its trial
+        arms = self._arms()
+        best = max(arms, key=arms.get) if arms else None
+        # Not clearly worse is not worse: a coach controller that has had its trial stays unless the best arm's
+        # attempts last att_margin times as long. Where attempts all last about the same (timed rounds, levels)
+        # the coach's latest controller therefore keeps playing, as in v7.1, apart from the att_explore share.
+        if (best is not None and g.ctl_key in arms and g.ctl_key != best and g.ctl_origin == "coach"
+                and arms[best] < float(self.cfg.get("att_margin", 1.3)) * arms[g.ctl_key]):
+            best = g.ctl_key
+        if g.ctl_next is not None:
+            ctl, _ = g.ctl_next
+            # a new challenger, unless the attempt just played was itself a losing trial: the best arm
+            # plays one attempt between trials, so that a stream of poor rewrites cannot take every attempt
+            lost = (best is not None and g.ctl_key != best and g.ctl_key in arms and g.ctl_origin == "coach"
+                    and len(g.trials[g.ctl_key]["lens"]) <= int(self.cfg["att_trial_attempts"]))
+            # ... and once three have clearly lost, a new one is tried only every att_cooldown_s
+            if not lost and self._losers() >= 3 and g.t - g.last_trial_t < float(self.cfg.get("att_cooldown_s", 40.0)):
+                lost = True
+            if not lost:
+                g.ctl_next = None
+                if not g.trials.get(self._key_of(ctl), {}).get("broken"):
+                    self._install(ctl, "coach")
+                    return
+        if best is None:
+            return
+        pick = best
+        others = [k for k, f in arms.items() if k != best and f >= float(self.cfg["att_explore_floor"]) * arms[best]]
+        if others and self.rng.random() < float(self.cfg["att_explore"]):
+            pick = others[self.rng.randrange(len(others))]
+        if pick != g.ctl_key:
+            if g.ctl_key in arms:
+                g.tourney_note = (f"Attempts with your latest controller lasted {self._fitness(g.trials[g.ctl_key]['lens']):.0f} s; "
+                                  f"with {'the brief-bound planner' if pick == 'brief' else 'an earlier controller'} "
+                                  f"{arms[pick]:.0f} s, so that one plays now. Reply CODE: keep unless you can name "
+                                  "what ends the attempts and fix exactly that.")
+            self.log(f"tournament: {pick} plays the next attempt ({arms[pick]:.1f} s; "
+                     + ", ".join(f"{k} {f:.1f}" for k, f in arms.items() if k != pick)[:120] + ")")
+            tr = g.trials[pick]
+            self._install(tr["ctl"], tr["origin"] if tr["ctl"] is not None else "")
+
+    def _record_run(self) -> bool:
+        """The attempt in progress is already clearly longer than the best arm's usual one."""
+        g = self.g
+        arms = self._arms()
+        if not arms or g.att_start is None or g.att_steps < 5:
+            return False
+        return g.att_steps * 0.2 >= max(20.0, 1.5 * max(arms.values()))
+
+    def _defer_cap(self) -> float:
+        return float(self.cfg["att_defer_max_s"]) * (2.0 if self._record_run() else 1.0)
+
+    def _offer(self, ctl):
+        """A controller from the coach. In a game that restarts it takes over at the next restart, so that
+        every attempt is one arm's own and a good run is not cut short; it never waits longer than
+        att_defer_max_s (twice that during a record attempt). In any other game: at once."""
+        g = self.g
+        if self._att_on():
+            if g.trials.get(self._key_of(ctl), {}).get("broken"):
+                self.log("tournament: the coach sent a controller that already failed; the current one stays")
+                return
+            someone_plays = g.ctl is not None or bool(g.brief_kernel)
+            if g.attempts >= 2 and g.att_start is not None and g.phase == "play" and someone_plays:
+                first = g.ctl_next[1] if g.ctl_next is not None else g.t
+                if g.t - first < self._defer_cap():
+                    if g.ctl_next is None:
+                        self.log("tournament: the new controller takes over at the next restart")
+                    g.ctl_next = (ctl, first)
+                    return
+        g.ctl_next = None
+        self._install(ctl, "coach")
 
     def _replay_arm(self):
         g = self.g
@@ -833,11 +1036,24 @@ class KestrelAgent:
             if isinstance(g.ctl, CodeController) and g.ctl.last_error:
                 st += f"\n  last error: {g.ctl.last_error}"
             parts.append(st)
-        elif g.ctl_error:
-            parts.append(f"Your last controller was stopped: {g.ctl_error}")
+        if g.ctl_error and (g.ctl is None or self.cfg.get("use_reject_feedback", True)):
+            # v7.1 reported this only when no controller was running: in the recorded Cavebots session the
+            # first controller ran on while 11 later ones were rejected, and the coach was never told why.
+            if g.ctl is None:
+                parts.append(f"Your last controller was stopped: {g.ctl_error}")          # as in v7.1
+            else:
+                parts.append(f"Your last CODE/KERNEL was NOT installed: {g.ctl_error}. Fix exactly that, or reply keep.")
             g.ctl_error = ""
         if g.best_ctl is not None:
             parts.append(f"Best controller so far gained {g.best_ctl[0]:.1f} score per minute: {g.best_ctl[1].describe()[:200]}")
+        if self._att_on() and g.trials:
+            rows = [f"{'the brief-bound planner' if k == 'brief' else k.split(':')[0]}"
+                    f"{' (playing now)' if k == g.ctl_key else ''}: {', '.join('%g' % v for v in tr['lens'][-4:])} s"
+                    for k, tr in g.trials.items() if tr["lens"]]
+            if rows:
+                parts.append("SURVIVAL per attempt, by who played it (longer is better): " + "; ".join(rows[-5:])
+                             + (". " + g.tourney_note if g.tourney_note else ""))
+                g.tourney_note = ""
         if g.inputs:
             parts.append("RECENT INPUTS (time: command -> share of the screen that changed):\n" + "\n".join(
                 f"  {t:.1f}: {c[:80]} -> {('%.3f' % d) if d >= 0 else '?'}" for t, c, d in g.inputs[-8:]))
@@ -869,20 +1085,29 @@ class KestrelAgent:
         age = g.t - r["meta"]["t"]
         self.log(f"coach ({r['took_s']:.1f}s, age {age:.1f}s, {r['meta']['why']}): STATE={f.get('STATE')} MODE={f.get('MODE')} "
                  f"SCORE={f.get('SCORE')} ACT={str(f.get('ACT'))[:70]} KERNEL={str(f.get('KERNEL'))[:90]} "
-                 f"CODE={'yes' if str(f.get('CODE', '')).startswith('def') else f.get('CODE')}")
+                 f"CODE={'yes' if 'def control' in str(f.get('CODE', '')) else f.get('CODE')}")
         if not r["meta"].get("quick_turn"):
             g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
+        # Score readings. v5.1 (public 0.386) took every number the coach reported, also from a stale reply; v6
+        # changed the question, the parsing and this bookkeeping together, and v7.1 with all of it scored 0.352.
+        # The default is v5.1's; cfg use_v6_scoring brings the v6 rules back.
+        v6 = bool(self.cfg.get("use_v6_scoring"))
+        if not v6 and f.get("SCORE_NUM") is not None:
+            g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
+            del g.scores[:-40]
+            self._tournament()
         if age > self.cfg["coach_stale_s"]:
             return
         g.coach_replied = True
         g.fresh_coach_replies += 1
         state = str(f.get("STATE", "")).lower()
-        if state == "playing" and f.get("SCORE_NUM") is not None:
-            g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
-            del g.scores[:-40]
-            self._tournament()
-        else:
-            g.ctl_score0 = None
+        if v6:
+            if state == "playing" and f.get("SCORE_NUM") is not None:
+                g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
+                del g.scores[:-40]
+                self._tournament()
+            else:
+                g.ctl_score0 = None
         mode = g.mode
         mode_text = str(f.get("MODE", "")).lower().strip("* ")
         if mode_text in ("turns", "live"):
@@ -902,7 +1127,11 @@ class KestrelAgent:
         new_ctl = None
         if not waiting and mode == "live":
             code, kern = f.get("CODE"), f.get("KERNEL")
-            if self.cfg["use_code"] and isinstance(code, str) and code.startswith("def"):
+            # (v7.1 took only code whose first characters were "def": a leading comment, import or constant
+            # dropped the controller without a word to anyone)
+            is_code = isinstance(code, str) and (("def control" in code) if self.cfg.get("use_lenient_code", True)
+                                                 else code.startswith("def"))
+            if self.cfg["use_code"] and is_code:
                 new_ctl = self._try(lambda: CodeController(code), "code")
             if new_ctl is None and self.cfg["use_kernels"] and isinstance(kern, dict):
                 new_ctl = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
@@ -910,13 +1139,16 @@ class KestrelAgent:
                     mode = "turns"
             if new_ctl is None and code == "none" and kern == "none" and g.ctl is not None and g.ctl_origin == "coach":
                 self._install(None, "")
+            if new_ctl is None and g.ctl_error and self.cfg.get("use_reject_feedback", True) and (
+                    (isinstance(code, str) and "def control" in code) or isinstance(kern, dict)):
+                g.event = g.event or "controller rejected"
         g.mode = mode
         if new_ctl is not None and g.ctl is not None and (
                 (new_ctl.source and new_ctl.source == g.ctl.source) or
                 (not new_ctl.source and not g.ctl.source and new_ctl.describe() == g.ctl.describe())):
             new_ctl = None                              # the same controller again: keep what it has learned
         if new_ctl is not None:
-            self._install(new_ctl, "coach")
+            self._offer(new_ctl)
         # the ACT line: always for waiting screens and turns; in live mode only when nothing else plays
         actline = str(f.get("ACT") or "").strip()
         scene_same = float(np.abs(r["meta"]["sig"] - g.sig).mean()) < 12.0 if r["meta"].get("sig") is not None else True
@@ -1020,7 +1252,12 @@ class KestrelAgent:
     def _install(self, ctl, origin):
         g = self.g
         g.ctl, g.ctl_origin, g.ctl_since, g.ctl_log = ctl, origin, g.t, []
-        g.ctl_score0 = None
+        g.ctl_key, g.ctl_attempts0 = self._key_of(ctl), g.attempts
+        if ctl is not None and self._att_on():
+            if g.ctl_key not in g.trials and origin == "coach":
+                g.last_trial_t = g.t                    # a new challenger begins its trial
+            g.trials.setdefault(g.ctl_key, {"ctl": ctl, "origin": origin, "lens": [], "broken": False})["ctl"] = ctl
+        g.ctl_score0 = None if self.cfg.get("use_v6_scoring") else (g.scores[-1] if g.scores else None)
         g.s.mem = {}
         g.held_key = None
         self.log("controller:", ctl.describe()[:200] if ctl is not None else "none")
@@ -1030,11 +1267,16 @@ class KestrelAgent:
         g = self.g
         if not self.cfg["use_tournament"] or g.ctl is None or not g.scores:
             return
+        if self._att_on() and g.attempts >= 2:
+            return                                      # restarts are seen: attempts decide (_seat_next)
         t1, s1 = g.scores[-1]
-        if t1 < g.ctl_since:
-            return
-        if g.ctl_score0 is None or (len(g.scores) > 1 and s1 < g.scores[-2][1]):
-            g.ctl_score0 = (t1, s1)
+        if self.cfg.get("use_v6_scoring"):
+            if t1 < g.ctl_since:
+                return
+            if g.ctl_score0 is None or (len(g.scores) > 1 and s1 < g.scores[-2][1]):
+                g.ctl_score0 = (t1, s1)
+                return
+        elif g.ctl_score0 is None or len(g.scores) < 2:  # v5.1
             return
         t0, s0 = g.ctl_score0
         if t1 - t0 < 20.0:

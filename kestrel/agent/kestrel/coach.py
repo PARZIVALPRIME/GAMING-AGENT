@@ -42,7 +42,7 @@ CODE_DOC = """CODE is a Python controller for when no kernel fits. It runs every
   s.things() -> every blob that is not background; s.moving() -> blobs that just changed; s.me() -> the blob that follows the movement keys (None until seen)
   s.lead(blob) -> (x,y) where it will be when the input lands; s.nearest(blobs, x, y); s.dist(a, b)
   s.col(colour, y0, y1) -> mean x of a colour in a horizontal band or None; s.share(colour, x0, y0, x1, y1) -> 0..1; s.pixel(x, y) -> (r,g,b)
-  s.mem (dict kept between calls), s.t (seconds running), math, random. No imports, lambda, while or try. Use s.nearest or a short for loop instead of min(..., key=lambda ...).
+  s.mem (dict kept between calls), s.t (seconds running), math, random. No imports, no while, no try, short code.
 Example:
 ```python
 def control(s):
@@ -54,6 +54,18 @@ def control(s):
     x, y = s.lead(f)
     return 'hold ArrowLeft+Space' if x < p.x - 15 else 'hold ArrowRight+Space' if x > p.x + 15 else 'hold Space'
 ```"""
+
+# The prompt is v5.1's, word for word: it is the only one with a leaderboard result behind it (public 0.386).
+# v6 reworded two lines (and v7.1, with them and the rest of v6, scored 0.352); they are kept as options:
+#   cfg use_v6_scoring       the v6 SCORE instruction (with the v6 reading rules in parse_reply and core)
+#   cfg use_free_code_prompt tells the coach that ordinary Python is fine in a controller (never tried on the
+#                            leaderboard). The sandbox runs what the model writes whatever this line says.
+_CODE_V51 = "math, random. No imports, no while, no try, short code."
+_CODE_FREE = ("math and random are already there (no import needed). Plain Python only: no files, no network, "
+              "no attributes starting with __. It runs five times a second: keep it short, no loops over pixels.")
+_SCORE_V51 = "SCORE: the number shown as score/money/level, or ?"
+_SCORE_V6 = 'SCORE: one numeric value for the CURRENT objective specified in the brief, only if visible or unambiguously computable from the screenshot. Never substitute best score, inventory, elapsed session time or a level number for a different objective. If unclear write ?.'
+assert CODE_DOC.count(", " + _CODE_V51) == 1
 
 SYSTEM = f"""You are an expert video-game player and coach for a browser game you have never seen. It runs in real time and does not wait for you: your replies take seconds, so anything that needs reactions must be delegated to a controller that plays from the pixels five times a second. The score is the BEST value reached within the 10 minutes (points, money, levels, survival time ...); doing nothing scores 0, and after a game over the game should be restarted at once.
 
@@ -87,7 +99,7 @@ Tactics by kind of game (the score is the best value reached: after a game over 
 Reply in exactly this format, one line each (CODE may span lines):
 SCREEN: what is on screen now
 STATE: menu | playing | gameover
-SCORE: one numeric value for the CURRENT objective specified in the brief, only if visible or unambiguously computable from the screenshot. Never substitute best score, inventory, elapsed session time or a level number for a different objective. If unclear write ?.
+SCORE: the number shown as score/money/level, or ?
 LEARNED: rules and facts established so far, and what the last inputs did
 PLAN: the tactic for the next 30 seconds
 MODE: live | turns
@@ -99,7 +111,7 @@ FIELDS = ("SCREEN", "STATE", "SCORE", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL"
 _FIELD_RE = re.compile(r"^\s*[*#\-\s]*(" + "|".join(FIELDS) + r")\s*\**\s*:\s*\**\s*(.*)$", re.I)
 
 
-def parse_reply(text: str) -> dict:
+def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True) -> dict:
     """The coach's reply -> {field: value}. Tolerates bold, bullets, any case, and a fenced CODE block."""
     out: dict = {}
     code = re.search(r"```(?:python|py)?\s*\n(.*?)```", text or "", re.S)
@@ -112,7 +124,11 @@ def parse_reply(text: str) -> dict:
         m = _FIELD_RE.match(line)
         if m:
             cur = m.group(1).upper()
-            if cur == "CODE" and "CODE" in out and out["CODE"].startswith("def"):
+            # v5.1 kept a fenced controller only when its first characters were "def": one that began with a
+            # comment, an import or a constant was overwritten by the empty rest of the "CODE:" line, became
+            # "none", and that removed the controller in play (lenient_code False: that rule)
+            if cur == "CODE" and "CODE" in out and (("def control" in out["CODE"]) if lenient_code
+                                                    else out["CODE"].startswith("def")):
                 cur = None
                 continue
             out[cur] = m.group(2).strip()
@@ -130,9 +146,13 @@ def parse_reply(text: str) -> dict:
             out["KERNEL_ERROR"] = "KERNEL was not valid JSON"
     elif k:
         out["KERNEL"] = "keep" if k.strip().lower().startswith("keep") else "none"
-    sc = re.fullmatch(r"\$?(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s+points?)?",
-                      out.get("SCORE", "").strip(), re.I)
-    out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
+    if strict_score:                                     # v6: the SCORE field must be one number and nothing else
+        sc = re.fullmatch(r"\$?(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s+points?)?",
+                          out.get("SCORE", "").strip(), re.I)
+        out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
+    else:                                                # v5.1: the first number in the field
+        sc = re.search(r"-?\d[\d,]*(?:\.\d+)?", out.get("SCORE", ""))
+        out["SCORE_NUM"] = float(sc.group(0).replace(",", "")) if sc else None
     return out
 
 
@@ -166,6 +186,12 @@ class Coach:
     def __init__(self, cfg: dict, log=lambda *a: None):
         self.cfg, self.log = cfg, log
         self.url = str(cfg["llm_url"]).rstrip("/")
+        assert SYSTEM.count("\n" + _SCORE_V51 + "\n") == 1
+        self.system = SYSTEM
+        if cfg.get("use_free_code_prompt") and cfg.get("use_soft_sandbox", True):
+            self.system = self.system.replace(", " + _CODE_V51, ". " + _CODE_FREE)
+        if cfg.get("use_v6_scoring"):
+            self.system = self.system.replace("\n" + _SCORE_V51 + "\n", "\n" + _SCORE_V6 + "\n")
         self.ready = False
         self._ready_checked = 0.0
         self._lock = threading.Lock()
@@ -241,11 +267,15 @@ class Coach:
                       "Use the brief, current screenshot and recent commands. Choose one legal move toward the objective, "
                       "not the last blocked move. On a menu, start or resume. Reply in exactly four lines: "
                       "SCREEN: short observation\nSTATE: playing/menu/gameover\nSCORE: current objective from the brief as one number, or ? if unclear\nACT: command."
-                      ) if quick else SYSTEM
+                      ) if quick else self.system
             msgs = [{"role": "system", "content": system}] + ([] if quick else self.history[-6:]) + [{"role": "user", "content": content}]
             think, reply = int(self.cfg["coach_think_tokens"]), int(self.cfg["coach_reply_tokens"])
             if quick:
                 think, reply = 0, 160
+            elif meta.get("why") == "first look" and int(self.cfg.get("coach_first_think_tokens") or 0) > 0:
+                # optional: a shorter think on the first look, so the first controller arrives sooner (measured
+                # with the real model: the first reply took 33-35 s on Off Line and Cavebots). Off unless set.
+                think = int(self.cfg["coach_first_think_tokens"])
             body = {"model": self.cfg["llm_model"], "messages": msgs, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
                     "max_tokens": think + reply, "skip_special_tokens": True,
                     "chat_template_kwargs": {"enable_thinking": think > 0}}
@@ -281,8 +311,8 @@ class Coach:
                 return                                  # that game is over
             if out and not meta.get("quick_turn"):
                 self.history += [{"role": "user", "content": text[-2500:]}, {"role": "assistant", "content": out[:2500]}]
-            self._result = {"fields": parse_reply(out) if out else {}, "raw": out, "error": err, "took_s": took,
-                            "meta": meta}
+            self._result = {"fields": parse_reply(out, bool(self.cfg.get("use_v6_scoring")), bool(self.cfg.get("use_lenient_code", True))) if out else {}, "raw": out,
+                            "error": err, "took_s": took, "meta": meta}
 
 
 ACTOR_SYSTEM = f"""You play a browser game in real time. The last screenshot is NOW. Reply with ONE line of commands to run right now; it plays for about a second, then you are asked again with a new screenshot.

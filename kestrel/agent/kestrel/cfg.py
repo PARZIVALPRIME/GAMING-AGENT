@@ -18,10 +18,53 @@ DEFAULTS = {
     "use_kernels": True,          # coach may bind a built-in parameterized controller (KERNEL:)
     "use_code": True,             # coach may write a closed-loop controller (CODE:)
     "use_turn_mode": True,        # coach plays turn-based games move by move (MODE: turns)
-    "use_fast_turns": True,       # preserve explicit turn rules and alternate quick moves with full reviews
-    "use_turn_recovery": True,    # request a strategic review on repeated directional turns with flat visible score
+    "use_fast_turns": False,      # v6: quick no-thinking turn moves between full reviews. OFF = v5.1 turn scheduling
+    "use_turn_recovery": False,   # v6: a strategic review after repeated directional turns with a flat score. OFF = v5.1
     "use_live_review": False,     # experimental review of flat visible readings
+    "use_v6_scoring": False,      # v6: the reworded SCORE instruction, one-number-only parsing, readings only while
+                                  # playing. OFF = v5.1's question, parsing and bookkeeping (public 0.386; v7.1 with
+                                  # all of v6 on scored 0.352)
     "use_tournament": True,       # keep the controller with the best measured progress
+    "use_attempt_tournament": True,   # Only in games whose brief says the score IS how long an attempt lasts ("score is
+                                  # time spent on the line", "seconds your Core survives"; Brief.survival), in live
+                                  # mode, once two restarts have been seen: each attempt belongs to one player (the
+                                  # brief-bound planner or a coach controller); a new coach controller takes over at
+                                  # the next restart and gets att_trial_attempts attempts; then the player whose
+                                  # attempts last longest plays, unless the newest is not clearly worse (att_margin).
+                                  # In every other game nothing changes (core._att_on).
+                                  # Why on: with the soft sandbox more coach controllers run, and in the recorded
+                                  # Off Line sessions they were usually worse than the planner (v6, v7.1: planner
+                                  # 16.6 s by its third attempt, never beaten in the 150 s that followed; v6.3: one
+                                  # controller lasted 77.4 s and was replaced by worse). Stand-in coach, Off Line,
+                                  # 3 min: 0.017 / 0.020 without it, 0.165 / 0.102 with it. Not verified with the
+                                  # real model. False = the coach's latest controller always plays (v5.1).
+    "use_soft_sandbox": True,     # coach code: accept lambda / while / try / safe imports / getattr / type and make
+                                  # them safe, instead of rejecting the controller (False: the v7.1 rules)
+    "use_lenient_code": True,     # a controller that begins with a comment, an import or a constant is a controller
+                                  # (v5.1-v7.1 read it as "CODE: none" and removed the controller in play)
+    "use_reject_feedback": True,  # always tell the coach why its controller was not installed, and ask again soon
+    "use_tracker_fixes": True,    # player tracker: after a restart take the blob nearest to where the player starts
+                                  # (v7.1: the largest one near it), and accept a player seen moving with the keys
+                                  # three looks in a row at one place even when its largest part changes colour
+    "use_path_guard": True,       # the path position is not taken from a few stray pixels (v7.1: any pixel counted;
+                                  # measured on Off Line: 'path' jumped onto the player and the attempt ended).
+                                  # Local blind scorer, Off Line, 3 seeds: 126/96/82 -> 215/201/105 with these two.
+    # EXPERIMENTAL, OFF: built and unit-tested, but the local scorer did not improve with them (Off Line, 3 seeds:
+    # 95/101/82 with all three on) and they are not verified with the real model.
+    "use_free_code_prompt": False,  # tell the coach that ordinary Python is fine in a controller. Off: the prompt is
+                                  # v7.1's, word for word (its replies were recorded under it); the sandbox runs
+                                  # what the model writes either way. A prompt change is unverified until it is tried.
+    "use_compound_agency": False, # the player may be several touching blobs (multi-colour sprite, health bar)
+    "use_probe_pulses": False,    # unknown player: short cancelling key pulses first, long holds only after
+    "use_colour_lock": False,     # the player tracker keeps to the colours the player was found with
+    "att_require_brief": True,    # the tournament needs a brief that says the goal is to last (False: every live game)
+    "att_margin": 1.3,            # a coach controller is displaced only by an arm whose attempts last this many times longer
+    "att_short_s": 30.0,          # the tournament applies only where the first attempts are this short (median of 3)
+    "att_cooldown_s": 40.0,       # after three clear losers a new coach controller is tried only this often
+    "att_trial_attempts": 2,      # attempts a new coach controller plays before the arms are compared
+    "att_explore": 0.25,          # share of attempts given to an arm other than the best one
+    "att_explore_floor": 0.3,     # ... among arms whose attempts last at least this share of the best arm's
+    "att_defer_max_s": 45.0,      # a controller waiting for the next restart is installed after this long anyway
     "use_lead": True,             # predictive aiming / dodging with measured reply lag
     "use_solvers": True,          # play the 4 published sample games with the public pixel solvers (public LB only)
     "use_replay": False,          # EXPERIMENTAL (off): after a restart, replay the longest attempt's inputs
@@ -46,6 +89,7 @@ DEFAULTS = {
     "coach_first_s": 0.6,         # first coach call this soon after the first frame
     "coach_timeout_s": 75.0,      # hard cap on one coach call (the 90 s decision limit never depends on it)
     "coach_think_tokens": 2500,
+    "coach_first_think_tokens": 0,  # > 0: thinking budget of the first reply of a game only (0 = coach_think_tokens, as in v5.1)
     "coach_reply_tokens": 1100,
     "coach_stale_s": 40.0,        # a reply older than this (game time) is used for notes only
     "turn_settle_s": 0.6,
@@ -60,6 +104,7 @@ DEFAULTS = {
                                   # public LB x 16 / 12 is the mean over the 12 hidden public games alone
     # --- misc ---
     "log": True,
+    "debug": False,               # one log line per decision (local analysis; never on in a submission)
     "log_path": None,             # default: stderr
     "seed": 0,
 }

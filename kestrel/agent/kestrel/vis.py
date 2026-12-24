@@ -25,6 +25,44 @@ COLOUR_NAMES = {          # name -> (hue lo, hue hi) in degrees; greys handled s
 }
 ALIASES = {"violet": "purple", "magenta": "pink", "teal": "cyan", "turquoise": "cyan", "lime": "green",
            "gold": "yellow", "golden": "yellow", "grey": "gray", "silver": "gray", "dark": "black"}
+# More colour words a model uses, as RGB: each is filed under the word above that names that RGB.
+_CSS = {"navy": (0, 0, 128), "royalblue": (65, 105, 225), "skyblue": (135, 206, 235), "azure": (0, 127, 255),
+        "aqua": (0, 255, 255), "indigo": (75, 0, 130), "lavender": (181, 126, 220), "fuchsia": (255, 0, 255),
+        "maroon": (128, 0, 0), "crimson": (220, 20, 60), "scarlet": (255, 36, 0), "salmon": (250, 128, 114),
+        "coral": (255, 127, 80), "amber": (255, 191, 0), "tan": (210, 180, 140), "beige": (222, 202, 150),
+        "khaki": (240, 230, 140), "cream": (255, 240, 170), "sand": (220, 190, 130), "olive": (128, 128, 0),
+        "mint": (152, 255, 152), "emerald": (80, 200, 120), "rose": (255, 0, 127), "peach": (255, 180, 130),
+        "mustard": (225, 173, 1), "rust": (183, 65, 14), "chocolate": (123, 63, 0), "charcoal": (54, 69, 79)}
+_SHADES = ("light", "dark", "bright", "pale", "deep", "neon", "hot", "dull", "pastel", "ish")
+
+
+def canon(spec):
+    """A colour as the detectors take it: one of NAMES, or an (r, g, b) triple. Accepts 'Light Blue',
+    'dark-green', 'navy', '#ff8800', 'greenish'. An unknown word comes back unchanged (it matches nothing)."""
+    if not isinstance(spec, str):
+        return spec
+    name = spec.strip().lower().replace("-", "").replace("_", "").replace(" ", "")
+    if len(name) == 7 and name[0] == "#":
+        try:
+            return tuple(int(name[i:i + 2], 16) for i in (1, 3, 5))
+        except ValueError:
+            return name
+    for _ in range(3):
+        name = ALIASES.get(name, name)
+        if name in NAME_ID:
+            return name
+        if name in _CSS:
+            return colour_name(_CSS[name])
+        for shade in _SHADES:
+            if name.startswith(shade) and len(name) > len(shade) + 2:
+                name = name[len(shade):]
+                break
+            if name.endswith(shade) and len(name) > len(shade) + 2:
+                name = name[:-len(shade)]
+                break
+        else:
+            break
+    return ALIASES.get(name, name)
 
 
 def decode(jpeg: bytes, long_side: int = VIEW_LONG) -> np.ndarray:
@@ -212,6 +250,33 @@ class Blob:
 
     def __repr__(self):
         return f"<{self.name} {self.x},{self.y} {self.w}x{self.h}>"
+
+    # Other spellings a coach-written controller may use for the same things (a controller that dies on
+    # `blob.width` costs a whole coach round trip, 10-30 s of play). Read-only views of the slots above.
+    cx = property(lambda self: self.x)
+    cy = property(lambda self: self.y)
+    width = property(lambda self: self.w)
+    height = property(lambda self: self.h)
+    area = property(lambda self: self.n)
+    size = property(lambda self: self.n)
+    pixels = property(lambda self: self.n)
+    center = property(lambda self: (self.x, self.y))
+    centre = center
+    pos = center
+    colour = property(lambda self: self.name)
+    color = colour
+    left = property(lambda self: self.x - self.w / 2.0)
+    right = property(lambda self: self.x + self.w / 2.0)
+    top = property(lambda self: self.y - self.h / 2.0)
+    bottom = property(lambda self: self.y + self.h / 2.0)
+    speed = property(lambda self: math.hypot(self.vx, self.vy))
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return (self.x, self.y)[key]
+        if isinstance(key, str) and not key.startswith("_"):
+            return getattr(self, key)
+        raise KeyError(key)
 
 
 def blobs(mask: np.ndarray, img: np.ndarray | None = None, limit: int = 40, min_px: int = 3,

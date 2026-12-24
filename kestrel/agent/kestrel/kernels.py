@@ -27,6 +27,18 @@ from .merge import MergeKernel
 
 DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
+# Switches for what changed after v7.1 (each one False restores the v7.1 behaviour); set from the agent's
+# configuration by configure(). Module-level because S and the sandbox are built without a config.
+# Module-wide switches, set from the configuration by configure(). The defaults here are cfg.py's.
+OPTIONS = {"use_soft_sandbox": True, "use_tracker_fixes": True, "use_path_guard": True,
+           "use_compound_agency": False, "use_probe_pulses": False, "use_colour_lock": False}
+
+
+def configure(cfg: dict) -> None:
+    for k in OPTIONS:
+        if k in cfg:
+            OPTIONS[k] = bool(cfg[k])
+
 
 class S:
     """What a controller sees at one grid point."""
@@ -48,6 +60,10 @@ class S:
         self._me_wh = (0, 0)
         self._me_home = None              # where it was first found (it reappears there after a restart)
         self._me_ghost = 0
+        self._me_names: set = set()       # the colour words of the player's parts, as far as seen
+        self._me_votes: dict = {}         # colour word -> times a sizeable part of that colour moved with the player
+        self._me_home_n = 0.0             # its pixel count where it was first found
+        self._me_idle = 0                 # looks in a row in which keys were held and the tracked thing stood still
         self.me_hint = (0.0, 0.0)         # displacement a controller expects before the next look
 
     # -- per step ---------------------------------------------------------------
@@ -74,18 +90,27 @@ class S:
 
     def _mask(self, spec, tol, which):
         a = self.view if which else self.first
+        spec = vis.canon(spec)
         if isinstance(spec, str):
-            name = vis.ALIASES.get(spec.strip().lower(), spec.strip().lower())
             idx, fg = self._layers(which)
-            if name not in vis.NAME_ID:
+            if spec not in vis.NAME_ID:
                 return np.zeros(a.shape[:2], bool)
-            return (idx == vis.NAME_ID[name]) & fg
-        return vis.rgb_mask(a, spec, tol)
+            return (idx == vis.NAME_ID[spec]) & fg
+        try:
+            return vis.rgb_mask(a, [int(v) for v in spec][:3], tol)
+        except (TypeError, ValueError):
+            return np.zeros(a.shape[:2], bool)
 
     # -- finding things -----------------------------------------------------------
     def find(self, spec, tol=40, min_px=3):
         """Blobs of a colour (a word like 'orange' or an (r, g, b) triple), largest first, with velocity.
         Background-coloured pixels never count."""
+        if isinstance(spec, (list, tuple, set)) and spec and not all(isinstance(v, (int, float)) for v in spec):
+            out = [b for one in spec for b in self.find(one, tol, min_px)]     # several colours: all of them
+            out.sort(key=lambda b: -b.n)
+            return out
+        if self.view is None or spec is None:
+            return []
         key = ("f", str(spec), tol, min_px)
         if key not in self._cache:
             now = vis.blobs(self._mask(spec, tol, 1), self.view, min_px=min_px)
@@ -127,15 +152,22 @@ class S:
             return self._cache["me"]
         out = None
         if self._me_xy is None and self._me_home is not None:
+            fixed = OPTIONS["use_tracker_fixes"]
+            n0 = (self._me_home_n or self._me_n) if fixed else self._me_n   # at its start it looks as when first found
             near = [b for b in self.things() if math.hypot(b.x - self._me_home[0], b.y - self._me_home[1]) < 90
-                    and 0.3 * self._me_n <= b.n <= 3 * self._me_n]
-            if near:
-                self._me_xy = (near[0].x, near[0].y)
+                    and 0.3 * n0 <= b.n <= 3 * n0 and self._mine(b)]
+            if near:                                      # the one nearest to where it starts (v7.1: the largest)
+                b = min(near, key=lambda q: math.hypot(q.x - self._me_home[0], q.y - self._me_home[1])) if fixed else near[0]
+                self._me_xy, self._me_idle = (b.x, b.y), 0
         if self._me_xy is not None:
             ex, ey = self._me_xy[0] + self.me_hint[0], self._me_xy[1] + self.me_hint[1]
             gate = 110.0 + 0.5 * math.hypot(*self.me_hint)
+            # Position first, but not position alone: v7.1 took the nearest blob of ANY colour, and on Off Line
+            # the tracker left the player for a piece of the line, then for particles of six colours in turn
+            # (measured). The player keeps the colours it was found with; if nothing of those colours is near,
+            # it is unseen for a moment (ghost) rather than something else.
             cands = [b for b in self.things() if math.hypot(b.x - ex, b.y - ey) < gate
-                     and 0.2 * self._me_n <= b.n <= 4 * self._me_n and b.w < 400 and b.h < 400]
+                     and 0.2 * self._me_n <= b.n <= 4 * self._me_n and b.w < 400 and b.h < 400 and self._mine(b)]
             if cands:
                 b = min(cands, key=lambda b: math.hypot(b.x - ex, b.y - ey))
                 self._me_ghost = 0
@@ -144,7 +176,24 @@ class S:
                 out = vis.Blob(b.x, b.y, int(self._me_wh[0]), int(self._me_wh[1]), b.n, b.rgb)
                 out.vx, out.vy = b.vx, b.vy
                 self._me_xy = (b.x, b.y)
+                # keys held and it does not move: after a second of that it is not the player (a wall would
+                # stop the player too; then the search that follows costs nothing, it cannot move anyway)
+                if OPTIONS["use_colour_lock"] and self.eff_dir != (0.0, 0.0) and math.hypot(b.vx, b.vy) < 0.3:
+                    self._me_idle += 1
+                    if self._me_idle >= 6:
+                        self._me_xy, self._me_idle, out = None, 0, None
+                        self._agency = {}
+                elif math.hypot(b.vx, b.vy) >= 0.8:
+                    self._me_idle = 0
             else:
+                # nothing of its colours is near. If one thing of its size sits where it should be, look after
+                # look, the player has changed colour (a power-up, a hit flash, another animation frame)
+                alt = [b for b in self.things() if math.hypot(b.x - ex, b.y - ey) < 0.6 * gate
+                       and 0.5 * self._me_n <= b.n <= 2 * self._me_n and b.w < 400 and b.h < 400]
+                if len(alt) == 1:
+                    self._me_votes["~" + alt[0].name] = self._me_votes.get("~" + alt[0].name, 0) + 1
+                    if self._me_votes["~" + alt[0].name] >= 3:
+                        self._me_names.add(alt[0].name)
                 self._me_ghost += 1
                 if self._me_ghost > 10:
                     self._me_xy = None
@@ -157,12 +206,18 @@ class S:
         self._cache["me"] = out
         return out
 
+    def _mine(self, b) -> bool:
+        """The blob has one of the player's colours (any colour while none is known)."""
+        return not OPTIONS["use_colour_lock"] or not self._me_names or b.name in self._me_names
+
     def seed_me(self, blob):
         """A controller that knows the player (by colour, say) starts the tracker there."""
         if self._me_xy is None and blob is not None:
             self._me_xy, self._me_n, self._me_wh = (blob.x, blob.y), float(blob.n), (blob.w, blob.h)
-            self._me_home = self._me_home or self._me_xy
-            self._me_ghost = 0
+            if self._me_home is None:
+                self._me_home, self._me_home_n = self._me_xy, float(blob.n)
+            self._me_ghost = self._me_idle = 0
+            self._me_names.add(blob.name)
 
     def lose_me(self):
         """The scene changed (a new attempt, a menu): look for the player again, first where it started."""
@@ -183,15 +238,42 @@ class S:
                 continue
             if (b.vx * ux + b.vy * uy) / sp > 0.85:
                 agreeing.append(b)
-        if len(agreeing) != 1:
+        if not agreeing:
             return
-        b = agreeing[0]
+        # A sprite is rarely one colour (a body and its outline, a ship and its cockpit, a square with a
+        # health bar inside): its parts are several blobs that touch and move alike. They are ONE thing.
+        # v7.1 gave up whenever more than one blob agreed, so such a player was never found: on Off Line the
+        # health bar turns part of the player black as soon as it leaves the line, and two whole attempts
+        # were spent wiggling off the line (measured: me() was None for all of attempts 1 and 2).
+        groups = _touching(agreeing) if OPTIONS["use_compound_agency"] else [[q] for q in agreeing]
+        if len(groups) != 1:
+            return                                        # separate things moved that way: the camera, a wave
+        parts = groups[0]
+        b = max(parts, key=lambda q: q.n)
+        x0, x1 = min(q.x - q.w / 2.0 for q in parts), max(q.x + q.w / 2.0 for q in parts)
+        y0, y1 = min(q.y - q.h / 2.0 for q in parts), max(q.y + q.h / 2.0 for q in parts)
+        if x1 - x0 > 400 or y1 - y0 > 400:
+            return
         k = _akey(b)
         self._agency[k] = self._agency.get(k, 0.0) + 1.0
-        if self._agency[k] >= 2.0:                        # twice the same kind of thing: that is the player
-            self._me_xy, self._me_n, self._me_wh = (b.x, b.y), float(b.n), (b.w, b.h)
-            self._me_home = self._me_home or self._me_xy
-            self._me_ghost = 0
+        # the same thing whatever its largest part is called this time (a health bar grows and shrinks, a
+        # sprite animates): three agreeing looks in a row at one place
+        last = self._agency.get("at")
+        near = last is not None and math.hypot(b.x - last[0], b.y - last[1]) < 150
+        self._agency["any"] = (self._agency.get("any", 0.0) + 1.0) if near else 1.0
+        self._agency["at"] = (b.x, b.y)
+        if self._agency[k] >= 2.0 or (OPTIONS["use_tracker_fixes"] and self._agency["any"] >= 3.0):
+            # twice the same kind of thing, or (new) three looks in a row at one place: the player
+            self._me_xy, self._me_n, self._me_wh = (b.x, b.y), float(b.n), (x1 - x0, y1 - y0)
+            if self._me_home is None:
+                self._me_home, self._me_home_n = self._me_xy, float(sum(q.n for q in parts))
+            self._me_ghost = self._me_idle = 0
+            self._me_names.add(b.name)
+            for q in parts:                               # a second colour counts once it has been seen twice
+                if q is not b and q.n >= 0.15 * b.n:      # as a sizeable part (not a spark, not a passer-by)
+                    self._me_votes[q.name] = self._me_votes.get(q.name, 0) + 1
+                    if self._me_votes[q.name] >= 2:
+                        self._me_names.add(q.name)
 
     # -- helpers -----------------------------------------------------------------
     @staticmethod
@@ -199,13 +281,39 @@ class S:
         return (a.x, a.y) if hasattr(a, "x") else (a[0], a[1])
 
     def dist(self, a, b):
+        if a is None or b is None:
+            return 1e9                                    # "nothing there" is far away, not a crash
         (ax, ay), (bx, by) = self._xy(a), self._xy(b)
         return math.hypot(ax - bx, ay - by)
 
-    def nearest(self, blobs, x, y=None):
+    def nearest(self, blobs, x=None, y=None):
+        if not blobs or x is None:
+            return None
         if y is None:
             x, y = self._xy(x)
-        return min(blobs, key=lambda b: math.hypot(b.x - x, b.y - y)) if blobs else None
+        return min(blobs, key=lambda b: math.hypot(b.x - x, b.y - y))
+
+    # Other spellings a coach-written controller may use (see vis.Blob): the same calls under other names.
+    width = height = 1000
+
+    @property
+    def time(self):
+        return self.t
+
+    def player(self):
+        return self.me()
+
+    def objects(self, *a):
+        return self.things()
+
+    def blobs(self, spec=None, tol=40):
+        return self.things() if spec is None else self.find(spec, tol)
+
+    def distance(self, a, b):
+        return self.dist(a, b)
+
+    def closest(self, blobs, x=None, y=None):
+        return self.nearest(blobs, x, y)
 
     def lead(self, blob, seconds=None):
         """Where a blob will be when our reply can act (or `seconds` from now)."""
@@ -225,15 +333,37 @@ class S:
 
     def col(self, spec, y0=0, y1=1000, tol=40):
         """Mean x of a colour inside a horizontal band (None when absent): where a track or line is."""
+        st = self.col_n(spec, y0, y1, tol)
+        return None if st is None else st[0]
+
+    def col_n(self, spec, y0=0, y1=1000, tol=40):
+        """(mean x, pixels) of a colour inside a horizontal band, or None when absent."""
+        if self.view is None:
+            return None
         h, w = self.view.shape[:2]
         m = self._mask(spec, tol, 1)[max(0, int(y0 * h / 1000)):max(1, int(y1 * h / 1000))]
-        if not m.any():
+        xs = np.nonzero(m)[1]
+        if not len(xs):
             return None
-        return float(np.nonzero(m)[1].mean() + 0.5) * 1000.0 / w
+        return float(xs.mean() + 0.5) * 1000.0 / w, int(len(xs))
 
 
 def _akey(b):
     return (b.name, int(math.log2(max(1, b.n))))
+
+
+def _touching(blobs, gap: float = 10.0):
+    """Blobs grouped into things: two blobs belong together when their boxes touch (within `gap` grid units)."""
+    groups: list[list] = []
+    for b in blobs:
+        mine = [g for g in groups if any(abs(b.x - q.x) <= (b.w + q.w) / 2.0 + gap and
+                                         abs(b.y - q.y) <= (b.h + q.h) / 2.0 + gap for q in g)]
+        merged = [b]
+        for g in mine:
+            merged += g
+            groups.remove(g)
+        groups.append(merged)
+    return groups
 
 
 # ---------------------------------------------------------------------------------------------
@@ -276,7 +406,10 @@ class FieldKernel(Controller):
                                                 (("w_bad", 5.0), ("w_good", 2.0), ("w_path", 1.0)))
         self.speed = float(p.get("speed") or 14.0)       # grid units per frame; learned as we move
         self.use_lead = cfg.get("use_lead", True)
-        self.slack, self.noise = 1.5, 0.0                # timing slack (frames) and cost noise; see vary()
+        self.debug = bool(cfg.get("debug"))
+        self.slack0 = float(cfg.get("field_slack", 1.5))
+        self.soft = float(cfg.get("field_soft_margin", 14.0))
+        self.slack, self.noise = self.slack0, 0.0        # timing slack (frames) and cost noise; see vary()
         self._noise_rng = np.random.default_rng(int(cfg.get("seed", 0)))
         self.plan: list[tuple[int, int]] = []            # per-frame moves of the program sent last
         self.plan_t = -1.0
@@ -330,21 +463,50 @@ class FieldKernel(Controller):
             tail = f"+Mouse {ax} {ay}"
         fire_key = self.fire if self.fire and self.fire != "mouse" else None
         if pl is None:
-            # cannot see the player: wiggle so that agency shows it, keep firing
+            # cannot see the player: move so that agency shows it, keep firing. First in short pulses, one
+            # key after the other (left, right, up, down: they cancel out, so the player stays where the game
+            # put it; v7.1 held each key for 0.6 s from the first moment, which on Off Line leaves the line and
+            # ends the attempt in 3.4 s). Only if two rounds of pulses show nothing, longer holds: a game with
+            # inertia or tile steps may need them.
             order = list(self.keys.values())
-            keys = [order[(self.lost // 3) % len(order)]] if order else []
-            s.mem["steady"] = bool(keys)
+            keys, ms = [], None
+            if order:
+                rounds = (self.lost - 1) // len(order)
+                if OPTIONS["use_probe_pulses"] and rounds < 2 and len(order) % 2 == 0:
+                    keys, ms = [order[(self.lost - 1) % len(order)]], (100 if rounds == 0 else 200)
+                else:
+                    keys = [order[(self.lost // 3) % len(order)]]
+            s.mem["steady"] = bool(keys) and ms is None
             self.plan = []
             if fire_key:
                 keys.append(fire_key)
-            return ("hold " + "+".join(keys) + tail) if (keys or tail) else ""
+            if not (keys or tail):
+                return ""
+            cmd = "hold " + "+".join(keys) + tail
+            if ms is None:
+                return cmd
+            rest = ("hold " + (fire_key or "") + tail) if (fire_key or tail) else ""   # keep aiming and firing
+            return f"{cmd} {ms}" + (f"; {rest}" if rest else "")
         bad = [b for c in self.bad for b in s.find(c) if s.dist(b, pl) > 1]
         good = [b for c in self.good for b in s.find(c) if s.dist(b, pl) > max(pl.w, pl.h) * 0.4]
         if self.path is not None:
-            px = s.col(self.path, max(0, pl.y - 300), min(1000, pl.y + 80))
-            if px is not None:
-                s.mem["path_x"] = px
+            st = s.col_n(self.path, max(0, pl.y - 300), min(1000, pl.y + 80))
+            if st is not None:
+                # v7.1 took whatever was there. On Off Line the line changes colour while the player is off
+                # it, and the few path-coloured pixels left (JPEG fringes around the player) moved the "path"
+                # onto the player itself (measured: path 500 -> 592 in one look, the attempt ended there).
+                # So an estimate from far fewer pixels than usual is not believed, unless it lasts.
+                usual = s.mem.get("path_n", 0.0)
+                if not OPTIONS["use_path_guard"] or "path_x" not in s.mem or st[1] >= 0.25 * usual:
+                    s.mem["path_x"] = st[0]
+                    s.mem["path_n"] = st[1] if not usual else 0.8 * usual + 0.2 * st[1]
+                else:
+                    s.mem["path_n"] = 0.9 * usual
         moves = self._solve(s, pl, bad, good, s.mem.get("path_x"), tgt, bool(tail), plan)
+        if self.debug:
+            s.mem["dbg"] = (f"sp={self.speed:.1f} path={s.mem.get('path_x')} bad=" + " ".join(
+                f"{b.x},{b.y},{b.w}x{b.h},v{b.vx:.0f},{b.vy:.0f}" for b in sorted(bad, key=lambda b: -b.y)[:5])
+                + " good=" + " ".join(f"{b.x},{b.y}" for b in good[:3]) + f" mv={moves[:8]}")
         self.plan = moves
         s.mem["steady"] = len(set(moves[:4])) == 1 and moves[0] != (0, 0)
         return self._program(moves[:4], fire_key, tail)
@@ -388,7 +550,7 @@ class FieldKernel(Controller):
 
         bad = sorted(bad, key=lambda b: math.hypot(b.x - x0, b.y - y0))[:16]   # the nearest matter; bounds the time
         for b in bad:
-            C += self.w_bad * 0.75 * box(b, 4.0) + self.w_bad * 0.25 * box(b, 14.0)
+            C += self.w_bad * 0.75 * box(b, 4.0) + self.w_bad * 0.25 * box(b, self.soft)
         for b in good[:12]:
             C -= self.w_good * box(b, -2.0, 0.0)
         if self.noise:
@@ -528,44 +690,192 @@ def make_kernel(spec: dict, cfg: dict) -> Controller:
 
 
 # ---------------------------------------------------------------------------------------------
-# Coach-written code, sandboxed: no imports, no attribute access to dunders, a line budget per call.
+# Coach-written code, sandboxed.
+#
+# The model is not an adversary; it is careless and it does not follow style rules. The sandbox is there
+# so that careless code cannot stall a step (a decision over 90 s ends the game), reach the process, or
+# raise through step(). It must NOT throw away harmless Python: in the five recorded real-model sessions
+# (v6 ... v7.1, 3 minutes a game) 23 controllers were rejected for `lambda` (20), `getattr` (2) and `type`
+# (1) alone, 11 of the 13 coach replies in one Cavebots game among them, although the prompt forbade all
+# three. So everything that is merely unusual is now accepted and made safe instead:
+#   * lambda, while, try/except, global/nonlocal, small classes: allowed; a line budget AND a time budget
+#     per call end any loop, and `except:` / `except BaseException` are narrowed to `except Exception`
+#     so that the budget (a BaseException) cannot be swallowed;
+#   * `import math` and friends: the statement is dropped and the names are bound to the real modules
+#     (a short whitelist, itertools without its endless iterators); any other import is still refused
+#     with a message the coach can act on;
+#   * getattr / hasattr / type: guarded versions (no dunder names, type() with one argument only);
+#   * attributes starting with two underscores stay forbidden (the only way out of the sandbox).
+import bisect as _bisect
+import collections as _collections
+import functools as _functools
+import heapq as _heapq
+import itertools as _itertools
+import statistics as _statistics
+import typing as _typing
+
+
+class _Budget(BaseException):
+    """A controller call ran out of lines or time. BaseException: `except Exception` cannot catch it."""
+
+
+class _FiniteItertools:
+    """`itertools` for controllers without the endless iterators (count, cycle, repeat without a count): a
+    C-level loop over one of those never comes back to Python code, so no line or time budget could end it."""
+    accumulate, chain, combinations, compress = (_itertools.accumulate, _itertools.chain, _itertools.combinations,
+                                                 _itertools.compress)
+    dropwhile, filterfalse, groupby, islice = (_itertools.dropwhile, _itertools.filterfalse, _itertools.groupby,
+                                               _itertools.islice)
+    permutations, product, starmap, takewhile = (_itertools.permutations, _itertools.product, _itertools.starmap,
+                                                 _itertools.takewhile)
+    zip_longest, combinations_with_replacement = _itertools.zip_longest, _itertools.combinations_with_replacement
+
+    @staticmethod
+    def repeat(obj, times):
+        return _itertools.repeat(obj, min(int(times), 200000))
+
+
+class _TimeStub:
+    """`time` for controllers: clocks only (a sleeping controller would hold the reply back)."""
+    perf_counter = staticmethod(time.perf_counter)
+    monotonic = staticmethod(time.monotonic)
+    time = staticmethod(time.time)
+
+    @staticmethod
+    def sleep(_seconds=0):
+        return None
+
+
+def _safe_range(*a):
+    r = range(*[int(v) for v in a])
+    if len(r) > 200000:
+        raise ValueError("range is too long for a controller (limit 200000)")
+    return r
+
+
+def _safe_getattr(obj, name, *default):
+    if not isinstance(name, str) or name.startswith("__"):
+        if default:
+            return default[0]
+        raise AttributeError(f"attribute {name!r} is not available in a controller")
+    return getattr(obj, name, *default)
+
+
+def _safe_hasattr(obj, name):
+    return isinstance(name, str) and not name.startswith("__") and hasattr(obj, name)
+
+
+def _safe_type(*a):
+    if len(a) != 1:
+        raise TypeError("type() takes one argument in a controller")
+    return type(a[0])
+
+
 _SAFE = {k: getattr(builtins, k) for k in (
-    "abs", "min", "max", "len", "range", "sorted", "enumerate", "zip", "int", "float", "round", "sum", "any",
-    "all", "list", "dict", "tuple", "set", "bool", "str", "isinstance", "reversed", "map", "filter", "divmod",
-    "pow", "next", "iter", "Exception", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "TypeError")}
-_SAFE["print"] = lambda *a, **k: None
-_BAD_NODES = (ast.Import, ast.ImportFrom, ast.While, ast.AsyncFunctionDef, ast.Await, ast.Yield, ast.YieldFrom,
-              ast.Global, ast.Nonlocal, ast.ClassDef, ast.With, ast.AsyncWith, ast.AsyncFor, ast.Try, ast.Lambda)
+    "abs", "min", "max", "len", "sorted", "enumerate", "zip", "int", "float", "round", "sum", "any",
+    "all", "list", "dict", "tuple", "set", "frozenset", "bool", "str", "isinstance", "issubclass", "reversed",
+    "map", "filter", "divmod", "pow", "next", "iter", "callable", "chr", "ord", "repr", "format", "slice", "hash",
+    "bin", "hex", "oct", "property", "staticmethod", "classmethod",
+    "Exception", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "TypeError", "AttributeError",
+    "RuntimeError", "StopIteration", "ArithmeticError", "OverflowError", "NameError", "AssertionError",
+    "LookupError", "NotImplementedError", "UnboundLocalError", "FloatingPointError")}
+_SAFE.update({"print": lambda *a, **k: None, "range": _safe_range, "getattr": _safe_getattr,
+              "hasattr": _safe_hasattr, "type": _safe_type, "__build_class__": builtins.__build_class__})
+_MODULES = {"math": math, "itertools": _FiniteItertools, "functools": _functools, "collections": _collections,
+            "statistics": _statistics, "heapq": _heapq, "bisect": _bisect, "typing": _typing,
+            "time": _TimeStub}                           # "random": one seeded generator per controller
+_BAD_NODES = (ast.AsyncFunctionDef, ast.Await, ast.Yield, ast.YieldFrom, ast.With, ast.AsyncWith, ast.AsyncFor)
 if hasattr(ast, "TryStar"):
     _BAD_NODES += (ast.TryStar,)
-_BAD_NAMES = {"eval", "exec", "compile", "open", "input", "globals", "locals", "vars", "getattr", "setattr",
-              "delattr", "type", "object", "super", "dir", "__import__", "breakpoint", "exit", "quit"}
+_STRICT_NODES = (ast.Import, ast.ImportFrom, ast.While, ast.Global, ast.Nonlocal, ast.ClassDef, ast.Try, ast.Lambda)
+_STRICT_NAMES = {"getattr", "hasattr", "type"}           # use_soft_sandbox False: the v7.1 rules
+_BAD_NAMES = {"eval", "exec", "compile", "open", "input", "globals", "locals", "vars", "setattr", "delattr",
+              "object", "super", "dir", "__import__", "breakpoint", "exit", "quit", "memoryview", "help"}
+_BAD_ATTRS = {"gi_frame", "gi_code", "cr_frame", "f_globals", "f_locals", "f_builtins", "f_back", "f_code",
+              "tb_frame", "tb_next", "func_globals", "mro"}
 MAX_LINES = 20000
-MAX_SRC = 4000
+MAX_CALL_S = 1.0                  # a controller call is cut off here whatever its Python code is doing (a stall guard,
+                                  # not a pace limit: calls over 60 ms are counted in `slow` and reported to the coach)
+MAX_SRC = 8000
 
 
-class _Budget(Exception):
-    pass
+class _Soften(ast.NodeTransformer):
+    """Rewrites what can be made safe; raises ValueError (text for the coach) for what cannot."""
+
+    def __init__(self, rng):
+        self.binds: dict = {}
+        self.rng = rng
+
+    def _module(self, name: str):
+        root = name.split(".")[0]
+        if root == "random":
+            return self.rng
+        if root not in _MODULES or name != root:
+            raise ValueError(f"import {name} is not available in a controller; math and random are already "
+                             "there (no import needed)")
+        return _MODULES[root]
+
+    def visit_Import(self, node):
+        for a in node.names:
+            self.binds[(a.asname or a.name).split(".")[0]] = self._module(a.name)
+        return ast.copy_location(ast.Pass(), node)
+
+    def visit_ImportFrom(self, node):
+        mod = self._module(node.module or "")
+        for a in node.names:
+            if a.name == "*" or a.name.startswith("__") or not hasattr(mod, a.name):
+                raise ValueError(f"from {node.module} import {a.name} is not available in a controller")
+            self.binds[a.asname or a.name] = getattr(mod, a.name)
+        return ast.copy_location(ast.Pass(), node)
+
+    def visit_ExceptHandler(self, node):
+        self.generic_visit(node)
+
+        def narrow(t):
+            if t is None or (isinstance(t, ast.Name) and t.id == "BaseException"):
+                return ast.copy_location(ast.Name(id="Exception", ctx=ast.Load()), node)
+            if isinstance(t, ast.Tuple):
+                t.elts = [narrow(e) for e in t.elts]
+            return t
+
+        node.type = narrow(node.type)
+        return node
 
 
 def compile_code(src: str):
     """Source of `def control(s): ...` -> callable. Raises ValueError with a message the coach can act on."""
     src = src.strip()
-    if len(src) > MAX_SRC:
-        raise ValueError(f"controller too long ({len(src)} chars; limit {MAX_SRC})")
+    strict = not OPTIONS["use_soft_sandbox"]
+    limit = 4000 if strict else MAX_SRC                  # 4000: the v7.1 limit
+    if len(src) > limit:
+        raise ValueError(f"controller too long ({len(src)} chars; limit {limit})")
     try:
         tree = ast.parse(src)
     except SyntaxError as e:
         raise ValueError(f"syntax error line {e.lineno}: {e.msg}") from None
     for node in ast.walk(tree):
-        if isinstance(node, _BAD_NODES):
+        if isinstance(node, _BAD_NODES) or (strict and isinstance(node, _STRICT_NODES)):
             raise ValueError(f"{type(node).__name__} is not allowed in a controller")
-        if isinstance(node, ast.Name) and node.id in _BAD_NAMES:
+        if isinstance(node, ast.Name) and (node.id in _BAD_NAMES or (strict and node.id in _STRICT_NAMES)):
             raise ValueError(f"{node.id} is not allowed in a controller")
-        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+        if strict and isinstance(node, ast.Attribute) and node.attr.startswith("_"):
             raise ValueError("attributes starting with _ are not allowed")
-    env = {"__builtins__": _SAFE, "math": math, "random": random.Random(0)}
-    exec(compile(tree, "<controller>", "exec"), env)      # noqa: S102 - restricted above
+        if isinstance(node, ast.Try) and node.finalbody:
+            # a `finally` runs while the budget's exception passes through it, and `continue` or `return`
+            # there would swallow it
+            raise ValueError("finally is not allowed in a controller")
+        if isinstance(node, ast.Attribute) and (node.attr.startswith("__") or node.attr in _BAD_ATTRS):
+            raise ValueError(f"attribute {node.attr} is not allowed in a controller")
+    soften = _Soften(random.Random(0))
+    tree = ast.fix_missing_locations(soften.visit(tree))
+    env = {"__builtins__": _SAFE, "__name__": "controller", "math": math, "random": soften.rng}
+    env.update(soften.binds)
+    try:
+        _limited(lambda _: exec(compile(tree, "<controller>", "exec"), env), None)   # noqa: S102 - restricted above
+    except _Budget:
+        raise ValueError("the controller's top-level code runs too long") from None
+    except Exception as e:  # noqa: BLE001 - top-level code of the controller failed
+        raise ValueError(f"{type(e).__name__} while loading the controller: {e}"[:200]) from None
     fn = env.get("control")
     if not callable(fn):
         raise ValueError("define def control(s): returning one line of commands")
@@ -574,12 +884,14 @@ def compile_code(src: str):
 
 def _limited(fn, arg):
     count = [0]
+    deadline = time.perf_counter() + MAX_CALL_S
 
     def tracer(frame, event, a):
-        if frame.f_code.co_filename == "<controller>":
-            count[0] += 1
-            if count[0] > MAX_LINES:
-                raise _Budget()
+        if frame.f_code.co_filename != "<controller>":
+            return None                                   # our own code and the library: not traced line by line
+        count[0] += 1
+        if count[0] > MAX_LINES or (not count[0] & 127 and time.perf_counter() > deadline):
+            raise _Budget()
         return tracer
 
     old = sys.gettrace()
@@ -588,6 +900,15 @@ def _limited(fn, arg):
         return fn(arg)
     finally:
         sys.settrace(old)
+
+
+def _as_command(out) -> str:
+    """What control(s) returned -> one command line. A list of commands is joined; anything else is ''."""
+    if isinstance(out, str):
+        return out
+    if isinstance(out, (list, tuple)) and out and all(isinstance(v, str) for v in out):
+        return "; ".join(v for v in out if v.strip())
+    return ""
 
 
 class CodeController(Controller):
@@ -609,7 +930,11 @@ class CodeController(Controller):
             out = _limited(self.fn, s)
         except _Budget:
             self.errors += 1
-            self.last_error = "too slow: more than 20000 lines in one call (no big loops over pixels)"
+            self.last_error = "too slow: one call may run 20000 lines or 1 s (no big loops over pixels)"
+            return ""
+        except RecursionError:
+            self.errors += 1
+            self.last_error = "RecursionError: the controller recursed without end"
             return ""
         except Exception as e:  # noqa: BLE001
             self.errors += 1
@@ -617,4 +942,4 @@ class CodeController(Controller):
             return ""
         if time.perf_counter() - t0 > 0.06:
             self.slow += 1
-        return out if isinstance(out, str) else ""
+        return _as_command(out)

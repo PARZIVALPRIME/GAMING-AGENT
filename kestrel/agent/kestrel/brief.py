@@ -22,6 +22,21 @@ _KEY_WORDS = {
 }
 
 
+# "Score is time spent on the line", "scored on how long you stay", "the seconds your Core survives": the score
+# itself is how long an attempt lasts, so a longer attempt is a better one by the game's own counter.
+_SCORED = re.compile(r"\bscor\w*|\bpoints?\b|\bgoal\b|\bobjective\b|\baim is\b")
+_LASTING = re.compile(r"\b(time spent|how long|as long as|long as possible|longest|seconds?|surviv\w*|stay(?:ing)? alive|"
+                      r"time (?:alive|survived|on)|last(?:s|ed)?)\b")
+# ... unless being quick is the point (a lap time, time left on a clock, fewest moves): there shorter is better.
+_QUICK = re.compile(r"\b(fast(?:er|est)?|quick(?:er|est|ly)?|best time|lap\w*|time trial|speed ?run\w*|fewest|least|"
+                    r"as few|shortest|remaining|left|finish\w*|complet\w*|under|within|before)\b")
+
+
+def _score_is_duration(low: str) -> bool:
+    return any(_SCORED.search(part) and _LASTING.search(part) and not _QUICK.search(part)
+               for part in re.split(r"[.;!?\n]+", low))
+
+
 class Brief:
     def __init__(self, description: str = "", controls: str = ""):
         self.description, self.controls = str(description or ""), str(controls or "")
@@ -40,6 +55,8 @@ class Brief:
                                          r"\bpuzzle\b|\bcard|\bboard\b|\bchess\b|solitaire|\bmatch-?3\b", low))
         self.explicit_turns = bool(re.search(r"\bturn[- ]based\b", low)) and not re.search(
             r"\b(?:not|isn't|never) (?:a )?turn[- ]based\b|\breal[- ]time\b", low)
+        # The score is how long an attempt lasts (see _score_is_duration). Read from the description only.
+        self.survival = _score_is_duration(str(description or "").lower())
         self.start = self._start(c)
         self.restart = self._restart(c) or self.start
         self.roles = self._roles(low)
