@@ -20,6 +20,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from extract_notebook import extract  # noqa: E402
 
+KAGGLE_METADATA = {
+    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+    "language_info": {"name": "python"},
+    "kaggle": {"accelerator": "nvidiaRtxPro6000", "isInternetEnabled": False, "isGpuEnabled": True,
+               "language": "python", "sourceType": "notebook"},
+}
+
 
 def _cell(kind: str, src: str) -> dict:
     lines = src.splitlines(keepends=True)
@@ -59,7 +66,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
     lab = [
         _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
                           f"Base agent: `{base.name}`" + (f"; also: {', '.join(others)}" if others else "") +
-                          f". {minutes:g} game minutes per game. Needs INTERNET ON. Do not submit this notebook."),
+                          f". {minutes:g} game minutes per game. Attach the gga-pool-games dataset. Do not submit this notebook."),
         _cell("code", "import json, os\nfrom pathlib import Path\nLAB = Path('/kaggle/working/lab'); LAB.mkdir(parents=True, exist_ok=True)\n"
                       f"for name, text in json.loads({json.dumps(json.dumps(tools))}).items():\n"
                       "    (LAB / name).write_text(text)\n"
@@ -72,9 +79,17 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    AGENTS[tag] = str(root / 'agent.py')\n"
                       "print('lab tools written; agents:', AGENTS)\n"),
         _cell("code", "import sys, subprocess\nsys.path.insert(0, str(LAB))\nimport pool\n"
-                      "POOL_SRC, POOL = Path('/kaggle/working/pool_src'), Path('/kaggle/working/pool')\n"
-                      "pool.fetch(POOL_SRC)\n"
-                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {json.dumps(games.split(',') if games else None)})\n"),
+                      "POOL = Path('/kaggle/working/pool')\n"
+                      "# the games come from an attached dataset (gga_pool_src.zip uploaded to Kaggle); else from GitHub\n"
+                      "marks = sorted(Path('/kaggle/input').rglob('POOL_SRC.txt'))\n"
+                      "if marks:\n"
+                      "    POOL_SRC = marks[0].parent\n"
+                      "else:\n"
+                      "    POOL_SRC = Path('/kaggle/working/pool_src')\n"
+                      "    pool.fetch(POOL_SRC)\n"
+                      "print('pool sources:', POOL_SRC)\n"
+                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {json.dumps(games.split(',') if games else None)})\n"
+                      "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
                       "    time.sleep(10)\n"
@@ -113,10 +128,8 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "            print(l[:220])\n"),
     ]
     nb["cells"] = cells + lab
-    # notebooks downloaded from Kaggle carry isGpuEnabled=false, which drops the accelerator on import
-    nb["metadata"].pop("papermill", None)
-    nb["metadata"]["kaggle"] = dict(nb["metadata"].get("kaggle", {}), accelerator="nvidiaRtxPro6000",
-                                    isGpuEnabled=True, isInternetEnabled=True, language="python", sourceType="notebook")
+    # the metadata of the notebooks that import with the accelerator intact (Kaggle drops it otherwise)
+    nb["metadata"] = KAGGLE_METADATA
     out.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
     print(f"{out}: {len(nb['cells'])} cells ({len(cells)} from the base, {len(lab)} lab)")
 

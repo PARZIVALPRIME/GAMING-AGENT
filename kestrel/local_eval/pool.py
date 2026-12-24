@@ -246,9 +246,22 @@ def build(src: Path, harness: Path, out: Path, games: list[str] | None = None) -
     return built
 
 
+def pack(src: Path, out: Path) -> None:
+    """Zip the fetched games (no .git) with a POOL_SRC.txt marker, for upload as a Kaggle dataset."""
+    import zipfile
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("POOL_SRC.txt", "\n".join(f"{g['repo']} {g['commit']} {g['license']}" for g in GAMES.values()) + "\n")
+        for g in GAMES.values():
+            d = src / _name(g["repo"])
+            for p in sorted(d.rglob("*")):
+                if p.is_file() and ".git" not in p.relative_to(d).parts:
+                    z.write(p, p.relative_to(src).as_posix())
+    print(f"{out}: {out.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("fetch", "build", "ids"))
+    ap.add_argument("cmd", choices=("fetch", "build", "ids", "pack"))
     ap.add_argument("--src", default=str(Path.home() / "gga_pool_src"))
     ap.add_argument("--harness", default=None)
     ap.add_argument("--out", default=None)
@@ -258,6 +271,8 @@ def main() -> None:
         print(",".join(ids()))
     elif a.cmd == "fetch":
         fetch(Path(a.src))
+    elif a.cmd == "pack":
+        pack(Path(a.src), Path(a.out or "gga_pool_src.zip"))
     else:
         if not (a.harness and a.out):
             sys.exit("build needs --harness and --out")
