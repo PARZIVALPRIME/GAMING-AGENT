@@ -254,6 +254,9 @@ def pack(src: Path, out: Path) -> None:
         for g in GAMES.values():
             d = src / _name(g["repo"])
             for p in sorted(d.rglob("*")):
+                # Kaggle unpacks nested archives too; one beside a same-named folder fails dataset creation
+                if p.suffix.lower() in (".zip", ".gz", ".tar", ".7z", ".rar"):
+                    continue
                 if p.is_file() and ".git" not in p.relative_to(d).parts:
                     z.write(p, p.relative_to(src).as_posix())
     print(f"{out}: {out.stat().st_size / 1e6:.1f} MB", flush=True)
