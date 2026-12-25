@@ -1,0 +1,529 @@
+4.9s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+4.9s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+4.9s 3 0.00s - to python to disable frozen modules.
+4.9s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+5.3s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+5.3s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+5.3s 7 0.00s - to python to disable frozen modules.
+5.3s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+6.0s 9 Run mode: pre-flight only
+7.1s 10 generalist-gaming-agent -> /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py
+7.2s 11 dfranzen/pennyroyal-v253/versions/1 -> /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+7.2s 12 dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -> /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json
+7.2s 13 dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -> /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json
+7.2s 14 All 4 Strategic Recovery inputs are mounted.
+7.4s 15 rerun=False
+7.4s 16 wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253
+7.4s 17 flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1
+7.4s 18 draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+9.8s 19 common setup done at 3s
+10.0s 20 server interpreter: /usr/bin/python3.12 (3, 12, True)
+10.0s 21 Precaching: Started...
+13.4s 22 Precaching: loaded 211 files (6.70 GB) in 3.23 seconds.
+13.4s 23 
+13.4s 24 === installing Pennyroyal (offline) ===
+13.4s 25 $ /tmp/sgl-intel/bin/uv venv --python /usr/bin/python3.12 /tmp/sgl-intel/venv
+13.6s 26 $ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels -r /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+16.3s 27 $ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels --reinstall --no-deps /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels/sglang-0.5.19+gd00d88efc8d6-cp312-cp312-linux_x86_64.whl
+16.3s 28 $ /tmp/sgl-intel/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc --version
+16.3s 29 nvcc: NVIDIA (R) Cuda compiler driver
+16.3s 30 Copyright (c) 2005-2025 NVIDIA Corporation
+16.3s 31 Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+16.3s 32 Cuda compilation tools, release 13.0, V13.0.88
+16.3s 33 Build cuda_13.0.r13.0/compiler.36424714_0
+16.3s 34 Host compiler: g++-13
+16.3s 35 $ /tmp/sgl-intel/venv/bin/python -c 'import sglang, torch; print('"'"'sglang'"'"', sglang.__version__, '"'"'| torch'"'"', torch.__version__); assert torch.cuda.is_available(), '"'"'CUDA unavailable'"'"'; print('"'"'GPU:'"'"', torch.cuda.get_device_name(0), '"'"'capability:'"'"', torch.cuda.get_device_capability(0))'
+51.6s 36 sglang 0.5.19+gd00d88efc8d6 | torch 2.13.0+cu130
+51.6s 37 GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition capability: (12, 0)
+51.8s 38 Target: /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 | shards: 38 | PLE dtype: checkpoint default (typically BF16)
+51.8s 39 Draft source: /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+51.8s 40 SGLang draft view: /tmp/sgl-intel/draft-view-746747f37bf36968 (2 linked weight shards)
+51.8s 41 
+51.8s 42 /tmp/sgl-intel/venv/bin/sglang serve --model-path /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 --load-format safetensors --model-loader-extra-config '{"enable_multithread_load":false}' --served-model-name flashnext --host 127.0.0.1 --port 8001 --tensor-parallel-size 1 --dtype bfloat16 --quantization auto-round --kv-cache-dtype fp8_e4m3 --mem-fraction-static 0.94 --context-length 65536 --page-size 64 --max-running-requests 2 --chunked-prefill-size 8192 --max-prefill-tokens 16384 --cuda-graph-max-bs-decode 2 --cuda-graph-bs-decode 1 2 --mamba-ssm-dtype bfloat16 --max-mamba-cache-size 16 --mamba-radix-cache-strategy extra_buffer --mamba-track-interval 64 --mamba-backend flashinfer --linear-attn-decode-backend flashinfer --linear-attn-prefill-backend flashinfer --moe-runner-backend auto --ple-offload-embedding --trust-remote-code --mm-feature-transport cpu --image-processor-backend pil --reasoning-parser qwen3 --tool-call-parser qwen3_coder --default-chat-template-kwargs '{"preserve_thinking":true}' --watchdog-timeout 1800 --schedule-policy lpm --warmups structured_output --enable-cache-report --enable-metrics --enable-request-time-stats-logging --weight-loader-prefetch-checkpoints --weight-loader-drop-cache-after-load --chat-template /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/chat_template.jinja --gdn-mtp-cache-mode none --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --speculative-draft-model-path /tmp/sgl-intel/draft-view-746747f37bf36968 --speculative-draft-model-quantization compressed-tensors --speculative-moe-runner-backend auto --speculative-draft-kv-cache-dtype fp8_e4m3 --speculative-accept-threshold-single 1.0 --speculative-accept-threshold-acc 1.0 --speculative-token-map /kaggle/input/datasets/dfranzen/pennyroyal-v253/hot_tokens_64k.pt
+51.8s 43 
+51.8s 44 Precaching: Started...
+51.8s 45 SGLang pid 752 -> /kaggle/working/serve.log (launched at 45s)
+51.9s 46 {"use_starter": true, "use_explorer": true, "use_brief_binding": true, "use_llm": true, "use_kernels": true, "use_code": true, "use_turn_mode": true, "use_tournament": true, "use_lead": true, "use_solvers": true, "use_actor": true, "play_published": true}
+51.9s 47 Writing /kaggle/working/kestrel/__init__.py
+52.0s 48 Writing /kaggle/working/kestrel/cfg.py
+52.0s 49 Writing /kaggle/working/kestrel/vis.py
+52.0s 50 Writing /kaggle/working/kestrel/brief.py
+52.0s 51 Writing /kaggle/working/kestrel/act.py
+52.0s 52 Writing /kaggle/working/kestrel/merge.py
+52.0s 53 Writing /kaggle/working/kestrel/kernels.py
+52.0s 54 Writing /kaggle/working/kestrel/coach.py
+52.1s 55 Writing /kaggle/working/kestrel/core.py
+52.1s 56 Writing /kaggle/working/solvers/__init__.py
+52.1s 57 Writing /kaggle/working/solvers/dispatch.py
+52.1s 58 Writing /kaggle/working/solvers/generic.py
+52.1s 59 Writing /kaggle/working/solvers/asteroid_capitalist.py
+52.2s 60 Writing /kaggle/working/solvers/blarglike.py
+52.2s 61 Writing /kaggle/working/solvers/cavebots.py
+52.2s 62 Writing /kaggle/working/solvers/off_line.py
+52.2s 63 Writing /kaggle/working/agent.py
+52.3s 64 lab tools written; agents: {'base': '/kaggle/working/agent.py', 'v8': '/kaggle/working/agent_v8/agent.py'}
+56.9s 65 pool sources: /kaggle/input/datasets/parzivalprime1/gga-pool-games
+69.9s 66 pool built at /kaggle/working/pool: pool_2048, pool_tetris, pool_flappy, pool_trex, pool_hextris, pool_asteroids, pool_racer, pool_pong, pool_breakout, pool_pacman, pool_adarkroom, pool_platformer
+415.2s 67 Precaching: loaded 62 files (185.40 GB) in 363.13 seconds.
+415.2s 68 
+592.0s 69 model healthy after 585s from notebook start
+592.0s 70 ===== base
+593.0s 71 agent loaded in 0.6s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line', 'pool_2048', 'pool_adarkroom', 'pool_asteroids', 'pool_breakout', 'pool_flappy', 'pool_hextris', 'pool_pacman', 'pool_platformer', 'pool_pong', 'pool_racer', 'pool_tetris', 'pool_trex']; blind=True
+593.2s 72 agent loaded in 0.6s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line', 'pool_2048', 'pool_adarkroom', 'pool_asteroids', 'pool_breakout', 'pool_flappy', 'pool_hextris', 'pool_pacman', 'pool_platformer', 'pool_pong', 'pool_racer', 'pool_tetris', 'pool_trex']; blind=True
+914.1s 73 pool_2048              r0 score= 0.269 raw=2148 steps=1499 refused=0 on_time=100% p50=12ms p95=15ms speed=0.996 ok
+914.3s 74 pool_2048              r0 score= 0.269 raw=2148 steps=1499 refused=0 on_time=100% p50=12ms p95=15ms speed=0.996 ok
+1230.6s 75 pool_tetris            r0 score= 0.027 raw=160 steps=1499 refused=0 on_time=100% p50=6ms p95=10ms speed=0.999 ok
+1230.8s 76 pool_tetris            r0 score= 0.027 raw=160 steps=1499 refused=0 on_time=100% p50=6ms p95=10ms speed=0.999 ok
+1546.5s 77 pool_flappy            r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok
+1546.7s 78 pool_flappy            r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok
+1872.7s 79 pool_trex              r0 score= 0.057 raw=85 steps=1499 refused=0 on_time=100% p50=7ms p95=8ms speed=0.966 ok
+1872.9s 80 pool_trex              r0 score= 0.057 raw=85 steps=1499 refused=0 on_time=100% p50=7ms p95=8ms speed=0.966 ok
+2189.1s 81 pool_hextris           r0 score= 0.050 raw=99 steps=1499 refused=0 on_time=100% p50=4ms p95=13ms speed=0.999 ok
+2189.4s 82 pool_hextris           r0 score= 0.050 raw=99 steps=1499 refused=0 on_time=100% p50=4ms p95=13ms speed=0.999 ok
+2505.0s 83 pool_asteroids         r0 score= 0.134 raw=1340 steps=1499 refused=0 on_time=100% p50=3ms p95=6ms speed=1.0 ok
+2505.2s 84 pool_asteroids         r0 score= 0.134 raw=1340 steps=1499 refused=0 on_time=100% p50=3ms p95=6ms speed=1.0 ok
+2821.0s 85 pool_racer             r0 score= 0.246 raw=4923 steps=1499 refused=0 on_time=100% p50=16ms p95=22ms speed=1.0 ok
+2821.2s 86 pool_racer             r0 score= 0.246 raw=4923 steps=1499 refused=0 on_time=100% p50=16ms p95=22ms speed=1.0 ok
+2850.5s 87 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')
+2850.7s 88 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')
+2850.7s 89 
+2850.7s 90 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')
+3136.8s 91 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')], lag {'1': 1474}
+3136.8s 92 pool_pong              r0 score= 0.111 raw=1 steps=1474 refused=0 on_time=100% p50=9ms p95=14ms speed=0.999 ok
+3137.0s 93 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')], lag {'1': 1474}
+3137.0s 94 
+3137.0s 95 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:46713/part1')], lag {'1': 1474}
+3137.0s 96 pool_pong              r0 score= 0.111 raw=1 steps=1474 refused=0 on_time=100% p50=9ms p95=14ms speed=0.999 ok
+3453.1s 97 pool_breakout          r0 score= 0.428 raw=1285 steps=1499 refused=0 on_time=100% p50=12ms p95=18ms speed=1.0 ok
+3453.3s 98 pool_breakout          r0 score= 0.428 raw=1285 steps=1499 refused=0 on_time=100% p50=12ms p95=18ms speed=1.0 ok
+3769.1s 99 pool_pacman            r0 score= 0.097 raw=290 steps=1499 refused=0 on_time=100% p50=13ms p95=16ms speed=1.0 ok
+3769.3s 100 pool_pacman            r0 score= 0.097 raw=290 steps=1499 refused=0 on_time=100% p50=13ms p95=16ms speed=1.0 ok
+4091.3s 101 pool_adarkroom         r0 score= 0.261 raw=261 steps=1499 refused=0 on_time=100% p50=5ms p95=9ms speed=0.979 ok
+4091.5s 102 pool_adarkroom         r0 score= 0.261 raw=261 steps=1499 refused=0 on_time=100% p50=5ms p95=9ms speed=0.979 ok
+4407.1s 103 pool_platformer        r0 score= 0.150 raw=3 steps=1499 refused=0 on_time=100% p50=12ms p95=14ms speed=1.0 ok
+4407.1s 104 
+4407.1s 105 per game (mean over repeats; sd):
+4407.1s 106 pool_2048              0.269
+4407.1s 107 pool_tetris            0.027
+4407.1s 108 pool_flappy            0.000
+4407.1s 109 pool_trex              0.057
+4407.1s 110 pool_hextris           0.050
+4407.1s 111 pool_asteroids         0.134
+4407.1s 112 pool_racer             0.246
+4407.1s 113 pool_pong              0.111
+4407.1s 114 pool_breakout          0.428
+4407.1s 115 pool_pacman            0.097
+4407.1s 116 pool_adarkroom         0.261
+4407.1s 117 pool_platformer        0.150
+4407.1s 118 mean over the 12 scored games: 0.1524
+4407.1s 119 results: /kaggle/working/lab_runs/base/results.json
+4407.2s 120 pool_platformer        r0 score= 0.150 raw=3 steps=1499 refused=0 on_time=100% p50=12ms p95=14ms speed=1.0 ok
+4407.2s 121 
+4407.2s 122 per game (mean over repeats; sd):
+4407.2s 123 pool_2048              0.269
+4407.2s 124 pool_tetris            0.027
+4407.2s 125 pool_flappy            0.000
+4407.2s 126 pool_trex              0.057
+4407.2s 127 pool_hextris           0.050
+4407.2s 128 pool_asteroids         0.134
+4407.2s 129 pool_racer             0.246
+4407.2s 130 pool_pong              0.111
+4407.2s 131 pool_breakout          0.428
+4407.2s 132 pool_pacman            0.097
+4407.2s 133 pool_adarkroom         0.261
+4407.2s 134 pool_platformer        0.150
+4407.2s 135 mean over the 12 scored games: 0.1524
+4407.2s 136 results: /kaggle/working/lab_runs/base/results.json
+4407.2s 137 ===== v8
+4407.4s 138 agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line', 'pool_2048', 'pool_adarkroom', 'pool_asteroids', 'pool_breakout', 'pool_flappy', 'pool_hextris', 'pool_pacman', 'pool_platformer', 'pool_pong', 'pool_racer', 'pool_tetris', 'pool_trex']; blind=True
+4407.6s 139 agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line', 'pool_2048', 'pool_adarkroom', 'pool_asteroids', 'pool_breakout', 'pool_flappy', 'pool_hextris', 'pool_pacman', 'pool_platformer', 'pool_pong', 'pool_racer', 'pool_tetris', 'pool_trex']; blind=True
+4723.3s 140 pool_2048              r0 score= 0.182 raw=1456 steps=1499 refused=0 on_time=100% p50=4ms p95=7ms speed=1.0 ok
+4723.5s 141 pool_2048              r0 score= 0.182 raw=1456 steps=1499 refused=0 on_time=100% p50=4ms p95=7ms speed=1.0 ok
+5039.2s 142 pool_tetris            r0 score= 0.028 raw=170 steps=1499 refused=0 on_time=100% p50=4ms p95=12ms speed=0.999 ok
+5039.4s 143 pool_tetris            r0 score= 0.028 raw=170 steps=1499 refused=0 on_time=100% p50=4ms p95=12ms speed=0.999 ok
+5355.1s 144 pool_flappy            r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=17ms p95=20ms speed=1.0 ok
+5355.3s 145 pool_flappy            r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=17ms p95=20ms speed=1.0 ok
+5679.7s 146 pool_trex              r0 score= 0.056 raw=84 steps=1499 refused=0 on_time=100% p50=6ms p95=7ms speed=0.971 ok
+5679.9s 147 pool_trex              r0 score= 0.056 raw=84 steps=1499 refused=0 on_time=100% p50=6ms p95=7ms speed=0.971 ok
+5995.4s 148 pool_hextris           r0 score= 0.021 raw=41 steps=1499 refused=0 on_time=100% p50=8ms p95=16ms speed=1.0 ok
+5995.6s 149 pool_hextris           r0 score= 0.021 raw=41 steps=1499 refused=0 on_time=100% p50=8ms p95=16ms speed=1.0 ok
+6311.2s 150 pool_asteroids         r0 score= 0.178 raw=1780 steps=1499 refused=0 on_time=100% p50=5ms p95=7ms speed=1.0 ok
+6311.5s 151 pool_asteroids         r0 score= 0.178 raw=1780 steps=1499 refused=0 on_time=100% p50=5ms p95=7ms speed=1.0 ok
+6627.2s 152 pool_racer             r0 score= 0.360 raw=7200 steps=1499 refused=0 on_time=100% p50=15ms p95=23ms speed=1.0 ok
+6627.4s 153 pool_racer             r0 score= 0.360 raw=7200 steps=1499 refused=0 on_time=100% p50=15ms p95=23ms speed=1.0 ok
+6661.6s 154 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')
+6661.8s 155 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')
+6661.8s 156 
+6661.8s 157 pool_pong: the page left the game (a link or a navigation); the game was loaded again from its start (at least 5 s of game time pass while it loads): OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')
+6943.3s 158 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')], lag {'1': 1474}
+6943.3s 159 pool_pong              r0 score= 0.333 raw=3 steps=1474 refused=0 on_time=100% p50=8ms p95=14ms speed=0.999 ok
+6943.6s 160 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')], lag {'1': 1474}
+6943.6s 161 
+6943.6s 162 pool_pong: episode record: reloads 1, reasons [reload: OffGame('the page navigated off the game, to http://127.0.0.1:33301/part1')], lag {'1': 1474}
+6943.6s 163 pool_pong              r0 score= 0.333 raw=3 steps=1474 refused=0 on_time=100% p50=8ms p95=14ms speed=0.999 ok
+7259.2s 164 pool_breakout          r0 score= 0.320 raw=960 steps=1499 refused=0 on_time=100% p50=12ms p95=13ms speed=1.0 ok
+7259.4s 165 pool_breakout          r0 score= 0.320 raw=960 steps=1499 refused=0 on_time=100% p50=12ms p95=13ms speed=1.0 ok
+7575.2s 166 pool_pacman            r0 score= 0.147 raw=440 steps=1499 refused=0 on_time=100% p50=3ms p95=10ms speed=1.0 ok
+7575.4s 167 pool_pacman            r0 score= 0.147 raw=440 steps=1499 refused=0 on_time=100% p50=3ms p95=10ms speed=1.0 ok
+7901.2s 168 pool_adarkroom         r0 score= 0.059 raw=59 steps=1499 refused=0 on_time=100% p50=5ms p95=10ms speed=0.968 ok
+7901.4s 169 pool_adarkroom         r0 score= 0.059 raw=59 steps=1499 refused=0 on_time=100% p50=5ms p95=10ms speed=0.968 ok
+8217.0s 170 pool_platformer        r0 score= 0.100 raw=2 steps=1499 refused=0 on_time=100% p50=13ms p95=14ms speed=1.0 ok
+8217.0s 171 
+8217.0s 172 per game (mean over repeats; sd):
+8217.0s 173 pool_2048              0.182
+8217.0s 174 pool_tetris            0.028
+8217.0s 175 pool_flappy            0.000
+8217.0s 176 pool_trex              0.056
+8217.0s 177 pool_hextris           0.021
+8217.0s 178 pool_asteroids         0.178
+8217.0s 179 pool_racer             0.360
+8217.0s 180 pool_pong              0.333
+8217.0s 181 pool_breakout          0.320
+8217.0s 182 pool_pacman            0.147
+8217.0s 183 pool_adarkroom         0.059
+8217.0s 184 pool_platformer        0.100
+8217.0s 185 mean over the 12 scored games: 0.1487
+8217.0s 186 results: /kaggle/working/lab_runs/v8/results.json
+8217.1s 187 pool_platformer        r0 score= 0.100 raw=2 steps=1499 refused=0 on_time=100% p50=13ms p95=14ms speed=1.0 ok
+8217.1s 188 
+8217.1s 189 per game (mean over repeats; sd):
+8217.1s 190 pool_2048              0.182
+8217.1s 191 pool_tetris            0.028
+8217.1s 192 pool_flappy            0.000
+8217.1s 193 pool_trex              0.056
+8217.1s 194 pool_hextris           0.021
+8217.1s 195 pool_asteroids         0.178
+8217.1s 196 pool_racer             0.360
+8217.1s 197 pool_pong              0.333
+8217.1s 198 pool_breakout          0.320
+8217.1s 199 pool_pacman            0.147
+8217.1s 200 pool_adarkroom         0.059
+8217.1s 201 pool_platformer        0.100
+8217.1s 202 mean over the 12 scored games: 0.1487
+8217.1s 203 results: /kaggle/working/lab_runs/v8/results.json
+8217.1s 204 game                  base score  base raw      v8 score    v8 raw
+8217.1s 205 pool_2048                  0.269      2148         0.182      1456
+8217.1s 206 pool_adarkroom             0.261       261         0.059        59
+8217.1s 207 pool_asteroids             0.134      1340         0.178      1780
+8217.1s 208 pool_breakout              0.428      1285         0.320       960
+8217.1s 209 pool_flappy                0.000         0         0.000         0
+8217.1s 210 pool_hextris               0.050        99         0.021        41
+8217.1s 211 pool_pacman                0.097       290         0.147       440
+8217.1s 212 pool_platformer            0.150         3         0.100         2
+8217.1s 213 pool_pong                  0.111         1         0.333         3
+8217.1s 214 pool_racer                 0.246      4923         0.360      7200
+8217.1s 215 pool_tetris                0.027       160         0.028       170
+8217.1s 216 pool_trex                  0.057        85         0.056        84
+8217.1s 217 MEAN                       0.152                   0.149
+8217.1s 218 
+8217.1s 219 LAB_JSON {"base": {"mean": 0.15238287037037038, "raw": {"pool_2048": 2148, "pool_tetris": 160, "pool_flappy": 0, "pool_trex": 85, "pool_hextris": 99, "pool_asteroids": 1340, "pool_racer": 4923, "pool_pong": 1, "pool_breakout": 1285, "pool_pacman": 290, "pool_adarkroom": 261, "pool_platformer": 3}, "status": {"pool_2048": "ok", "pool_tetris": "ok", "pool_flappy": "ok", "pool_trex": "ok", "pool_hextris": "ok", "pool_asteroids": "ok", "pool_racer": "ok", "pool_pong": "ok", "pool_breakout": "ok", "pool_pacman": "ok", "pool_adarkroom": "ok", "pool_platformer": "ok"}}, "v8": {"mean": 0.14865277777777777, "raw": {"pool_2048": 1456, "pool_tetris": 170, "pool_flappy": 0, "pool_trex": 84, "pool_hextris": 41, "pool_asteroids": 1780, "pool_racer": 7200, "pool_pong": 3, "pool_breakout": 960, "pool_pacman": 440, "pool_adarkroom": 59, "pool_platformer": 2}, "status": {"pool_2048": "ok", "pool_tetris": "ok", "pool_flappy": "ok", "pool_trex": "ok", "pool_hextris": "ok", "pool_asteroids": "ok", "pool_racer": "ok", "pool_pong": "ok", "pool_breakout": "ok", "pool_pacman": "ok", "pool_adarkroom": "ok", "pool_platformer": "ok"}}}
+8217.1s 220 ===== base 437 log lines
+8217.1s 221 [kestrel] actor (0.51s, 1 used, 0 errors): hold ArrowDown 600
+8217.1s 222 [kestrel] coach (13.6s, age 13.8s, first look): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'merge', 'box': [10, 205, 990, 760]} CODE=none
+8217.1s 223 [kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=24 ACT=wait 500 KERNEL=keep CODE=none
+8217.1s 224 [kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=356 ACT=wait 1000 KERNEL=keep CODE=none
+8217.1s 225 [kestrel] coach (1.8s, age 1.8s, routine): STATE=playing MODE=live SCORE=848 ACT=wait 1000 KERNEL=keep CODE=none
+8217.1s 226 [kestrel] coach (2.1s, age 2.2s, your move): STATE=gameover MODE=turns SCORE=1304 ACT=click 510 606 KERNEL={'type': 'merge', 'box': [10, 205, 990, 760]} CODE=none
+8217.1s 227 [kestrel] coach (1.5s, age 1.6s, your move): STATE=playing MODE=live SCORE=0 ACT=wait 500 KERNEL=keep CODE=none
+8217.1s 228 [kestrel] coach (2.5s, age 2.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 1000 KERNEL=keep CODE=none
+8217.1s 229 [kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=125 ACT=wait 1500 KERNEL=keep CODE=none
+8217.1s 230 [kestrel] coach (3.2s, age 3.4s, screen frozen): STATE=playing MODE=live SCORE=64 ACT=wait 2000 KERNEL=keep CODE=none
+8217.1s 231 [kestrel] actor (0.30s, 26 used, 0 errors): tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown
+8217.1s 232 [kestrel] coach (11.8s, age 12.0s, routine): STATE=playing MODE=live SCORE=64 ACT=tap ArrowUp; tap ArrowRight; tap ArrowUp; tap ArrowLeft; tap ArrowDown KERNEL={'type': 'cycle', 'keys': ['ArrowLeft', 'ArrowDown', 'ArrowL
+8217.1s 233 [kestrel] coach (15.4s, age 15.4s, screen frozen): STATE=playing MODE=live SCORE=64 ACT=tap ArrowUp; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=yes
+8217.1s 234 [kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=472 ACT= KERNEL=none CODE=keep
+8217.1s 235 [kestrel] coach (3.4s, age 3.6s, screen frozen): STATE=gameover MODE=live SCORE=668 ACT=click 512 605 KERNEL=none CODE=yes
+8217.1s 236 [kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=176 ACT= KERNEL=none CODE=keep
+8217.1s 237 [kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=440 ACT= KERNEL=none CODE=keep
+8217.1s 238 [kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=keep
+8217.1s 239 [kestrel] coach (2.2s, age 2.4s, routine): STATE=playing MODE=live SCORE=363 ACT= KERNEL=none CODE=keep
+8217.1s 240 [kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=623 ACT= KERNEL=none CODE=keep
+8217.1s 241 [kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=1163 ACT= KERNEL=none CODE=keep
+8217.1s 242 [kestrel] coach (2.5s, age 2.6s, routine): STATE=playing MODE=live SCORE=1433 ACT= KERNEL=none CODE=keep
+8217.1s 243 [kestrel] coach (1.8s, age 1.8s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=keep
+8217.1s 244 [kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=268 ACT= KERNEL=none CODE=keep
+8217.1s 245 [kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=615 ACT= KERNEL=none CODE=keep
+8217.1s 246 [kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=1119 ACT= KERNEL=none CODE=keep
+8217.1s 247 [kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=1508 ACT= KERNEL=none CODE=keep
+8217.1s 248 [kestrel] coach (1.8s, age 1.8s, routine): STATE=playing MODE=live SCORE=1968 ACT= KERNEL=none CODE=keep
+8217.1s 249 [kestrel] coach (4.9s, age 5.0s, routine): STATE=playing MODE=live SCORE=2136 ACT= KERNEL=none CODE=keep
+8217.1s 250 [kestrel] coach (2.6s, age 2.8s, game over (restarted)): STATE=playing MODE=live SCORE=16 ACT= KERNEL=none CODE=keep
+8217.1s 251 [kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=324 ACT= KERNEL=none CODE=keep
+8217.1s 252 [kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=668 ACT= KERNEL=none CODE=keep
+8217.1s 253 [kestrel] coach (23.4s, age 23.2s, first look): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown KERNEL=none CODE=yes
+8217.1s 254 [kestrel] coach (16.4s, age 16.6s, routine): STATE=playing MODE=live SCORE=20 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 255 [kestrel] coach (13.7s, age 13.8s, routine): STATE=playing MODE=live SCORE=50 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 256 [kestrel] coach (17.4s, age 17.6s, routine): STATE=playing MODE=live SCORE=70 ACT=tap ArrowUp;tap ArrowRight;tap ArrowRight;hold ArrowDown 500 KERNEL=none CODE=yes
+8217.1s 257 [kestrel] coach (11.8s, age 11.8s, routine): STATE=playing MODE=live SCORE=140 ACT=tap ArrowLeft;tap ArrowLeft;hold ArrowDown 500 KERNEL=none CODE=yes
+8217.1s 258 [kestrel] coach (18.3s, age 18.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowRight;hold ArrowDown 400 KERNEL=none CODE=yes
+8217.1s 259 [kestrel] coach (20.2s, age 20.4s, routine): STATE=playing MODE=live SCORE=40 ACT=tap ArrowLeft;tap ArrowLeft;tap ArrowLeft;hold ArrowDown 400 KERNEL=none CODE=yes
+8217.1s 260 [kestrel] coach (16.9s, age 17.0s, routine): STATE=gameover MODE=live SCORE=110 ACT=tap Space;tap Space KERNEL=none CODE=yes
+8217.1s 261 [kestrel] coach (12.7s, age 12.8s, screen frozen): STATE=gameover MODE=live SCORE=110 ACT=tap Space;tap Space KERNEL=none CODE=yes
+8217.1s 262 [kestrel] coach (11.4s, age 11.6s, routine): STATE=playing MODE=live SCORE=10 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 263 [kestrel] coach (20.2s, age 20.4s, routine): STATE=playing MODE=live SCORE=20 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 264 [kestrel] coach (13.7s, age 13.8s, routine): STATE=playing MODE=live SCORE=50 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 265 [kestrel] coach (30.2s, age 30.2s, routine): STATE=playing MODE=live SCORE=70 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 266 [kestrel] coach (13.4s, age 13.4s, routine): STATE=playing MODE=live SCORE=10 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 267 [kestrel] coach (10.4s, age 10.6s, routine): STATE=playing MODE=live SCORE=30 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 268 [kestrel] coach (10.6s, age 10.8s, routine): STATE=playing MODE=live SCORE=50 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 269 [kestrel] coach (16.8s, age 17.0s, routine): STATE=playing MODE=live SCORE=70 ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 270 [kestrel] coach (3.2s, age 3.4s, routine): STATE=playing MODE=live SCORE=110 ACT=hold ArrowDown 300 KERNEL=none CODE=keep
+8217.1s 271 [kestrel] actor (0.20s, 51 used, 0 errors): tap Space
+8217.1s 272 [kestrel] actor (0.20s, 76 used, 0 errors): tap Space
+8217.1s 273 [kestrel] coach (22.0s, age 22.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 274 [kestrel] coach (16.7s, age 16.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 275 [kestrel] coach (20.2s, age 20.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 276 [kestrel] coach (11.3s, age 11.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 277 [kestrel] coach (13.5s, age 13.6s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space; wait 500; tap Space KERNEL=none CODE=yes
+8217.1s 278 [kestrel] coach (8.9s, age 9.0s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 279 [kestrel] coach (17.3s, age 17.4s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 280 [kestrel] coach (17.5s, age 17.6s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 281 [kestrel] coach (28.4s, age 28.6s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 282 [kestrel] coach (21.0s, age 21.2s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 283 [kestrel] coach (30.3s, age 30.4s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 284 [kestrel] coach (28.5s, age 28.6s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 285 [kestrel] coach (27.5s, age 27.6s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 286 [kestrel] coach (15.7s, age 15.8s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=yes
+8217.1s 287 [kestrel] coach (3.1s, age 3.2s, routine): STATE=playing MODE=live SCORE=0 ACT= KERNEL=none CODE=keep
+8217.1s 288 [kestrel] start: 'click 500 500' left the screen (change 1.00) at 5.2s
+8217.1s 289 [kestrel] actor (0.20s, 101 used, 0 errors): hold Space 300
+8217.1s 290 [kestrel] coach (20.9s, age 20.4s, first look): STATE=playing MODE=live SCORE=12 ACT=(handled by code) KERNEL=none CODE=yes
+8217.1s 291 [kestrel] actor (0.23s, 126 used, 0 errors): hold Space 1000
+8217.1s 292 [kestrel] coach (13.9s, age 13.6s, routine): STATE=gameover MODE=live SCORE=52 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 293 [kestrel] start: 'click 500 500' no longer leaves that screen; forgotten
+8217.1s 294 [kestrel] actor (0.20s, 151 used, 0 errors): hold Space 300
+8217.1s 295 [kestrel] coach (19.3s, age 19.0s, routine): STATE=gameover MODE=live SCORE=82 (high), 50 last ACT=click 497 600; wait 300; tap Space KERNEL=none CODE=yes
+8217.1s 296 [kestrel] actor (0.25s, 176 used, 0 errors): click 500 600; wait 300; tap Space
+8217.1s 297 [kestrel] coach (19.4s, age 18.8s, routine): STATE=playing MODE=live SCORE=33 (HI 82) ACT=wait 150 KERNEL=none CODE=yes
+8217.1s 298 [kestrel] coach (10.5s, age 10.4s, routine): STATE=playing MODE=live SCORE=6 (HI 82) ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 299 [kestrel] coach (18.7s, age 18.4s, routine): STATE=playing MODE=live SCORE=5 (HI 82) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 300 [kestrel] coach (15.7s, age 15.4s, routine): STATE=playing MODE=live SCORE=17 (HI 85) ACT=wait 120 KERNEL=none CODE=yes
+8217.1s 301 [kestrel] coach (21.8s, age 21.0s, routine): STATE=playing MODE=live SCORE=34 (HI 85) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 302 [kestrel] coach (11.1s, age 10.8s, routine): STATE=gameover MODE=live SCORE=50 (HI 85) ACT=tap Space KERNEL=none CODE=yes
+8217.1s 303 [kestrel] coach (14.0s, age 13.6s, routine): STATE=playing MODE=live SCORE=5 (HI 85) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 304 [kestrel] coach (28.8s, age 27.8s, routine): STATE=playing MODE=live SCORE=34 (HI 85) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 305 [kestrel] coach (19.2s, age 18.4s, routine): STATE=playing MODE=live SCORE=41 (HI 85) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 306 [kestrel] coach (15.5s, age 15.0s, routine): STATE=playing MODE=live SCORE=12 (HI 85) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 307 [kestrel] coach (15.5s, age 15.2s, routine): STATE=playing MODE=live SCORE=1 (HI 85 banked) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 308 [kestrel] coach (19.1s, age 18.4s, routine): STATE=playing MODE=live SCORE=41 (HI 85 banked) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 309 [kestrel] coach (12.4s, age 12.0s, routine): STATE=playing MODE=live SCORE=12 (HI 85 banked) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 310 [kestrel] coach (5.9s, age 5.8s, routine): STATE=playing MODE=live SCORE=23 (HI 85 banked) ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 311 [kestrel] start: 'tap Space' left the screen (change 0.13) at 4.8s
+8217.1s 312 [kestrel] actor (0.34s, 201 used, 0 errors): tap ArrowLeft 1; wait 1500; tap ArrowRight 1; wait 1500
+8217.1s 313 [kestrel] coach (30.6s, age 30.4s, first look): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 314 [kestrel] coach (31.6s, age 31.6s, routine): STATE=playing MODE=live SCORE=27 ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 315 [kestrel] coach (36.2s, age 36.2s, routine): STATE=playing MODE=live SCORE=45 ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 316 [kestrel] actor (0.38s, 226 used, 0 errors): hold ArrowLeft 400; wait 300; hold ArrowRight 400; wait 300; hold ArrowLeft 400
+8217.1s 317 [kestrel] coach (35.9s, age 36.0s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 318 [kestrel] actor (0.39s, 251 used, 0 errors): hold ArrowLeft 200; wait 200; hold ArrowRight 200; wait 200; hold ArrowLeft 200; wait 200
+8217.1s 319 [kestrel] coach (9.4s, age 9.4s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 320 [kestrel] coach (18.8s, age 19.0s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 321 [kestrel] coach (32.6s, age 32.8s, routine): STATE=playing MODE=live SCORE=9 ACT=wait 200 KERNEL=none CODE=none
+8217.1s 322 [kestrel] coach (3.2s, age 3.4s, screen frozen): STATE=gameover MODE=live SCORE=9 ACT=click 464 960; wait 400; tap Enter; wait 400 KERNEL=none CODE=keep
+8217.1s 323 [kestrel] coach (4.4s, age 4.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft; wait 600; tap ArrowRight; wait 600; tap ArrowLeft; wait KERNEL=none CODE=keep
+8217.1s 324 [kestrel] coach (2.9s, age 3.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowRight; wait 500; tap ArrowLeft; wait 500; tap ArrowRight; wai KERNEL=none CODE=keep
+8217.1s 325 [kestrel] coach (3.3s, age 3.4s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 1200 KERNEL=none CODE=keep
+8217.1s 326 [kestrel] coach (23.4s, age 23.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 1000 KERNEL=none CODE=yes
+8217.1s 327 [kestrel] actor (0.32s, 276 used, 0 errors): tap ArrowRight; wait 200; tap ArrowLeft; wait 200; tap ArrowRight; wait 200
+8217.1s 328 [kestrel] coach (20.1s, age 20.2s, routine): STATE=playing MODE=live SCORE=9 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 329 [kestrel] coach (12.3s, age 12.4s, routine): STATE=playing MODE=live SCORE=9 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 330 [kestrel] coach (10.7s, age 10.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 331 [kestrel] coach (3.2s, age 3.4s, screen frozen): STATE=menu MODE=live SCORE=9 ACT=click 978 967; wait 500 KERNEL=none CODE=keep
+8217.1s 332 [kestrel] coach (2.8s, age 2.8s, screen frozen): STATE=menu MODE=live SCORE=9 ACT=click 980 968; wait 1500 KERNEL=none CODE=none
+8217.1s 333 [kestrel] coach (1.9s, age 2.0s, screen frozen): STATE=menu MODE=live SCORE=9 ACT=click 980 968; wait 1500 KERNEL=none CODE=none
+8217.1s 334 [kestrel] actor (0.40s, 301 used, 0 errors): hold ArrowLeft 400; hold Space 400; hold ArrowRight 400; hold Space 400
+8217.1s 335 [kestrel] coach (23.9s, age 24.0s, first look): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 336 [kestrel] coach (14.2s, age 14.2s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 337 [kestrel] coach (11.9s, age 12.0s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 338 [kestrel] coach (15.6s, age 15.8s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 339 [kestrel] coach (13.0s, age 13.2s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 340 [kestrel] coach (8.3s, age 8.4s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 341 [kestrel] actor (0.24s, 326 used, 0 errors): hold ArrowRight+Space 600
+8217.1s 342 [kestrel] actor (0.40s, 351 used, 0 errors): hold ArrowUp 600; tap Space; hold ArrowUp 600; tap Space; hold ArrowUp 600; tap Space
+8217.1s 343 [kestrel] coach (35.5s, age 35.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 344 [kestrel] actor (0.23s, 376 used, 0 errors): tap Space
+8217.1s 345 [kestrel] coach (37.1s, age 37.2s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 346 [kestrel] actor (0.26s, 401 used, 0 errors): hold ArrowLeft 400; tap Space
+8217.1s 347 [kestrel] actor (0.30s, 426 used, 0 errors): hold ArrowLeft 300; tap Space
+8217.1s 348 [kestrel] coach (36.2s, age 36.4s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 349 [kestrel] actor (0.24s, 451 used, 0 errors): hold ArrowRight+Space 600
+8217.1s 350 [kestrel] actor (0.29s, 476 used, 0 errors): hold ArrowLeft+Space 600
+8217.1s 351 [kestrel] coach (37.2s, age 37.4s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 352 [kestrel] actor (0.27s, 501 used, 0 errors): hold ArrowRight+Up+Space 600
+8217.1s 353 [kestrel] actor (0.27s, 526 used, 0 errors): hold ArrowLeft+Up+Space 600
+8217.1s 354 [kestrel] coach (36.5s, age 36.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 355 [kestrel] coach (4.0s, age 4.0s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=keep
+8217.1s 356 [kestrel] coach (2.6s, age 2.8s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=keep
+8217.1s 357 [kestrel] coach (1.8s, age 2.0s, routine): STATE=gameover MODE=live SCORE=342 ACT=tap Space; wait 1200; tap Space KERNEL=none CODE=keep
+8217.1s 358 [kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Space KERNEL=none CODE=keep
+8217.1s 359 [kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Space KERNEL=none CODE=keep
+8217.1s 360 [kestrel] coach (1.6s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Space KERNEL=none CODE=keep
+8217.1s 361 [kestrel] coach (10.6s, age 10.6s, first look): STATE=playing MODE=live SCORE=0 (distance not shown; speed 0 mph) ACT=hold ArrowUp 1000 KERNEL=none CODE=yes
+8217.1s 362 [kestrel] coach (17.8s, age 17.8s, routine): STATE=playing MODE=live SCORE=? (distance not displayed; speed 120 mph, time 6.1 — throttle is working) ACT=hold ArrowUp 600 KERNEL=none CODE=yes
+8217.1s 363 [kestrel] coach (10.1s, age 10.2s, routine): STATE=playing MODE=live SCORE=? (distance hidden; speed 25 mph = off-road penalty) ACT=hold ArrowUp+ArrowRight 800 KERNEL=none CODE=yes
+8217.1s 364 [kestrel] coach (8.0s, age 8.0s, routine): STATE=playing MODE=live SCORE=? (distance not shown; the earlier "120/25" readings were the mph box, not distance) ACT=hold ArrowUp 700 KERNEL=none CODE=yes
+8217.1s 365 [kestrel] coach (8.7s, age 8.8s, routine): STATE=playing MODE=live SCORE=? (the 120/25 readings are the mph HUD box, not distance — speed is the best health proxy; now 80 and climbing) ACT=hold ArrowUp 700 KERNEL=none CO
+8217.1s 366 [kestrel] coach (7.0s, age 7.0s, routine): STATE=playing MODE=live SCORE=? (mph box is the only readout; distance is monotone so speed = progress rate) ACT=hold ArrowUp 600 KERNEL=none CODE=yes
+8217.1s 367 [kestrel] coach (16.0s, age 16.2s, routine): STATE=playing MODE=live SCORE=? (only the mph box is readable; distance grows with speed, so 120 mph = best progress) ACT=hold ArrowUp 600 KERNEL=none CODE=yes
+8217.1s 368 [kestrel] coach (13.0s, age 13.2s, routine): STATE=playing MODE=live SCORE=? (mph box = health proxy; 30 mph means we're on grass and losing distance) ACT=hold ArrowUp+ArrowRight 900 KERNEL=none CODE=yes
+8217.1s 369 [kestrel] coach (10.4s, age 10.4s, routine): STATE=playing MODE=live SCORE=? (mph box; 120 = full speed, the earlier 30 was the off-road dip) ACT=hold ArrowUp 500 KERNEL=none CODE=yes
+8217.1s 370 [kestrel] coach (17.2s, age 17.2s, routine): STATE=playing MODE=live SCORE=? (mph box is the only readable value; 120 = full speed, 30/35 = off-road or hit) ACT=hold ArrowUp 400 KERNEL=none CODE=yes
+8217.1s 371 ===== v8 442 log lines
+8217.1s 372 [kestrel] coach (5.6s, age 5.6s, first look): STATE=playing MODE=live SCORE=0 ACT=tap ArrowDown KERNEL={'type': 'merge', 'box': [20, 210, 910, 790]} CODE=none
+8217.1s 373 [kestrel] coach (3.8s, age 4.0s, your move): STATE=playing MODE=turns SCORE=4 ACT=tap ArrowDown KERNEL=none CODE=none
+8217.1s 374 [kestrel] coach (5.0s, age 5.0s, your move): STATE=playing MODE=turns SCORE=4 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 375 [kestrel] coach (2.2s, age 2.4s, your move): STATE=playing MODE=turns SCORE=20 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 376 [kestrel] coach (4.6s, age 4.8s, your move): STATE=playing MODE=turns SCORE=28 ACT=tap ArrowLeft; tap ArrowLeft; tap ArrowDown; tap ArrowDown KERNEL=none CODE=none
+8217.1s 377 [kestrel] coach (7.0s, age 7.0s, your move): STATE=playing MODE=turns SCORE=60 ACT=tap ArrowUp; tap ArrowLeft; tap ArrowDown; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 378 [kestrel] coach (15.2s, age 15.4s, your move): STATE=playing MODE=turns SCORE=88 ACT=tap ArrowDown; tap ArrowUp; tap ArrowDown; tap ArrowUp KERNEL=none CODE=none
+8217.1s 379 [kestrel] coach (8.2s, age 8.2s, your move): STATE=playing MODE=turns SCORE=96 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 380 [kestrel] coach (5.4s, age 5.6s, your move): STATE=playing MODE=turns SCORE=112 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 381 [kestrel] coach (6.2s, age 6.4s, your move): STATE=playing MODE=turns SCORE=168 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowDown; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 382 [kestrel] coach (5.9s, age 6.0s, your move): STATE=playing MODE=turns SCORE=204 ACT=tap ArrowUp; tap ArrowDown; tap ArrowUp; tap ArrowDown KERNEL=none CODE=none
+8217.1s 383 [kestrel] coach (6.4s, age 6.6s, your move): STATE=playing MODE=turns SCORE=212 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 384 [kestrel] coach (8.5s, age 8.6s, your move): STATE=playing MODE=turns SCORE=272 ACT=tap ArrowUp; tap ArrowDown; tap ArrowUp; tap ArrowDown KERNEL=none CODE=none
+8217.1s 385 [kestrel] coach (3.3s, age 3.4s, your move): STATE=playing MODE=turns SCORE=288 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 386 [kestrel] coach (4.2s, age 4.4s, your move): STATE=playing MODE=turns SCORE=324 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 387 [kestrel] coach (6.2s, age 6.4s, your move): STATE=playing MODE=turns SCORE=356 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 388 [kestrel] coach (3.4s, age 3.4s, your move): STATE=playing MODE=turns SCORE=360 ACT=tap ArrowUp; tap ArrowDown; tap ArrowUp; tap ArrowDown KERNEL=none CODE=none
+8217.1s 389 [kestrel] coach (2.7s, age 2.8s, your move): STATE=playing MODE=turns SCORE=364 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 390 [kestrel] coach (5.1s, age 5.2s, your move): STATE=playing MODE=turns SCORE=404 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 391 [kestrel] coach (3.1s, age 3.2s, your move): STATE=playing MODE=turns SCORE=408 ACT=tap ArrowUp; tap ArrowDown; tap ArrowUp; tap ArrowDown KERNEL=none CODE=none
+8217.1s 392 [kestrel] coach (2.5s, age 2.6s, your move): STATE=playing MODE=turns SCORE=420 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 393 [kestrel] coach (5.4s, age 5.4s, your move): STATE=playing MODE=turns SCORE=548 ACT=tap ArrowUp; tap ArrowDown; tap ArrowUp; tap ArrowDown KERNEL=none CODE=none
+8217.1s 394 [kestrel] coach (4.7s, age 4.8s, your move): STATE=playing MODE=turns SCORE=548 ACT=tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 395 [kestrel] coach (5.5s, age 5.6s, your move): STATE=playing MODE=turns SCORE=564 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 396 [kestrel] coach (6.9s, age 7.0s, your move): STATE=playing MODE=turns SCORE=580 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 397 [kestrel] coach (7.0s, age 7.2s, your move): STATE=playing MODE=turns SCORE=588 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 398 [kestrel] coach (5.0s, age 5.0s, your move): STATE=playing MODE=turns SCORE=648 ACT=tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 399 [kestrel] coach (8.4s, age 8.6s, your move): STATE=playing MODE=turns SCORE=664 ACT=tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowDown KERNEL=none CODE=none
+8217.1s 400 [kestrel] coach (4.9s, age 5.0s, your move): STATE=playing MODE=turns SCORE=704 ACT=tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 401 [kestrel] coach (3.6s, age 3.6s, your move): STATE=playing MODE=turns SCORE=708 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowDown; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 402 [kestrel] coach (6.2s, age 6.4s, your move): STATE=playing MODE=turns SCORE=728 ACT=tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 403 [kestrel] coach (8.0s, age 8.2s, your move): STATE=playing MODE=turns SCORE=756 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowDown; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 404 [kestrel] coach (9.7s, age 9.8s, your move): STATE=playing MODE=turns SCORE=858 ACT=tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 405 [kestrel] coach (12.5s, age 12.6s, your move): STATE=playing MODE=turns SCORE=872 ACT=tap ArrowDown; tap ArrowUp; tap ArrowRight; tap ArrowLeft KERNEL=none CODE=none
+8217.1s 406 [kestrel] coach (4.8s, age 5.0s, your move): STATE=playing MODE=turns SCORE=904 ACT=tap ArrowDown; tap ArrowRight; tap ArrowLeft; tap ArrowRight; tap Arro KERNEL=none CODE=none
+8217.1s 407 [kestrel] coach (3.3s, age 3.4s, your move): STATE=playing MODE=turns SCORE=916 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowDown; tap ArrowLeft; tap ArrowD KERNEL=none CODE=none
+8217.1s 408 [kestrel] coach (3.1s, age 3.2s, your move): STATE=playing MODE=turns SCORE=1212 ACT=tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap ArrowLeft; tap Arrow KERNEL=none CODE=none
+8217.1s 409 [kestrel] coach (4.1s, age 4.2s, your move): STATE=playing MODE=turns SCORE=1228 ACT=tap ArrowRight; tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap Arro KERNEL=none CODE=none
+8217.1s 410 [kestrel] coach (2.2s, age 2.4s, your move): STATE=playing MODE=turns SCORE=1276 ACT=tap ArrowRight; tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap Arro KERNEL=none CODE=none
+8217.1s 411 [kestrel] coach (2.6s, age 2.6s, your move): STATE=playing MODE=turns SCORE=1336 ACT=tap ArrowRight; tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap Arro KERNEL=none CODE=none
+8217.1s 412 [kestrel] coach (1.9s, age 2.0s, your move): STATE=playing MODE=turns SCORE=1440 ACT=tap ArrowRight; tap ArrowDown; tap ArrowLeft; tap ArrowRight; tap Arro KERNEL=none CODE=none
+8217.1s 413 [kestrel] actor (0.61s, 1 used, 0 errors): hold ArrowDown 500; tap ArrowLeft 3; hold ArrowDown 500; tap ArrowRight 3; hold ArrowDown
+8217.1s 414 [kestrel] coach (31.9s, age 31.8s, first look): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown 200 KERNEL=none CODE=none
+8217.1s 415 [kestrel] coach (31.5s, age 31.6s, routine): STATE=playing MODE=live SCORE=60 ACT=hold ArrowDown 200 KERNEL=none CODE=none
+8217.1s 416 [kestrel] coach (29.4s, age 29.6s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=hold ArrowDown 200 KERNEL=none CODE=none
+8217.1s 417 [kestrel] actor (0.28s, 26 used, 0 errors): hold ArrowDown 1500
+8217.1s 418 [kestrel] coach (19.9s, age 20.0s, routine): STATE=playing MODE=live SCORE=90 ACT=hold ArrowDown 200 KERNEL=none CODE=yes
+8217.1s 419 [kestrel] coach (18.6s, age 18.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 420 [kestrel] coach (13.2s, age 13.2s, routine): STATE=playing MODE=live SCORE=20 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 421 [kestrel] coach (28.2s, age 28.4s, routine): STATE=playing MODE=live SCORE=30 ACT=hold ArrowDown 100 KERNEL=none CODE=none
+8217.1s 422 [kestrel] coach (24.3s, age 24.4s, controller error): STATE=playing MODE=live SCORE=90 ACT=hold ArrowDown 100 KERNEL=none CODE=none
+8217.1s 423 [kestrel] actor (0.28s, 51 used, 0 errors): hold ArrowDown 1500
+8217.1s 424 [kestrel] coach (14.9s, age 15.0s, screen frozen): STATE=gameover MODE=live SCORE=180 ACT=tap Space; wait 400 KERNEL=none CODE=yes
+8217.1s 425 [kestrel] coach (8.7s, age 8.8s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 426 [kestrel] coach (13.4s, age 13.4s, routine): STATE=playing MODE=live SCORE=30 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 427 [kestrel] coach (12.0s, age 12.2s, controller error): STATE=playing MODE=live SCORE=60 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 428 [kestrel] coach (10.5s, age 10.6s, controller error): STATE=playing MODE=live SCORE=90 ACT=hold ArrowDown 100 KERNEL=none CODE=yes
+8217.1s 429 [kestrel] coach (5.6s, age 5.8s, routine): STATE=playing MODE=live SCORE=0 (best so far 180) ACT=hold ArrowDown 200 KERNEL=none CODE=yes
+8217.1s 430 [kestrel] coach (5.7s, age 5.8s, routine): STATE=playing MODE=live SCORE=10 (best 180) ACT=hold ArrowLeft 150 KERNEL=none CODE=yes
+8217.1s 431 [kestrel] coach (5.5s, age 5.6s, routine): STATE=playing MODE=live SCORE=30 (best 180) ACT=hold ArrowDown 300 KERNEL=none CODE=yes
+8217.1s 432 [kestrel] actor (0.34s, 76 used, 0 errors): tap Space 2; wait 300; tap Space 2; wait 300; tap Space 2
+8217.1s 433 [kestrel] coach (22.6s, age 22.6s, first look): STATE=playing MODE=live SCORE=? ACT=tap Space KERNEL=none CODE=yes
+8217.1s 434 [kestrel] coach (22.5s, age 22.6s, routine): STATE=playing MODE=live SCORE=? ACT=tap Space KERNEL=none CODE=yes
+8217.1s 435 [kestrel] coach (16.2s, age 16.4s, routine): STATE=playing MODE=live SCORE=? ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 436 [kestrel] coach (8.8s, age 9.0s, routine): STATE=playing MODE=live SCORE=? ACT=tap Space KERNEL=none CODE=yes
+8217.1s 437 [kestrel] coach (8.8s, age 8.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 438 [kestrel] coach (8.4s, age 8.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 250 KERNEL=none CODE=yes
+8217.1s 439 [kestrel] code rejected: ValueError: syntax error line 17: closing parenthesis ']' does not match opening parenthesis '('
+8217.1s 440 [kestrel] coach (5.5s, age 5.6s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+8217.1s 441 [kestrel] coach (16.8s, age 17.0s, routine): STATE=gameover MODE=live SCORE=? ACT=tap Space 2 KERNEL=none CODE=yes
+8217.1s 442 [kestrel] coach (9.3s, age 9.4s, routine): STATE=playing MODE=live SCORE=? ACT=wait 300 KERNEL=none CODE=keep
+8217.1s 443 [kestrel] coach (28.7s, age 28.8s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space 2 KERNEL=none CODE=yes
+8217.1s 444 [kestrel] coach (28.8s, age 29.0s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space 2 KERNEL=none CODE=yes
+8217.1s 445 [kestrel] coach (16.6s, age 16.6s, routine): STATE=playing MODE=live SCORE=? ACT=wait 250 KERNEL=none CODE=keep
+8217.1s 446 [kestrel] coach (14.0s, age 14.2s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space 2 KERNEL=none CODE=yes
+8217.1s 447 [kestrel] coach (14.7s, age 14.8s, routine): STATE=playing MODE=live SCORE=? ACT=wait 300 KERNEL=none CODE=keep
+8217.1s 448 [kestrel] coach (5.4s, age 5.6s, routine): STATE=playing MODE=live SCORE=? ACT=wait 400 KERNEL=none CODE=keep
+8217.1s 449 [kestrel] coach (17.6s, age 17.8s, routine): STATE=gameover MODE=live SCORE=0 ACT=tap Space 2 KERNEL=none CODE=yes
+8217.1s 450 [kestrel] coach (4.8s, age 4.8s, routine): STATE=playing MODE=live SCORE=? ACT=wait 500 KERNEL=none CODE=keep
+8217.1s 451 [kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=? ACT=wait 500 KERNEL=none CODE=keep
+8217.1s 452 [kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=? ACT=wait 500 KERNEL=none CODE=keep
+8217.1s 453 [kestrel] start: 'click 500 500' left the screen (change 1.00) at 5.2s
+8217.1s 454 [kestrel] actor (0.19s, 101 used, 0 errors): hold Space 300
+8217.1s 455 [kestrel] start: 'click 500 500' no longer leaves that screen; forgotten
+8217.1s 456 [kestrel] actor (0.24s, 126 used, 0 errors): click 499 580
+8217.1s 457 [kestrel] coach (33.8s, age 32.8s, first look): STATE=playing MODE=live SCORE=12 ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 458 [kestrel] coach (30.0s, age 29.8s, routine): STATE=playing MODE=live SCORE=34 ACT=wait 100 KERNEL=none CODE=yes
+8217.1s 459 [kestrel] coach (10.5s, age 10.6s, screen frozen): STATE=gameover MODE=live SCORE=42 ACT=tap Space; wait 300; tap Space KERNEL=none CODE=yes
+8217.1s 460 [kestrel] coach (16.5s, age 16.2s, screen frozen): STATE=gameover MODE=live SCORE=42 ACT=click 495 625; wait 250; tap Space KERNEL=none CODE=yes
+8217.1s 461 [kestrel] coach (11.5s, age 11.2s, routine): STATE=gameover MODE=live SCORE=71 ACT=click 495 625; wait 300; tap Space KERNEL=none CODE=yes
+8217.1s 462 [kestrel] coach (28.1s, age 27.4s, routine): STATE=playing MODE=live SCORE=71 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 463 [kestrel] coach (15.7s, age 15.4s, screen frozen): STATE=gameover MODE=live SCORE=42 ACT=click 495 625; wait 300; tap Space KERNEL=none CODE=yes
+8217.1s 464 [kestrel] coach (13.8s, age 13.4s, routine): STATE=playing MODE=live SCORE=12 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 465 [kestrel] coach (16.4s, age 15.8s, routine): STATE=playing MODE=live SCORE=23 ACT=wait 250 KERNEL=none CODE=yes
+8217.1s 466 [kestrel] coach (12.7s, age 12.4s, routine): STATE=playing MODE=live SCORE=17 ACT=wait 250 KERNEL=none CODE=yes
+8217.1s 467 [kestrel] coach (21.3s, age 20.4s, routine): STATE=playing MODE=live SCORE=39 ACT=wait 150 KERNEL=none CODE=yes
+8217.1s 468 [kestrel] coach (15.0s, age 14.6s, routine): STATE=gameover MODE=live SCORE=42 ACT=click 495 625; wait 300; tap Space KERNEL=none CODE=yes
+8217.1s 469 [kestrel] coach (15.4s, age 14.8s, routine): STATE=playing MODE=live SCORE=39 ACT=wait 150 KERNEL=none CODE=yes
+8217.1s 470 [kestrel] coach (12.7s, age 12.6s, routine): STATE=playing MODE=live SCORE=34 ACT=wait 200 KERNEL=none CODE=keep
+8217.1s 471 [kestrel] coach (11.0s, age 11.0s, routine): STATE=gameover MODE=live SCORE=51 ACT=click 495 625; wait 250; tap Space KERNEL=none CODE=yes
+8217.1s 472 [kestrel] coach (8.2s, age 8.2s, routine): STATE=playing MODE=live SCORE=21 ACT=wait 200 KERNEL=none CODE=keep
+8217.1s 473 [kestrel] coach (4.9s, age 4.8s, routine): STATE=playing MODE=live SCORE=30 ACT=wait 200 KERNEL=none CODE=keep
+8217.1s 474 [kestrel] coach (3.4s, age 3.4s, routine): STATE=playing MODE=live SCORE=24 ACT=wait 200 KERNEL=none CODE=keep
+8217.1s 475 [kestrel] coach (2.2s, age 2.2s, screen frozen): STATE=gameover MODE=live SCORE=56 ACT=click 495 625; wait 150; tap Space KERNEL=none CODE=keep
+8217.1s 476 [kestrel] start: 'tap Space' left the screen (change 0.13) at 4.8s
+8217.1s 477 [kestrel] coach (23.6s, age 23.8s, first look): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 478 [kestrel] coach (33.2s, age 33.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+8217.1s 479 [kestrel] coach (20.4s, age 20.4s, screen frozen): STATE=menu (paused) MODE=live SCORE=0 ACT=click 975 965 KERNEL=none CODE=yes
+8217.1s 480 [kestrel] coach (20.0s, age 20.2s, screen frozen): STATE=menu (paused) MODE=live SCORE=0 ACT=click 975 965 KERNEL=none CODE=yes
+8217.1s 481 [kestrel] coach (16.1s, age 16.2s, routine): STATE=playing MODE=live SCORE=41 ACT=wait 150 KERNEL=none CODE=yes
+8217.1s 482 [kestrel] coach (27.3s, age 27.4s, screen frozen): STATE=gameover MODE=live SCORE=41 ACT=tap Enter; wait 400; tap Enter KERNEL=none CODE=none
+8217.1s 483 [kestrel] actor (0.28s, 151 used, 0 errors): tap Enter; wait 500; tap ArrowLeft
+8217.1s 484 [kestrel] coach (13.8s, age 14.0s, screen frozen): STATE=gameover MODE=live SCORE=41 ACT=click 78 956; wait 500; tap Enter KERNEL=none CODE=yes
+8217.1s 485 [kestrel] coach (19.8s, age 20.0s, controller error): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL=none CODE=yes
+8217.1s 486 [kestrel] coach (9.1s, age 9.2s, routine): STATE=menu MODE=live SCORE=0 ACT=click 969 961; wait 400 KERNEL=none CODE=yes
+8217.1s 487 [kestrel] coach (7.1s, age 7.2s, screen frozen): STATE=menu MODE=live SCORE=0 ACT=click 980 968; wait 400 KERNEL=none CODE=none
+8217.1s 488 [kestrel] coach (15.7s, age 15.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowRight KERNEL=none CODE=yes
+8217.1s 489 [kestrel] coach (9.3s, age 9.4s, routine): STATE=playing MODE=live SCORE=27 ACT=tap ArrowRight KERNEL=none CODE=none
+8217.1s 490 [kestrel] coach (6.7s, age 6.8s, routine): STATE=gameover MODE=live SCORE=27 ACT=tap Enter; wait 400; click 197 967; wait 400; tap Enter KERNEL=none CODE=none
+8217.1s 491 [kestrel] start: 'click 969 961; wait 400' no longer leaves that screen; forgotten
+8217.1s 492 [kestrel] coach (7.7s, age 7.8s, routine): STATE=menu MODE=live SCORE=27 ACT=click 980 968; wait 400 KERNEL=none CODE=yes
+8217.1s 493 [kestrel] actor (0.41s, 176 used, 0 errors): click 980 968; wait 500; tap ArrowRight; wait 400; tap ArrowLeft; wait 400
+8217.1s 494 [kestrel] coach (12.6s, age 12.8s, routine): STATE=playing MODE=live SCORE=0 (fresh run; high 41) ACT=wait 600 KERNEL=none CODE=none
+8217.1s 495 [kestrel] coach (12.8s, age 12.8s, routine): STATE=menu MODE=live SCORE=0 ACT=click 973 966; wait 1200 KERNEL=none CODE=yes
+8217.1s 496 [kestrel] coach (9.7s, age 9.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 800 KERNEL=none CODE=none
+8217.1s 497 [kestrel] coach (6.5s, age 6.6s, screen frozen): STATE=menu MODE=live SCORE=0 ACT=click 973 966; wait 1500 KERNEL=none CODE=none
+8217.1s 498 [kestrel] coach (6.1s, age 6.2s, routine): STATE=menu MODE=live SCORE=0 ACT=click 980 968; wait 2500 KERNEL=none CODE=none
+8217.1s 499 [kestrel] coach (5.4s, age 5.4s, screen frozen): STATE=menu MODE=live SCORE=0 ACT=click 980 968; wait 500; wait 500 KERNEL=none CODE=none
+8217.1s 500 [kestrel] coach (5.5s, age 5.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 2000 KERNEL=none CODE=none
+8217.1s 501 [kestrel] actor (0.35s, 201 used, 0 errors): hold ArrowUp 400; tap Space; hold ArrowLeft 300; tap Space
+8217.1s 502 [kestrel] coach (30.9s, age 31.0s, first look): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=yes
+8217.1s 503 [kestrel] coach (31.5s, age 31.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=yes
+8217.1s 504 [kestrel] coach (15.6s, age 15.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=yes
+8217.1s 505 [kestrel] coach (28.6s, age 28.8s, routine): STATE=playing MODE=live SCORE=? ACT=hold Space KERNEL=none CODE=none
+8217.1s 506 [kestrel] coach (14.0s, age 14.2s, routine): STATE=gameover MODE=live SCORE=? ACT=tap Space; wait 400; tap Space KERNEL=none CODE=yes
+8217.1s 507 [kestrel] actor (0.39s, 226 used, 0 errors): hold ArrowUp+Space 1500
+8217.1s 508 [kestrel] coach (12.4s, age 12.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 509 [kestrel] coach (27.3s, age 27.4s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=none
+8217.1s 510 [kestrel] coach (18.2s, age 18.4s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 511 [kestrel] actor (0.24s, 251 used, 0 errors): tap Space
+8217.1s 512 [kestrel] coach (19.6s, age 19.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 513 [kestrel] coach (26.2s, age 26.4s, controller error): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 514 [kestrel] coach (16.6s, age 16.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 515 [kestrel] coach (11.4s, age 11.4s, routine): STATE=gameover MODE=live SCORE=? ACT=tap Space KERNEL=none CODE=yes
+8217.1s 516 [kestrel] coach (12.7s, age 12.8s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 517 [kestrel] coach (9.6s, age 9.8s, routine): STATE=gameover MODE=live SCORE=? ACT=tap Space KERNEL=none CODE=yes
+8217.1s 518 [kestrel] coach (10.5s, age 10.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp+Space KERNEL=none CODE=yes
+8217.1s 519 [kestrel] coach (3.6s, age 3.6s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+8217.1s 520 [kestrel] coach (14.6s, age 14.6s, first look): STATE=playing MODE=live SCORE=? (distance not shown; speed 0 mph) ACT=hold ArrowUp KERNEL=none CODE=yes
+8217.1s 521 [kestrel] coach (7.1s, age 7.2s, routine): STATE=playing MODE=live SCORE=0 (distance not displayed; speed 120 mph = good) ACT=hold ArrowUp KERNEL=none CODE=yes
+8221.4s 522 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+8221.4s 523 cells[i][c] = re.sub('\\\\\|', '|', cell)
+8221.6s 524 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+8221.6s 525 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+8223.1s 526 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+8223.1s 527 [NbConvertApp] Writing 774695 bytes to __notebook__.ipynb
+8224.3s 528 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+8225.2s 529 [NbConvertApp] Writing 2642098 bytes to __results__.html
