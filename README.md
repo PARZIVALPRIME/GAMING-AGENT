@@ -25,7 +25,7 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | v07 | 0.352 | |
 | v08 | 0.333 | same pool score as v5.1 (lab 1): difference is LB noise |
 | v09 hidden-only | 0.110 | measurement: skips the 4 sample games, so hidden-12 mean = 0.147 |
-| v10 unstick + jump | not submitted | waiting for lab 3 |
+| v10 unstick + jump | submitted 26 Dec | pool: same mean as without the fixes, T-Rex better |
 
 ## Labs (pool mean over 12 games, 5 min each)
 
@@ -33,6 +33,6 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 |---|---|
 | lab1 | v5.1 0.152, v8 0.149 |
 | lab2 | base 0.185, fast 0.173, nocode 0.119, noactor 0.128 |
-| lab3 | to run: v10 with new features on (base, new2) vs off (old, old2) |
+| lab3 | v10 fixes on: base 0.164, new2 0.210 (avg 0.187); off: old 0.217, old2 0.156 (avg 0.186). T-Rex 0.14 vs 0.05 (jump kernel works); Hextris swing 0.03 vs 0.44 is first-look luck |
 
 Run-to-run noise of one lab agent is about 0.03.
