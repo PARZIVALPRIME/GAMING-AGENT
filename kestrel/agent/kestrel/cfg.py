@@ -73,6 +73,8 @@ DEFAULTS = {
     "replay_min_s": 3.0,          # attempts shorter than this are not worth replaying
     "replay_margin_s": 1.5,       # hand over this long before the replayed attempt ended (grows after failures)
     "use_menu_stack": True,       # start step: in a column of like-sized buttons, click the top one first
+    "use_unstick": True,          # the coach's waiting-screen inputs failed twice on a frozen screen: cycle the start inputs
+    "use_jump_kernel": True,      # the coach is offered the one-button jump/flap kernel for runners and flappy games
     "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
     "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays

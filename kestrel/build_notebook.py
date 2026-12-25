@@ -56,6 +56,10 @@ KESTREL_CONFIG = {
     "use_v6_scoring": False,     # v6: reworded SCORE instruction, one-number-only parsing, readings only while playing
     "use_menu_stack": True,      # v7.1, kept: in a column of like-sized menu buttons the start step clicks the top one
                                  # (measured on Kaggle: v6.3 clicked Credits on Cavebots, v7.1 hit PLAY). False = v5.1
+    "use_unstick": True,        # lab 2: the coach's game-over inputs failed again and again on T-Rex/Hextris; after
+                                 # two failed ones on a frozen screen the start inputs are cycled (False = v5.1)
+    "use_jump_kernel": True,     # lab 2: Floppy Bird 0 and T-Rex ~80 in every run. The coach is offered a one-button
+                                 # jump/flap kernel (two prompt lines change; False = v5.1 prompt)
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag

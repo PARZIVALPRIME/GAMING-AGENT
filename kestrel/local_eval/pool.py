@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 LOADING = "return {state:'loading', value:0};"
-EXTERNAL_HREF = re.compile(r"""(<a\b[^>]*?\bhref\s*=\s*)(["'])(?:https?:)?//[^"']*\2""", re.I)
+EXTERNAL_HREF = re.compile(r"""(<a\b[^>]*?\bhref\s*=\s*)(["'])(?!#|javascript:)[^"']*\2""", re.I)
 
 GAMES: dict[str, dict] = {
     "pool_2048": {

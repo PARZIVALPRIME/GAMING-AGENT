@@ -669,7 +669,198 @@ class ClickKernel(Controller):
         return f"clicks {x} {y} {self.rate}" if self.rate > 1 else f"click {x} {y}"
 
 
-KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel, "merge": MergeKernel}
+class JumpKernel(Controller):
+    """One-button games: the player stays at one x and the world scrolls left past it.
+      mode "runner": press when a thing in the player's row will reach it within `early` frames of the press
+                     landing (endless runners: T-Rex and the like).
+      mode "flap":   press when the player will be below its target height (the lower part of the gap in the
+                     next column of obstacles, else mid-screen) and is not already rising (Flappy Bird likes).
+    params: mode, key (default Space; "click" = a mouse click), player (colour; default: the largest thing in
+    the left part of the screen that does not scroll), early (frames), restart (press when nothing moves)."""
+    name = "jump"
+
+    def __init__(self, params: dict, cfg: dict):
+        p = dict(params or {})
+        self.p = p
+        self.mode = "flap" if str(p.get("mode") or "runner").lower().startswith("flap") else "runner"
+        key = str(p.get("key") or "Space")
+        hold = int(float(p.get("hold_ms") or 0))
+        self.press = ("click 500 500" if key.lower() in ("click", "mouse") else
+                      f"hold {key} {hold}" if hold > 0 else f"tap {key}")
+        self.player = p.get("player")
+        self.early = float(p.get("early") if p.get("early") is not None else (5 if self.mode == "runner" else 2))
+        self.restart = p.get("restart", True) is not False
+        self.bias = float(p.get("bias") if p.get("bias") is not None else 0.25)   # flap: aim above the gap centre
+        self.use_lead = cfg.get("use_lead", True)
+        self.jumps = 0
+        self.seen = "player not found yet"
+
+    def describe(self):
+        return f"jump {self.p}"
+
+    def status(self):
+        return f"jump {self.p} ({self.seen}; {self.jumps} presses)"
+
+    def step(self, s: S) -> str:
+        lead = s.lead_frames if self.use_lead else 1
+        last = s.mem.get("j_last", -9.0)
+        quiet = s.first is not None and s.first.shape == s.view.shape and vis.change(s.view, s.first) < 0.002
+        s.mem["j_quiet"] = (s.mem.get("j_quiet", 0.0) + 0.2) if quiet else 0.0
+        if self.restart and s.mem["j_quiet"] >= 1.5 and s.t - last > 2.0:
+            s.mem["j_last"] = s.t                         # nothing moves: a start or game-over screen
+            self.jumps += 1
+            return self.press
+        if self.mode == "runner":
+            return self._runner(s, lead, last)
+        return self._flap(s, lead, last)
+
+    def _flap(self, s: S, lead, last) -> str:
+        """The open sky = the longest run of rows that are mostly background; pipes = columns ahead that block
+        much of it; the gap = the background run in the nearest pipe column. The player = the small thing on
+        the left that moves up and down the most."""
+        fg = s._layers(1)[1]
+        h, w = fg.shape
+        if s.mem.get("j_shape") != (h, w):
+            for k in ("j_px", "j_py", "j_target", "j_vy", "j_lock", "j_moved"):
+                s.mem.pop(k, None)
+            s.mem["j_shape"] = (h, w)
+        open_r = fg.mean(1) < 0.5
+        runs, start = [], None
+        for r in range(h + 1):
+            if r < h and open_r[r]:
+                start = r if start is None else start
+            elif start is not None:
+                runs.append((start, r))
+                start = None
+        runs = [ru for ru in runs if ru[1] - ru[0] >= 0.1 * h]
+        if not runs:
+            self.seen = "no open sky found"
+            return ""
+        gy = lambda r: r * 1000.0 / h                     # noqa: E731
+        # the player
+        if self.player:
+            cands = [b for b in s.find(self.player) if b.w < 150 and b.h < 150]
+        else:
+            cands = [b for b in s.things() if b.w < 120 and b.h < 120 and b.x < 450 and abs(b.vx) < 1.5]
+        if s.mem.get("j_lock") is not None:               # it stays at one x: nothing far from there is it
+            cands = [b for b in cands if abs(b.x - s.mem["j_lock"]) < 50]
+        moved = s.mem.setdefault("j_moved", {})
+        for b in cands:
+            k = (b.x // 40, b.name)
+            moved[k] = 0.8 * moved.get(k, 0.0) + 0.2 * abs(b.vy)
+        pl = max(cands, key=lambda b: moved.get((b.x // 40, b.name), 0.0) + 1e-3 * b.n) if cands else None
+        if pl is not None and moved.get((pl.x // 40, pl.name), 0.0) < 0.3 and not self.player:
+            pl = None                                     # nothing small has moved up or down yet
+        if pl is not None and s.mem.get("j_lock") is None and moved.get((pl.x // 40, pl.name), 0.0) > 2.0:
+            s.mem["j_lock"] = pl.x
+        if pl is None:
+            py, vy = s.mem.get("j_py"), s.mem.get("j_vy", 0.0)
+            if py is None:
+                self.seen = "player not found"
+                return ""
+            px, ph = s.mem.get("j_px", 100.0), 25.0
+        else:
+            py, vy, px, ph = float(pl.y), float(pl.vy), float(pl.x), float(pl.h)
+            s.mem["j_px"], s.mem["j_py"], s.mem["j_vy"] = px, py, vy
+        # the open band the player flies in (the one containing it, else the nearest)
+        pr = py * h / 1000.0
+        r0, r1 = min(runs, key=lambda ru: 0 if ru[0] <= pr < ru[1] else min(abs(pr - ru[0]), abs(pr - ru[1]) + 1))
+        # the pipes ahead
+        c_from = int((px + 20) * w / 1000.0)
+        block = fg[r0:r1, c_from:].mean(0) > 0.25 if c_from < w else np.zeros(0, bool)
+        hit = np.nonzero(block)[0]
+        target = s.mem.get("j_target", gy((r0 + r1) / 2.0))
+        if len(hit):
+            c = c_from + int(hit[0])
+            e = c
+            while e + 1 < w and e - c < 0.2 * w and block[e + 1 - c_from]:
+                e += 1
+            colm = ~fg[r0:r1, (c + e) // 2]
+            run, a0, a1, st = 0, 0, 0, None
+            for i in range(len(colm) + 1):
+                if i < len(colm) and colm[i]:
+                    st = i if st is None else st
+                elif st is not None:
+                    if i - st > run:
+                        run, a0, a1 = i - st, st, i
+                    st = None
+            if run > 0:
+                top, bot = gy(r0 + a0), gy(r0 + a1)
+                target = (top + bot) / 2.0 - self.bias * (bot - top)
+                s.mem["j_target"] = target
+        y_then = py + vy * (lead + self.early)
+        self.seen = f"player at {px:.0f},{py:.0f} (vy {vy:.1f}), aiming at height {target:.0f}"
+        if y_then > target and vy > -6.0 and s.t - last >= 0.2:
+            s.mem["j_last"] = s.t
+            self.jumps += 1
+            return self.press
+        return ""
+
+    def _runner(self, s: S, lead, last) -> str:
+        """From pixel columns, not blobs: the player and the obstacles stand on the ground line and would be
+        one blob with it. Ground = the topmost row that is mostly foreground; the player = the first run of
+        foreground columns above it from the left; an obstacle = foreground in the player's height band ahead."""
+        fg = s._layers(1)[1]
+        h, w = fg.shape
+        if s.mem.get("j_shape") != (h, w):              # a new crop of the game area: measure again
+            for k in ("j_cols", "j_ph", "j_ox", "j_v"):
+                s.mem.pop(k, None)
+            s.mem["j_shape"] = (h, w)
+        rows = np.nonzero(fg.mean(1) > 0.6)[0]
+        rows = rows[rows > h // 4]
+        if not len(rows):
+            self.seen = "no ground line found"
+            return ""
+        g0 = int(rows[0])
+        above = fg[:max(1, g0 - 1)]
+        cols = s.mem.get("j_cols")
+        if cols is None:
+            on = np.nonzero(above[:, : max(2, int(0.35 * w))].sum(0) >= 2)[0]
+            if not len(on):
+                self.seen = "player not found above the ground line"
+                return ""
+            end = int(on[0])
+            while end + 1 < w and above[:, end + 1].sum() >= 1:
+                end += 1
+            if end - int(on[0]) > 0.25 * w:
+                self.seen = "player not found above the ground line"
+                return ""
+            cols = (int(on[0]), end)
+            s.mem["j_cols"] = cols
+        c0, c1 = cols
+        body = np.nonzero(above[:, c0:c1 + 1].any(1))[0]
+        if not len(body):
+            return ""
+        feet = int(body[-1])
+        on_ground = feet >= g0 - 4
+        ph = max(s.mem.get("j_ph", 0.0), float(g0 - body[0])) if on_ground else s.mem.get("j_ph", float(g0 - body[0]))
+        s.mem["j_ph"] = ph
+        top = max(0, int(g0 - 1.05 * ph))
+        ahead = fg[top:max(top + 1, g0 - 1), c1 + 2:].sum(0) >= 2
+        hit = np.nonzero(ahead)[0]
+        self.seen = (f"ground at {g0 * 1000 // h}, player columns {c0 * 1000 // w}-{c1 * 1000 // w}, "
+                     f"{'on ground' if on_ground else 'in the air'}")
+        if not len(hit):
+            s.mem["j_ox"] = None
+            return ""
+        x = c1 + 2 + int(hit[0])
+        gap = float(hit[0])
+        px, pt = s.mem.get("j_ox"), s.mem.get("j_ot", s.t)
+        v = s.mem.get("j_v", 0.03 * w)
+        if px is not None and 0 < px - x < 0.5 * w and s.t > pt:
+            v = 0.6 * v + 0.4 * (px - x) / ((s.t - pt) * 20.0)
+            s.mem["j_v"] = v
+        s.mem["j_ox"], s.mem["j_ot"] = x, s.t
+        self.seen += f", obstacle {gap * 1000 / w:.0f} ahead at {v * 1000 / w:.1f}/frame"
+        if on_ground and s.t - last >= 0.3 and gap / max(0.2, v) - lead <= self.early:
+            s.mem["j_last"] = s.t
+            self.jumps += 1
+            return self.press
+        return ""
+
+
+KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel, "merge": MergeKernel,
+           "jump": JumpKernel}
 
 
 def _as_list(v):

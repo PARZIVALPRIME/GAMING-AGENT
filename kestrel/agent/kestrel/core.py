@@ -74,6 +74,8 @@ class Game:
         self.away_s = 0.0                     # seconds spent on screens unlike every known waiting screen
         self.exit_try = None                  # (index in exits, sent_t, view before): a replay being verified
         self.act_check = None                 # (command, sent_t, view before, signature): a coach menu ACT being verified
+        self.act_fails = 0                    # coach menu/game-over inputs in a row that did not change the screen
+        self.unsticking = False               # the start inputs are being cycled because the coach's did not work
         # --- attempts and replay (use_replay): what we sent, on which frame of the attempt, and what we saw
         self.att_start = None                 # episode frame the current attempt began on (its start input took effect)
         self.att_log: dict[int, list] = {}    # frame of the attempt -> the program that took effect there
@@ -341,6 +343,9 @@ class KestrelAgent:
             g.act_check = None
             if before.shape == view.shape and vis.change(view, before) > 0.10:
                 self._learn_exit(sig0, cmd0)             # the coach's menu input worked: next time, no model call
+                g.act_fails = 0
+            else:
+                g.act_fails += 1
         g.sig = vis.sig(view)
         lead = int(round(g.lag)) + 1 if self.cfg["use_lead"] else 0
         eff = g.dir_log[-2][0] if len(g.dir_log) >= 2 else (0.0, 0.0)
@@ -458,14 +463,20 @@ class KestrelAgent:
                 g.seen_play = True
             # Nothing has changed for a while although we are playing live. With a model to ask, ask it (it sees
             # whether this is a menu or just a quiet board); only without one, try the start inputs blind.
-            if g.mode == "live" and g.frozen_s >= 2.5 and g.t - g.last_restart_t > 6.0 and g.t > 4.0:
+            # the coach called it a waiting screen, but its own inputs failed twice: try the usual exits
+            stuck = bool(self.cfg.get("use_unstick")) and g.act_fails >= 2
+            if (g.mode == "live" or stuck) and g.frozen_s >= 2.5 and g.t - g.last_restart_t > 6.0 and g.t > 4.0:
                 g.last_restart_t = g.t
                 g.event = g.event or "screen frozen"
-                if llm:
+                if llm and not stuck:
                     return None
+                if stuck:
+                    self.log(f"unstick: {g.act_fails} coach inputs did not leave the screen; cycling start inputs")
+                    g.act_fails, g.unsticking = 0, True
                 g.phase, g.start_wait, g.button_i = "start", None, 0
                 restart = [c for c in g.brief.restart if c]
-                g.start_list = restart + [c for c in g.start_list if c not in restart or c == "@button"]
+                extra = ["hold Space 300", "tap r", "tap ArrowUp"] if stuck else []
+                g.start_list = restart + [c for c in g.start_list if c not in restart or c == "@button"] + extra
                 g.start_i = 0
             else:
                 return None
@@ -477,15 +488,16 @@ class KestrelAgent:
                 self._learn_exit(sig, cmd)
                 self.log(f"start: '{cmd}' left the screen (change {moved:.2f}) at {g.t:.1f}s")
                 g.phase, g.start_wait = "play", None
-                g.frozen_s = 0.0
+                g.frozen_s, g.unsticking = 0.0, False
                 return None
             if g.t - sent_t < 1.0:
                 return ""                               # give it time
             g.start_wait = None
             g.start_i += 1
-        if g.start_i >= len(g.start_list) or (g.t > 14.0 and g.restarts == 0 and g.start_i >= len(g.brief.start)):
+        if g.start_i >= len(g.start_list) or (g.t > 14.0 and g.restarts == 0 and not g.unsticking
+                                              and g.start_i >= len(g.brief.start)):
             g.phase = "play"                            # out of ideas: the coach / explorer take over
-            g.frozen_s = 0.0
+            g.frozen_s, g.unsticking = 0.0, False
             return None
         cmd = self._expand(g.start_list[g.start_i])
         g.start_wait = (g.start_list[g.start_i] if not g.start_list[g.start_i].startswith("@") else cmd,
@@ -1031,7 +1043,7 @@ class KestrelAgent:
         if g.restarts:
             parts.append(f"The game has been restarted {g.restarts} time(s) after a waiting or game-over screen.")
         if g.ctl is not None:
-            st = f"CONTROLLER running for {g.t - g.ctl_since:.0f} s: {g.ctl.describe()[:300]}\n  last commands: " + \
+            st = f"CONTROLLER running for {g.t - g.ctl_since:.0f} s: {getattr(g.ctl, 'status', g.ctl.describe)()[:300]}\n  last commands: " + \
                  " | ".join(c or "(keep)" for c in g.ctl_log[-6:])
             if isinstance(g.ctl, CodeController) and g.ctl.last_error:
                 st += f"\n  last error: {g.ctl.last_error}"

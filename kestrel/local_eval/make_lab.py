@@ -2,8 +2,8 @@
 """Build a Kaggle "lab" notebook: a submission notebook's model server and agent, then the open-game pool
 (local_eval/pool.py) played blind with scores, instead of the pre-flight and serve cells.
 
-    python local_eval/make_lab.py --base ../version-5-1-0.386.ipynb --out ../lab-v51.ipynb --minutes 5
-    python local_eval/make_lab.py --base ../version-5-1-0.386.ipynb --also v8=../version-8-0.333.ipynb --out ../lab-v51-v8.ipynb
+    python local_eval/make_lab.py --base ../submissions/v05.1-0.386-BEST.ipynb --out ../experiments/lab-v51.ipynb --minutes 5
+    python local_eval/make_lab.py --base ../submissions/v05.1-0.386-BEST.ipynb --also v8=../submissions/v08-0.333.ipynb --out ../experiments/lab-v51-v8.ipynb
 
 Run it on Kaggle with the same inputs as the base notebook, GPU on and INTERNET ON (the pool is cloned
 from GitHub). Never submit a lab notebook: it has no serve cell.
@@ -39,7 +39,7 @@ def _src(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str]) -> None:
+def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = ()) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -63,9 +63,11 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                        for p in tmp.rglob("*") if p.is_file()}
 
     tools = {name: (HERE / name).read_text(encoding="utf-8") for name in ("pool.py", "readers_local.py", "run_eval.py")}
+    sets = dict(v.split("=", 1) for v in variants)        # tag -> KESTREL_SET for the base agent
     lab = [
         _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
                           f"Base agent: `{base.name}`" + (f"; also: {', '.join(others)}" if others else "") +
+                          (f"; variants: {', '.join(f'{k} ({v})' for k, v in sets.items())}" if sets else "") +
                           f". {minutes:g} game minutes per game. Attach the gga-pool-games dataset. Do not submit this notebook."),
         _cell("code", "import json, os\nfrom pathlib import Path\nLAB = Path('/kaggle/working/lab'); LAB.mkdir(parents=True, exist_ok=True)\n"
                       f"for name, text in json.loads({json.dumps(json.dumps(tools))}).items():\n"
@@ -77,7 +79,10 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    for rel, text in files.items():\n"
                       "        (root / rel).parent.mkdir(parents=True, exist_ok=True); (root / rel).write_text(text)\n"
                       "    AGENTS[tag] = str(root / 'agent.py')\n"
-                      "print('lab tools written; agents:', AGENTS)\n"),
+                      f"SETS = {sets!r}\n"
+                      "for tag in SETS:\n"
+                      "    AGENTS[tag] = AGENTS['base']\n"
+                      "print('lab tools written; agents:', AGENTS, 'settings:', SETS)\n"),
         _cell("code", "import sys, subprocess\nsys.path.insert(0, str(LAB))\nimport pool\n"
                       "POOL = Path('/kaggle/working/pool')\n"
                       "# the games come from an attached dataset (gga_pool_src.zip uploaded to Kaggle); else from GitHub\n"
@@ -93,7 +98,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    POOL_SRC = Path('/kaggle/working/pool_src')\n"
                       "    pool.fetch(POOL_SRC)\n"
                       "print('pool sources:', POOL_SRC)\n"
-                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {json.dumps(games.split(',') if games else None)})\n"
+                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {(games.split(',') if games else None)!r})\n"
                       "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
@@ -107,8 +112,8 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(POOL), '--extra-readers',\n"
                       "           str(POOL / 'extra_readers.json'), '--agent', agent_path, '--games', ','.join(POOL_GAMES),\n"
                       "           '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]\n"
-                      "    print('=====', tag, flush=True)\n"
-                      "    subprocess.run(cmd, env=env, check=False)\n"
+                      "    print('=====', tag, SETS.get(tag, ''), flush=True)\n"
+                      "    subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)\n"
                       "    RESULTS[tag] = json.loads((out / 'results.json').read_text())\n"),
         _cell("code", "rows = sorted({g for r in RESULTS.values() for g in r['summary']})\n"
                       "tags = list(RESULTS)\n"
@@ -146,8 +151,9 @@ def main() -> None:
     ap.add_argument("--minutes", type=float, default=5.0)
     ap.add_argument("--games", default=None)
     ap.add_argument("--also", action="append", default=[], help="tag=other_notebook.ipynb (agent only; same server)")
+    ap.add_argument("--variant", action="append", default=[], help="tag=key=value,key=value (base agent, KESTREL_SET)")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,15 @@ _CODE_FREE = ("math and random are already there (no import needed). Plain Pytho
 _SCORE_V51 = "SCORE: the number shown as score/money/level, or ?"
 _SCORE_V6 = 'SCORE: one numeric value for the CURRENT objective specified in the brief, only if visible or unambiguously computable from the screenshot. Never substitute best score, inventory, elapsed session time or a level number for a different objective. If unclear write ?.'
 assert CODE_DOC.count(", " + _CODE_V51) == 1
+# cfg use_jump_kernel: the one-button kernel (kernels.JumpKernel) is offered, and runners are pointed at it
+_CYCLE_LINE = '  {"type":"cycle","keys":[KEYS]}                                   taps the keys in a cycle (2048-like merge games)'
+_JUMP_LINE = ('\n  {"type":"jump","mode":"runner"|"flap","key":KEY|"click","player":COLOUR}  one-button games where the player stays at one x '
+              'and the world scrolls left: runner presses KEY when an obstacle in the player\'s row is about to reach it '
+              '(endless runners); flap presses KEY to keep the player in the gap of the next pipes (flappy games). '
+              'Give player (its colour) for flap; it also restarts by pressing KEY when nothing moves.')
+_RUNNER_V51 = "- Platformer / runner: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player."
+_RUNNER_JUMP = ("- One-button runner (only jump) or flappy game: KERNEL jump at once (runner or flap), then fix its binding if the score does not rise.\n"
+                "- Platformer: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player.")
 
 SYSTEM = f"""You are an expert video-game player and coach for a browser game you have never seen. It runs in real time and does not wait for you: your replies take seconds, so anything that needs reactions must be delegated to a controller that plays from the pixels five times a second. The score is the BEST value reached within the 10 minutes (points, money, levels, survival time ...); doing nothing scores 0, and after a game over the game should be restarted at once.
 
@@ -192,6 +201,9 @@ class Coach:
             self.system = self.system.replace(", " + _CODE_V51, ". " + _CODE_FREE)
         if cfg.get("use_v6_scoring"):
             self.system = self.system.replace("\n" + _SCORE_V51 + "\n", "\n" + _SCORE_V6 + "\n")
+        if cfg.get("use_jump_kernel"):
+            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(_RUNNER_V51) == 1
+            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _JUMP_LINE).replace(_RUNNER_V51, _RUNNER_JUMP)
         self.ready = False
         self._ready_checked = 0.0
         self._lock = threading.Lock()

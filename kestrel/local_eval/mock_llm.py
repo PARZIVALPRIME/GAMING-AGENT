@@ -54,6 +54,24 @@ def control(s):
     key = 'a' if int(s.t) % 4 < 2 else 'd'
     return f'hold {key}+Mouse {x} {y}'
 ```"""),
+    ("fly a bird through gaps", """SCREEN: a bird and green pipes
+STATE: playing
+SCORE: 0
+LEARNED: space flaps
+PLAN: keep the bird in the gaps
+MODE: live
+ACT: tap Space
+KERNEL: {"type":"jump","mode":"flap","key":"Space","player":"orange"}
+CODE: none"""),
+    ("a dinosaur runs", """SCREEN: a dinosaur running, cacti ahead
+STATE: playing
+SCORE: 0
+LEARNED: space jumps
+PLAN: jump over cacti
+MODE: live
+ACT: tap Space
+KERNEL: {"type":"jump","mode":"runner","key":"Space"}
+CODE: none"""),
 ]
 DEFAULT = """SCREEN: unknown
 STATE: playing
