@@ -859,8 +859,194 @@ class JumpKernel(Controller):
         return ""
 
 
+class BlocksKernel(Controller):
+    """Falling-block games (Tetris and the like) on a rectangular well read cell by cell.
+    params: box [left, top, right, bottom] of the well on the 0..999 grid, cols, rows, keys {left, right, rotate,
+    drop}, hard (the drop key drops at once). Each new piece is placed where a standard heuristic (Dellacherie's
+    features) likes it best; rotation and column are then reached closed-loop, one look at a time."""
+    name = "blocks"
+    W = (-4.5, 3.4, -3.2, -9.3, -7.9, -3.4)            # landing height, eroded cells, row/col transitions, holes, wells
+
+    def __init__(self, params: dict, cfg: dict):
+        p = dict(params or {})
+        self.p = p
+        box = [int(v) for v in p["box"]]
+        if len(box) != 4 or not (0 <= box[0] < box[2] <= 999 and 0 <= box[1] < box[3] <= 999):
+            raise ValueError("blocks: box must be [left, top, right, bottom] on the 0-999 grid")
+        self.box = box
+        self.cols, self.rows = int(p.get("cols") or 10), int(p.get("rows") or 20)
+        if not (4 <= self.cols <= 30 and 8 <= self.rows <= 40):
+            raise ValueError("blocks: cols 4-30 and rows 8-40")
+        k = p.get("keys") or {}
+        self.keys = {"left": k.get("left") or "ArrowLeft", "right": k.get("right") or "ArrowRight",
+                     "rotate": k.get("rotate") or "ArrowUp", "drop": k.get("drop") or "ArrowDown"}
+        self.hard = bool(p.get("hard"))
+        self.stack = None                                # settled cells
+        self.plan = None                                 # (target shape, target column)
+        self.top = None                                  # top row of the piece at the last look
+        self.wait_until = -1.0
+        self.turns = 0
+        self.pieces = 0
+        self.seen = "board not read yet"
+
+    def describe(self):
+        return f"blocks {self.p}"
+
+    def status(self):
+        return f"blocks {self.box} {self.cols}x{self.rows} ({self.seen}; {self.pieces} pieces planned)"
+
+    def _read(self, s: S):
+        """Occupied cells: a cell's centre colour far from the well's usual (empty) colour."""
+        L, T, R, B = self.box
+        h, w = s.view.shape[:2]
+        cw, ch = (R - L) / self.cols, (B - T) / self.rows
+        ys = np.clip(((T + (np.arange(self.rows) + 0.5) * ch) * h / 1000).astype(int), 0, h - 1)
+        xs = np.clip(((L + (np.arange(self.cols) + 0.5) * cw) * w / 1000).astype(int), 0, w - 1)
+        px = s.view[ys[:, None], xs[None, :]].astype(np.int16)
+        empty = np.median(px[: max(3, self.rows // 4)].reshape(-1, 3), axis=0)
+        return np.abs(px - empty).max(-1) > 60
+
+    @staticmethod
+    def _norm(cells):
+        r0, c0 = min(r for r, _ in cells), min(c for _, c in cells)
+        return frozenset((r - r0, c - c0) for r, c in cells)
+
+    def _rotations(self, shape):
+        out, cur = [], shape
+        for _ in range(4):
+            if cur not in out:
+                out.append(cur)
+            cur = self._norm({(c, -r) for r, c in cur})
+        return out
+
+    def _place(self, board, shape, col):
+        """Drop `shape` at column `col` from the top: the board after it lands (None if it does not fit)."""
+        rows, cols = board.shape
+        if max(c for _, c in shape) + col >= cols:
+            return None, 0
+        r = -1
+        while all(r + 1 + dr < rows and not board[r + 1 + dr, col + dc] for dr, dc in shape):
+            r += 1
+        if r < 0:
+            return None, 0
+        b = board.copy()
+        for dr, dc in shape:
+            b[r + dr, col + dc] = True
+        return b, r
+
+    def _value(self, board, shape, col):
+        b, r = self._place(board, shape, col)
+        if b is None:
+            return None
+        rows, cols = b.shape
+        full = b.all(1)
+        cleared = int(full.sum())
+        eroded = cleared * sum(1 for dr, _ in shape if full[r + dr])
+        b = np.vstack([np.zeros((cleared, cols), bool), b[~full]])
+        height = rows - (r + (max(dr for dr, _ in shape)) / 2.0)
+        padded = np.hstack([np.ones((rows, 1), bool), b, np.ones((rows, 1), bool)])
+        row_tr = int((padded[:, 1:] != padded[:, :-1]).sum())
+        colpad = np.vstack([b, np.ones((1, cols), bool)])
+        col_tr = int((colpad[1:] != colpad[:-1]).sum())
+        filled_above = np.maximum.accumulate(b, axis=0)
+        holes = int((filled_above & ~b).sum())
+        wells = 0
+        for c in range(cols):
+            for rr in range(rows):
+                if b[rr, c]:
+                    break
+                lw = c == 0 or b[rr, c - 1]
+                rw = c == cols - 1 or b[rr, c + 1]
+                if lw and rw:
+                    depth = 1
+                    while rr + depth < rows and not b[rr + depth, c]:
+                        depth += 1
+                    wells += depth * (depth + 1) // 2
+                    break
+        f = (height, eroded, row_tr, col_tr, holes, wells)
+        return sum(w * x for w, x in zip(self.W, f))
+
+    def _choose(self, shape):
+        best = None
+        for rot in self._rotations(shape):
+            width = max(c for _, c in rot) + 1
+            for col in range(self.cols - width + 1):
+                v = self._value(self.stack, rot, col)
+                if v is not None and (best is None or v > best[0]):
+                    best = (v, rot, col)
+        return None if best is None else best[1:]
+
+    def _piece(self, occ):
+        """The falling piece: the highest group of exactly four new cells (not in the settled stack)."""
+        new = occ & ~self.stack
+        seen, groups = set(), []
+        for r0, c0 in zip(*np.nonzero(new)):
+            if (r0, c0) in seen:
+                continue
+            group, todo = [], [(r0, c0)]
+            seen.add((r0, c0))
+            while todo:
+                r, c = todo.pop()
+                group.append((int(r), int(c)))
+                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if 0 <= nr < self.rows and 0 <= nc < self.cols and new[nr, nc] and (nr, nc) not in seen:
+                        seen.add((nr, nc))
+                        todo.append((nr, nc))
+            if len(group) == 4:
+                groups.append(group)
+        return min(groups, key=lambda g: min(r for r, _ in g)) if groups else None
+
+    def step(self, s: S) -> str:
+        occ = self._read(s)
+        if self.stack is None or self.stack.shape != occ.shape:
+            self.stack = np.zeros_like(occ)
+        piece = self._piece(occ)
+        if piece is None:
+            self.seen = f"no falling piece seen ({int(occ.sum())} cells filled)"
+            if s.t >= self.wait_until:
+                # line clears, a new game: what is there is the stack, except a piece still entering at the top
+                top_rows = self.stack[:4] & occ[:4]
+                self.stack = occ.copy()
+                self.stack[:4] = top_rows
+            return ""
+        self.stack = occ.copy()
+        for r, c in piece:
+            self.stack[r, c] = False
+        top = min(r for r, _ in piece)
+        if self.plan is None or self.top is None or top < self.top - 1:
+            self.plan = self._choose(self._norm(piece))  # a new piece: plan where it goes
+            self.turns = 0
+            self.pieces += 1
+        self.top = top
+        if self.plan is None:
+            self.seen = "no placement fits"
+            return ""
+        shape, col = self.plan
+        cur = self._norm(piece)
+        cur_col = min(c for _, c in piece)
+        self.seen = f"piece at column {cur_col}, target column {col}, {int(self.stack.sum())} cells in the stack"
+        if s.t < self.wait_until:
+            return ""
+        if cur != shape:
+            self.turns += 1
+            if self.turns > 6:                           # this rotation cannot be reached here: keep the one we have
+                self.plan = (cur, min(col, self.cols - (max(c for _, c in cur) + 1)))
+                return ""
+            self.wait_until = s.t + 0.35                 # the next look may still precede the rotation
+            return f"tap {self.keys['rotate']}"
+        if cur_col != col:
+            n = abs(cur_col - col)
+            self.wait_until = s.t + 0.2 + 0.15 * n
+            return f"tap {self.keys['left' if col < cur_col else 'right']} {n}"
+        if self.hard:
+            self.wait_until = s.t + 0.4
+            return f"tap {self.keys['drop']}"
+        self.wait_until = s.t + 0.55
+        return f"tap {self.keys['drop']} 4"              # one key press is one step down in most of these games
+
+
 KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel, "merge": MergeKernel,
-           "jump": JumpKernel}
+           "jump": JumpKernel, "blocks": BlocksKernel}
 
 
 def _as_list(v):

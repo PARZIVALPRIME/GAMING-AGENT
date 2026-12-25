@@ -75,6 +75,9 @@ DEFAULTS = {
     "use_menu_stack": True,       # start step: in a column of like-sized buttons, click the top one first
     "use_unstick": True,          # the coach's waiting-screen inputs failed twice on a frozen screen: cycle the start inputs
     "use_jump_kernel": True,      # the coach is offered the one-button jump/flap kernel for runners and flappy games
+    "use_blocks_kernel": True,    # the coach is offered the falling-block (Tetris) kernel
+    "use_ctl_hold": True,         # a coach controller under which the score is rising is not replaced by the next one
+    "ctl_hold_max": 4,            # ... at most this many replacements in a row are refused
     "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
     "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays

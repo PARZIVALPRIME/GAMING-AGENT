@@ -112,6 +112,8 @@ class Game:
         self.ctl_key = ""                     # key of the controller in charge now
         self.ctl_attempts0 = 0                # attempts finished when the controller in charge took over
         self.tourney_note = ""                # what the tournament did last, for the coach
+        self.holds = 0                        # new coach controllers refused in a row because the current one scores
+        self.hold_note = ""
         self.att_first: list[float] = []      # seconds of the first three attempts: are attempts short in this game?
         self.last_trial_t = -1e9              # when a new coach controller last began a trial
         self.ctl_score0 = None                # (t, score) when the current controller took over
@@ -705,6 +707,18 @@ class KestrelAgent:
         every attempt is one arm's own and a good run is not cut short; it never waits longer than
         att_defer_max_s (twice that during a record attempt). In any other game: at once."""
         g = self.g
+        if self.cfg.get("use_ctl_hold") and g.ctl is not None and g.ctl_origin == "coach" and not self._att_on():
+            # the coach rewrites its controller on almost every reply (lab logs: score 30, 50 ... 130 under one
+            # controller, a new one on each reply); one whose score is rising stays, up to ctl_hold_max refusals
+            rise = self._rising()
+            if rise is not None and g.holds < int(self.cfg.get("ctl_hold_max", 4)):
+                g.holds += 1
+                g.hold_note = (f"Your controller in play raised the score from {rise[0]:g} to {rise[1]:g}, so it stays and "
+                               "your new CODE/KERNEL was not installed. Reply CODE: keep and KERNEL: keep unless the "
+                               "screenshot shows it failing.")
+                self.log(f"hold: score rose {rise[0]:g} -> {rise[1]:g} under the controller in play; new one not installed")
+                return
+        g.holds = 0
         if self._att_on():
             if g.trials.get(self._key_of(ctl), {}).get("broken"):
                 self.log("tournament: the coach sent a controller that already failed; the current one stays")
@@ -719,6 +733,15 @@ class KestrelAgent:
                     return
         g.ctl_next = None
         self._install(ctl, "coach")
+
+    def _rising(self):
+        """(first, best recent) score readings under the controller in play, when the recent ones are higher."""
+        g = self.g
+        rs = [(t, v) for t, v in g.scores if t >= g.ctl_since]
+        if len(rs) < 2:
+            return None
+        recent = [v for t, v in rs if t >= g.t - 30.0]
+        return (rs[0][1], max(recent)) if recent and max(recent) > rs[0][1] else None
 
     def _replay_arm(self):
         g = self.g
@@ -1058,6 +1081,9 @@ class KestrelAgent:
             g.ctl_error = ""
         if g.best_ctl is not None:
             parts.append(f"Best controller so far gained {g.best_ctl[0]:.1f} score per minute: {g.best_ctl[1].describe()[:200]}")
+        if g.hold_note:
+            parts.append(g.hold_note)
+            g.hold_note = ""
         if self._att_on() and g.trials:
             rows = [f"{'the brief-bound planner' if k == 'brief' else k.split(':')[0]}"
                     f"{' (playing now)' if k == g.ctl_key else ''}: {', '.join('%g' % v for v in tr['lens'][-4:])} s"

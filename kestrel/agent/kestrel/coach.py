@@ -73,6 +73,12 @@ _JUMP_LINE = ('\n  {"type":"jump","mode":"runner"|"flap","key":KEY|"click","play
               '(endless runners); flap presses KEY to keep the player in the gap of the next pipes (flappy games). '
               'Give player (its colour) for flap; it also restarts by pressing KEY when nothing moves.')
 _RUNNER_V51 = "- Platformer / runner: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player."
+# cfg use_blocks_kernel: the falling-block kernel (kernels.BlocksKernel)
+_BLOCKS_LINE = ('\n  {"type":"blocks","box":[LEFT,TOP,RIGHT,BOTTOM],"cols":10,"rows":20,"keys":{"left":KEY,"right":KEY,"rotate":KEY,"drop":KEY},"hard":false}  '
+                'falling-block games (Tetris-like): box = outer edges of the well (the playing field only) on the 0-999 grid, '
+                'cols x rows = its cells; it reads the cells and places every piece itself. hard=true if the drop key drops at once.')
+_BLOCKS_TACTIC = ("- Falling blocks (Tetris-like) in a rectangular well: MODE live and KERNEL blocks with the well's box and size; "
+                  "keep it unless CONTROLLER says it cannot read the board.\n")
 _RUNNER_JUMP = ("- One-button runner (only jump) or flappy game: KERNEL jump at once (runner or flap), then fix its binding if the score does not rise.\n"
                 "- Platformer: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player.")
 
@@ -204,6 +210,10 @@ class Coach:
         if cfg.get("use_jump_kernel"):
             assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(_RUNNER_V51) == 1
             self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _JUMP_LINE).replace(_RUNNER_V51, _RUNNER_JUMP)
+        if cfg.get("use_blocks_kernel"):
+            anchor = "- Tower defence:"
+            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(anchor) == 1
+            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _BLOCKS_LINE).replace(anchor, _BLOCKS_TACTIC + anchor)
         self.ready = False
         self._ready_checked = 0.0
         self._lock = threading.Lock()

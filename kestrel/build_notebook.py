@@ -60,6 +60,10 @@ KESTREL_CONFIG = {
                                  # two failed ones on a frozen screen the start inputs are cycled (False = v5.1)
     "use_jump_kernel": True,     # lab 2: Floppy Bird 0 and T-Rex ~80 in every run. The coach is offered a one-button
                                  # jump/flap kernel (two prompt lines change; False = v5.1 prompt)
+    "use_blocks_kernel": True,   # lab 3: Tetris 0.02-0.03 in every run (pieces just dropped). Falling-block kernel: reads
+                                 # the well, places each piece by Dellacherie's features (local: 1210 in 90 s vs ~170)
+    "use_ctl_hold": True,        # lab 3 logs: the coach replaced a controller whose score was rising on almost every
+                                 # reply (10-35 s each). Such a controller now stays (at most 4 refusals in a row)
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag

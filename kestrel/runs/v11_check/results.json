@@ -1,0 +1,101 @@
+{
+ "args": {
+  "harness": "C:\\Users\\MOHAMRIB\\gga_pool",
+  "agent": "agent\\agent.py",
+  "games": "pool_tetris,pool_trex",
+  "minutes": 1.5,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "C:\\Users\\MOHAMRIB\\gga_pool\\extra_readers.json",
+  "browsers": "C:\\Users\\MOHAMRIB\\OneDrive - Novartis Pharma AG\\gamingtest\\kestrel\\local_eval\\_nobrowsers",
+  "out": "runs\\v11_check",
+  "agent_env": []
+ },
+ "agent_load_s": 1.6,
+ "summary": {
+  "pool_tetris": {
+   "n": 1,
+   "mean": 0.195,
+   "sd": null
+  },
+  "pool_trex": {
+   "n": 1,
+   "mean": 0.11666666666666667,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.15583333333333332,
+ "episodes": [
+  {
+   "game": "pool_tetris",
+   "repeat": 0,
+   "steps": 448,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "2": 1,
+    "1": 447
+   },
+   "elapsed_s": 90.0,
+   "score": 0.195,
+   "raw_best": 1170,
+   "wall_s": 215.7,
+   "speed": 0.46,
+   "best_by_minute": [
+    670,
+    1170
+   ],
+   "cadence": {
+    "replies": 448,
+    "refused": 0,
+    "skipped": 302,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 15.6,
+   "think_ms_p95": 29.1,
+   "think_ms_max": 129.5,
+   "on_time": 0.998
+  },
+  {
+   "game": "pool_trex",
+   "repeat": 0,
+   "steps": 449,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 449
+   },
+   "elapsed_s": 90.0,
+   "score": 0.11666666666666667,
+   "raw_best": 175,
+   "wall_s": 197.2,
+   "speed": 0.504,
+   "best_by_minute": [
+    175,
+    175
+   ],
+   "cadence": {
+    "replies": 449,
+    "refused": 0,
+    "skipped": 330,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 21.4,
+   "think_ms_p95": 29.7,
+   "think_ms_max": 83.8,
+   "on_time": 1.0
+  }
+ ]
+}

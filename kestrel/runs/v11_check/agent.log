@@ -1,0 +1,27 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (2.0s, age 1.8s, first look): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] controller: blocks {'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20}
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 1.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 0.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.0s, age 1.4s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.0s, age 1.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.0s, age 0.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] === game 2: 1600x1000 | move={} action=['Space', 'd', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach (2.1s, age 2.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] controller: jump {'type': 'jump', 'mode': 'runner', 'key': 'Space'}
+[kestrel] start: 'click 500 500' left the screen (change 1.00) at 5.2s
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 1.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] attempt 5: 37.4 s, the longest so far
+[kestrel] attempt 5: 37.4 s, played by kernel:jump {'type': 'jump', 'mode': 'runner', 'key': 'Space'}
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 0.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] attempt 6: 31.2 s, played by kernel:jump {'type': 'jump', 'mode': 'runner', 'key': 'Space'}
+[kestrel] start: 'click 500 500' no longer leaves that screen; forgotten
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none

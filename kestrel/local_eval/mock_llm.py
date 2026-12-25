@@ -63,6 +63,15 @@ MODE: live
 ACT: tap Space
 KERNEL: {"type":"jump","mode":"flap","key":"Space","player":"orange"}
 CODE: none"""),
+    ("falling blocks: rotate", """SCREEN: a tetris well
+STATE: playing
+SCORE: 0
+LEARNED: arrows move, up rotates
+PLAN: place pieces flat
+MODE: live
+ACT: wait 200
+KERNEL: {"type":"blocks","box":[486,46,913,951],"cols":10,"rows":20}
+CODE: none"""),
     ("a dinosaur runs", """SCREEN: a dinosaur running, cacti ahead
 STATE: playing
 SCORE: 0

@@ -57,7 +57,9 @@ out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 cfg = dict(DEFAULTS)
 def _spec(text):
-    """JSON, or key=value,key=value (PowerShell strips the quotes of JSON passed to python)."""
+    """JSON, @file.json, or key=value,key=value (PowerShell strips the quotes of JSON passed to python)."""
+    if text.startswith("@"):
+        return json.loads(Path(text[1:]).read_text())
     try:
         return json.loads(text)
     except ValueError:
@@ -101,7 +103,7 @@ try:
         if n % a.every == 0:
             (out / f"{n:04d}.jpg").write_bytes(obs.image)
         things = [(b.name, b.x, b.y, b.w, b.h, round(b.vx, 1), round(b.vy, 1)) for b in s.things()[:12]]
-        log.append({"n": n, "t": obs.elapsed_s, "cmd": cmd, "desc": ctl.describe() if ctl else "", "box": box,
+        log.append({"n": n, "t": obs.elapsed_s, "cmd": cmd, "desc": getattr(ctl, "status", ctl.describe)() if ctl else "", "box": box,
                     "things": things})
         action = act.from_text(cmd, mapper)[0] if cmd else None
         if action is not None:
