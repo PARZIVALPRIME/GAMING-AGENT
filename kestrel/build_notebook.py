@@ -64,6 +64,11 @@ KESTREL_CONFIG = {
                                  # the well, places each piece by Dellacherie's features (local: 1210 in 90 s vs ~170)
     "use_ctl_hold": True,        # lab 3 logs: the coach replaced a controller whose score was rising on almost every
                                  # reply (10-35 s each). Such a controller now stays (at most 4 refusals in a row)
+    "use_merge_deep": True,      # lab 4: 2048 died at ~1500 under the one-move planner. Expectimax (offline, 10 games:
+                                 # mean 3114 -> 18818, max tile 512 -> 2048)
+    "use_kernel_stick": True,    # lab 4: the coach left a working 2048 kernel for turn-by-turn play (0.19 vs 0.67).
+                                 # A board kernel that reads its board stays; so does a controller whose score rises
+    "use_paddle_kernel": True,   # lab 4: Pong 0-0.22. Paddle kernel: moves to where the ball will arrive
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag

@@ -36,7 +36,7 @@ from .brief import Brief
 from .nav import Nav
 from .coach import Actor, Coach
 from . import kernels as kernels_mod
-from .kernels import S, CodeController, Controller, FieldKernel, make_kernel, DIRS
+from .kernels import S, BlocksKernel, CodeController, Controller, FieldKernel, make_kernel, DIRS
 from .merge import MergeKernel
 
 GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
@@ -734,6 +734,18 @@ class KestrelAgent:
         g.ctl_next = None
         self._install(ctl, "coach")
 
+    def _stick(self) -> bool:
+        """The controller in play must not be dropped: a board kernel that reads its board, or (with use_ctl_hold)
+        a coach controller under which the score is rising."""
+        g = self.g
+        if not self.cfg.get("use_kernel_stick") or g.ctl is None:
+            return False
+        if isinstance(g.ctl, MergeKernel):
+            return g.ctl.misses < 3
+        if isinstance(g.ctl, BlocksKernel):
+            return g.ctl.pieces > 0 and g.ctl.misses < 25
+        return bool(self.cfg.get("use_ctl_hold")) and g.ctl_origin == "coach" and self._rising() is not None
+
     def _rising(self):
         """(first, best recent) score readings under the controller in play, when the recent ones are higher."""
         g = self.g
@@ -1153,6 +1165,11 @@ class KestrelAgent:
         if self.cfg["use_fast_turns"] and self.cfg["use_turn_mode"] and g.brief.explicit_turns:
             mode = "turns"
         waiting = any(w in state for w in ("menu", "over", "dialog", "pause"))
+        stick = not waiting and self._stick()
+        if stick and mode == "turns":
+            # lab 4: the coach left a working 2048 kernel for turn-by-turn play (0.19 vs 0.67 when it stayed)
+            self.log("stick: the controller in play keeps playing; MODE turns ignored")
+            mode = "live"
         display = str(f.get("SCORE", "")).strip()
         if mode == "live" and state == "playing" and display.replace(",", "").replace(".", "", 1).isdigit() and f.get("SCORE_NUM") is not None:
             g.live_readings.append((r["meta"]["t"], f["SCORE_NUM"]))
@@ -1173,9 +1190,10 @@ class KestrelAgent:
                 new_ctl = self._try(lambda: CodeController(code), "code")
             if new_ctl is None and self.cfg["use_kernels"] and isinstance(kern, dict):
                 new_ctl = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
-                if new_ctl is None and kern.get("type") == "merge" and self.cfg["use_turn_mode"]:
+                if new_ctl is None and kern.get("type") == "merge" and self.cfg["use_turn_mode"] and not stick:
                     mode = "turns"
-            if new_ctl is None and code == "none" and kern == "none" and g.ctl is not None and g.ctl_origin == "coach":
+            if new_ctl is None and code == "none" and kern == "none" and g.ctl is not None and g.ctl_origin == "coach" \
+                    and not stick:
                 self._install(None, "")
             if new_ctl is None and g.ctl_error and self.cfg.get("use_reject_feedback", True) and (
                     (isinstance(code, str) and "def control" in code) or isinstance(kern, dict)):
@@ -1185,6 +1203,12 @@ class KestrelAgent:
                 (new_ctl.source and new_ctl.source == g.ctl.source) or
                 (not new_ctl.source and not g.ctl.source and new_ctl.describe() == g.ctl.describe())):
             new_ctl = None                              # the same controller again: keep what it has learned
+        if new_ctl is not None and stick and isinstance(g.ctl, (MergeKernel, BlocksKernel)) \
+                and type(new_ctl) is not type(g.ctl):
+            g.hold_note = (f"The {g.ctl.describe()[:60]} kernel reads the board and plays it, so it stays and your new "
+                           "CODE/KERNEL was not installed. Reply KERNEL: keep.")
+            self.log("stick: board kernel reads the board; new controller not installed")
+            new_ctl = None
         if new_ctl is not None:
             self._offer(new_ctl)
         # the ACT line: always for waiting screens and turns; in live mode only when nothing else plays

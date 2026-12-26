@@ -81,6 +81,33 @@ MODE: live
 ACT: tap Space
 KERNEL: {"type":"jump","mode":"runner","key":"Space"}
 CODE: none"""),
+    ("slide numbered tiles", """SCREEN: a 4x4 board of numbered tiles
+STATE: playing
+SCORE: 0
+LEARNED: arrows slide the tiles
+PLAN: merge tiles into a corner
+MODE: live
+ACT: tap ArrowLeft
+KERNEL: {"type":"merge","box":[15,200,985,755]}
+CODE: none"""),
+    ("table tennis against the computer", """SCREEN: pong, my paddle on the left
+STATE: playing
+SCORE: 0
+LEARNED: q up, a down
+PLAN: return the ball
+MODE: live
+ACT: tap 1
+KERNEL: {"type":"paddle","side":"left","keys":{"minus":"q","plus":"a"},"launch":"1"}
+CODE: none"""),
+    ("bounce a ball off your paddle", """SCREEN: bricks above, paddle below
+STATE: playing
+SCORE: 0
+LEARNED: arrows move the paddle, space launches
+PLAN: keep the ball in play
+MODE: live
+ACT: tap Space
+KERNEL: {"type":"paddle","side":"bottom","keys":{"minus":"ArrowLeft","plus":"ArrowRight"},"launch":"Space"}
+CODE: none"""),
 ]
 DEFAULT = """SCREEN: unknown
 STATE: playing

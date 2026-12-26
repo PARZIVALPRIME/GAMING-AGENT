@@ -79,6 +79,12 @@ _BLOCKS_LINE = ('\n  {"type":"blocks","box":[LEFT,TOP,RIGHT,BOTTOM],"cols":10,"r
                 'cols x rows = its cells; it reads the cells and places every piece itself. hard=true if the drop key drops at once.')
 _BLOCKS_TACTIC = ("- Falling blocks (Tetris-like) in a rectangular well: MODE live and KERNEL blocks with the well's box and size; "
                   "keep it unless CONTROLLER says it cannot read the board.\n")
+# cfg use_paddle_kernel: the paddle kernel (kernels.PaddleKernel)
+_PADDLE_LINE = ('\n  {"type":"paddle","side":"bottom"|"top"|"left"|"right","keys":{"minus":KEY,"plus":KEY},"mouse":false,"launch":KEY|null}  '
+                'paddle games (Pong, Breakout, catch what falls): side = where YOUR paddle is; minus/plus = the keys that move it '
+                'left/up and right/down (or mouse true if the pointer moves it); launch = the key that serves a new ball. '
+                'It finds the paddle and the ball itself and moves to where the ball will arrive.')
+_PADDLE_TACTIC = "- Paddle / ball games (Pong, Breakout) and catching games: KERNEL paddle at once; keep it while the score rises.\n"
 _RUNNER_JUMP = ("- One-button runner (only jump) or flappy game: KERNEL jump at once (runner or flap), then fix its binding if the score does not rise.\n"
                 "- Platformer: move toward the goal (usually right), jump gaps and hazards; write CODE that jumps when a hazard is close ahead of the player.")
 
@@ -214,6 +220,10 @@ class Coach:
             anchor = "- Tower defence:"
             assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(anchor) == 1
             self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _BLOCKS_LINE).replace(anchor, _BLOCKS_TACTIC + anchor)
+        if cfg.get("use_paddle_kernel"):
+            anchor = "- Tower defence:"
+            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(anchor) == 1
+            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _PADDLE_LINE).replace(anchor, _PADDLE_TACTIC + anchor)
         self.ready = False
         self._ready_checked = 0.0
         self._lock = threading.Lock()

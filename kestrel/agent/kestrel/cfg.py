@@ -78,6 +78,10 @@ DEFAULTS = {
     "use_blocks_kernel": True,    # the coach is offered the falling-block (Tetris) kernel
     "use_ctl_hold": True,         # a coach controller under which the score is rising is not replaced by the next one
     "ctl_hold_max": 4,            # ... at most this many replacements in a row are refused
+    "use_merge_deep": True,       # 2048 kernel plans with expectimax (offline: mean score 3114 -> 18818, 10 games)
+    "use_kernel_stick": True,     # a board kernel that reads its board (or a controller under which the score rises)
+                                  # is not dropped for MODE turns, KERNEL/CODE none or another kind of controller
+    "use_paddle_kernel": True,    # the coach is offered the paddle kernel (Pong, Breakout, catching games)
     "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
     "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays

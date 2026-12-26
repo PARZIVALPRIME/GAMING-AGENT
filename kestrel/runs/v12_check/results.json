@@ -1,0 +1,141 @@
+{
+ "args": {
+  "harness": "C:\\Users\\MOHAMRIB\\gga_pool",
+  "agent": "agent\\agent.py",
+  "games": "pool_2048,pool_breakout,pool_pong",
+  "minutes": 2.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "C:\\Users\\MOHAMRIB\\gga_pool\\extra_readers.json",
+  "browsers": "C:\\Users\\MOHAMRIB\\OneDrive - Novartis Pharma AG\\gamingtest\\kestrel\\local_eval\\_nobrowsers",
+  "out": "runs\\v12_check",
+  "agent_env": []
+ },
+ "agent_load_s": 1.6,
+ "summary": {
+  "pool_2048": {
+   "n": 1,
+   "mean": 0.3695,
+   "sd": null
+  },
+  "pool_breakout": {
+   "n": 1,
+   "mean": 0.245,
+   "sd": null
+  },
+  "pool_pong": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.20483333333333334,
+ "episodes": [
+  {
+   "game": "pool_2048",
+   "repeat": 0,
+   "steps": 597,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "2": 2,
+    "1": 595
+   },
+   "elapsed_s": 120.0,
+   "score": 0.3695,
+   "raw_best": 2956,
+   "wall_s": 226.6,
+   "speed": 0.576,
+   "best_by_minute": [
+    2388,
+    2956
+   ],
+   "cadence": {
+    "replies": 597,
+    "refused": 0,
+    "skipped": 251,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 15.7,
+   "think_ms_p95": 53.2,
+   "think_ms_max": 233.6,
+   "on_time": 0.997
+  },
+  {
+   "game": "pool_breakout",
+   "repeat": 0,
+   "steps": 592,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 585,
+    "2": 7
+   },
+   "elapsed_s": 120.0,
+   "score": 0.245,
+   "raw_best": 735,
+   "wall_s": 315.5,
+   "speed": 0.405,
+   "best_by_minute": [
+    715,
+    735
+   ],
+   "cadence": {
+    "replies": 592,
+    "refused": 0,
+    "skipped": 150,
+    "replaced": 268,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 66.8,
+   "think_ms_p95": 100.1,
+   "think_ms_max": 170.4,
+   "on_time": 0.988
+  },
+  {
+   "game": "pool_pong",
+   "repeat": 0,
+   "steps": 598,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 597,
+    "2": 1
+   },
+   "elapsed_s": 120.0,
+   "score": 0.0,
+   "raw_best": 0,
+   "wall_s": 250.1,
+   "speed": 0.52,
+   "best_by_minute": [
+    0,
+    0
+   ],
+   "cadence": {
+    "replies": 598,
+    "refused": 0,
+    "skipped": 78,
+    "replaced": 378,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 40.1,
+   "think_ms_p95": 65.0,
+   "think_ms_max": 116.3,
+   "on_time": 0.998
+  }
+ ]
+}

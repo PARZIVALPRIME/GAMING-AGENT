@@ -887,6 +887,7 @@ class BlocksKernel(Controller):
         self.wait_until = -1.0
         self.turns = 0
         self.pieces = 0
+        self.misses = 0                                  # looks in a row without a falling piece
         self.seen = "board not read yet"
 
     def describe(self):
@@ -1001,6 +1002,7 @@ class BlocksKernel(Controller):
         if self.stack is None or self.stack.shape != occ.shape:
             self.stack = np.zeros_like(occ)
         piece = self._piece(occ)
+        self.misses = self.misses + 1 if piece is None else 0
         if piece is None:
             self.seen = f"no falling piece seen ({int(occ.sum())} cells filled)"
             if s.t >= self.wait_until:
@@ -1045,8 +1047,153 @@ class BlocksKernel(Controller):
         return f"tap {self.keys['drop']} 4"              # one key press is one step down in most of these games
 
 
+class PaddleKernel(Controller):
+    """Paddle games (Pong, Breakout, catching): keep the paddle where the ball will arrive.
+    params: side (where the paddle is: bottom, top, left, right), keys {minus, plus} (minus = left or up),
+    mouse (true: move the pointer instead of keys), paddle / ball (colours, optional), launch (key that serves).
+    The ball is the small moving thing that will reach the paddle's line first; its path is folded off the walls."""
+    name = "paddle"
+    SIDES = {"bottom": ("y", 1), "top": ("y", -1), "left": ("x", -1), "right": ("x", 1)}
+
+    def __init__(self, params: dict, cfg: dict):
+        p = dict(params or {})
+        self.p = p
+        self.side = str(p.get("side") or "bottom").lower()
+        if self.side not in self.SIDES:
+            raise ValueError("paddle: side must be bottom, top, left or right")
+        k = p.get("keys") or {}
+        horizontal = self.side in ("bottom", "top")
+        self.minus = k.get("minus") or k.get("left" if horizontal else "up") or ("ArrowLeft" if horizontal else "ArrowUp")
+        self.plus = k.get("plus") or k.get("right" if horizontal else "down") or ("ArrowRight" if horizontal else "ArrowDown")
+        self.mouse = bool(p.get("mouse"))
+        self.paddle_c, self.ball_c = p.get("paddle"), p.get("ball")
+        self.launch = p.get("launch")
+        self.gain = 1.0                                  # hold milliseconds per grid unit to cover; adapted
+        self.last = None                                 # (t, paddle position, direction held)
+        self.dirs: list[int] = []                        # direction sent at each step: -1 minus, 1 plus, 0 none
+        self.agency: dict = {}                           # (colour, across bucket) -> moved with our keys
+        self.pad = None                                  # (along, across) of the paddle last seen
+        self.no_ball = 0.0
+        self.last_launch = -9.0
+        self.seen = "paddle not found yet"
+
+    def describe(self):
+        return f"paddle {self.p}"
+
+    def status(self):
+        top = sorted(self.agency.items(), key=lambda kv: -kv[1])[:3]
+        return f"paddle {self.p} ({self.seen}; gain {self.gain:.2f}; agency {top})"
+
+    def _along(self, b):
+        return (b.x, b.y) if self.side in ("bottom", "top") else (b.y, b.x)
+
+    def _find_paddle(self, s: S):
+        cands = s.find(self.paddle_c) if self.paddle_c else s.things()
+        out = []
+        for b in cands:
+            ln, th = (b.w, b.h) if self.side in ("bottom", "top") else (b.h, b.w)
+            a, c = self._along(b)
+            edge = c if self.SIDES[self.side][1] > 0 else 1000 - c
+            if 25 <= ln <= 500 and ln >= 1.8 * th and edge >= 600:
+                out.append((b, a, c))
+        if not out:
+            return None
+        # the paddle is the one that moves with our keys: the frames in hand ran under the reply before last
+        held = self.dirs[-2] if len(self.dirs) >= 2 else 0
+        for b, a, c in out:
+            va = b.vx if self.side in ("bottom", "top") else b.vy
+            k = (b.name, int(c // 40))
+            if held and abs(va) > 0.5:
+                self.agency[k] = self.agency.get(k, 0.0) + (1.0 if va * held > 0 else -0.5)
+            elif held:
+                self.agency[k] = self.agency.get(k, 0.0) - 0.2
+        sign = self.SIDES[self.side][1]
+        best = max(out, key=lambda o: (self.agency.get((o[0].name, int(o[2] // 40)), 0.0), sign * o[2]))
+        if self.agency.get((best[0].name, int(best[2] // 40)), 0.0) < 2.0 and self.pad is not None:
+            near = [o for o in out if abs(o[2] - self.pad[1]) < 60]
+            if near:
+                return min(near, key=lambda o: abs(o[1] - self.pad[0]))
+        return best
+
+    def _find_ball(self, s: S, pad):
+        cands = s.find(self.ball_c) if self.ball_c else s.things()
+        best = None
+        sign = self.SIDES[self.side][1]
+        for b in cands:
+            if pad is not None and b is pad[0]:
+                continue
+            if not (b.w <= 60 and b.h <= 60 and b.n >= 2 and 0.3 <= (b.w + 1) / (b.h + 1) <= 3.0):
+                continue
+            if math.hypot(b.vx, b.vy) < 3.0:
+                continue
+            a, c = self._along(b)
+            if pad is not None:
+                plen = pad[0].w if self.side in ("bottom", "top") else pad[0].h
+                if abs(c - pad[2]) < 30 and abs(a - pad[1]) < plen / 2 + 30:
+                    continue                             # a piece of the paddle itself
+            va, vc = (b.vx, b.vy) if self.side in ("bottom", "top") else (b.vy, b.vx)
+            line = pad[2] if pad is not None else (950 if sign > 0 else 50)
+            gap = (line - c) * sign
+            closing = vc * sign
+            t = gap / closing if closing > 0.3 and gap > -20 else 1e6 + abs(gap)
+            if best is None or t < best[0]:
+                best = (t, b, a, va)
+        return best
+
+    @staticmethod
+    def _fold(x, lo=15.0, hi=985.0):
+        span = hi - lo
+        m = (x - lo) % (2 * span)
+        return lo + (m if m <= span else 2 * span - m)
+
+    def step(self, s: S) -> str:
+        cmd, d = self._decide(s)
+        self.dirs = (self.dirs + [d])[-4:]
+        return cmd
+
+    def _decide(self, s: S):
+        pad = self._find_paddle(s)
+        if pad is None:
+            self.seen = "paddle not found"
+            return "", 0
+        b, pos, across = pad
+        self.pad = (pos, across)
+        ball = self._find_ball(s, pad)
+        lead = s.lead_frames
+        if ball is None:
+            self.no_ball += 0.2
+            target = 500.0
+            self.seen = f"paddle at {pos:.0f}, no moving ball"
+            if self.launch and self.no_ball >= 1.0 and s.t - self.last_launch >= 1.5:
+                self.last_launch = s.t
+                self.last = (s.t, pos, 0)
+                return f"tap {self.launch}", 0
+        else:
+            self.no_ball = 0.0
+            t, bl, a, va = ball
+            target = self._fold(a + va * t) if t < 1e5 else self._fold(a + va * lead)
+            self.seen = (f"paddle at {pos:.0f}, ball at {bl.x},{bl.y} moving {bl.vx:.1f},{bl.vy:.1f}, "
+                         f"aiming at {target:.0f}" + (f" ({t:.0f} frames)" if t < 1e5 else " (moving away)"))
+        if self.mouse:
+            self.last = (s.t, pos, 0)
+            x, y = (target, across) if self.side in ("bottom", "top") else (across, target)
+            return f"move {int(min(999, max(0, x)))} {int(min(999, max(0, y)))}", 0
+        width = (b.w if self.side in ("bottom", "top") else b.h)
+        delta = target - pos
+        tol = max(8.0, 0.3 * width)
+        prev = self.dirs[-1] if self.dirs else 0
+        if prev and abs(delta) > tol:                   # the last hold overshot or fell short: adjust the gain
+            self.gain = max(0.1, self.gain * 0.75) if delta * prev < 0 else min(5.0, self.gain * 1.15)
+        if abs(delta) <= tol:
+            self.last = (s.t, pos, 0)
+            return "", 0
+        ms = int(min(300, max(50, abs(delta) * self.gain)))
+        self.last = (s.t, pos, 1)
+        return f"hold {self.plus if delta > 0 else self.minus} {ms}", (1 if delta > 0 else -1)
+
+
 KERNELS = {"field": FieldKernel, "cycle": CycleKernel, "click": ClickKernel, "merge": MergeKernel,
-           "jump": JumpKernel, "blocks": BlocksKernel}
+           "jump": JumpKernel, "blocks": BlocksKernel, "paddle": PaddleKernel}
 
 
 def _as_list(v):
