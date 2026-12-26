@@ -1,0 +1,68 @@
+4.5s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+4.5s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+4.5s 3 0.00s - to python to disable frozen modules.
+4.5s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+4.8s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+4.8s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+4.8s 7 0.00s - to python to disable frozen modules.
+4.8s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+6.0s 9 rerun=False
+6.0s 10 wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253
+6.0s 11 flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1
+6.0s 12 draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+8.3s 13 common setup done at 3s
+8.5s 14 server interpreter: /usr/bin/python3.12 (3, 12, True)
+8.5s 15 Precaching: Started...
+11.7s 16 Precaching: loaded 211 files (6.70 GB) in 2.97 seconds.
+11.7s 17 
+13.6s 18 === installing Pennyroyal (offline) ===
+13.6s 19 $ /tmp/sgl-intel/bin/uv venv --python /usr/bin/python3.12 /tmp/sgl-intel/venv
+13.8s 20 $ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels -r /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+16.5s 21 $ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels --reinstall --no-deps /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels/sglang-0.5.19+gd00d88efc8d6-cp312-cp312-linux_x86_64.whl
+16.5s 22 $ /tmp/sgl-intel/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc --version
+16.5s 23 nvcc: NVIDIA (R) Cuda compiler driver
+16.5s 24 Copyright (c) 2005-2025 NVIDIA Corporation
+16.5s 25 Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+16.5s 26 Cuda compilation tools, release 13.0, V13.0.88
+16.5s 27 Build cuda_13.0.r13.0/compiler.36424714_0
+16.5s 28 Host compiler: g++-13
+16.5s 29 $ /tmp/sgl-intel/venv/bin/python -c 'import sglang, torch; print('"'"'sglang'"'"', sglang.__version__, '"'"'| torch'"'"', torch.__version__); assert torch.cuda.is_available(), '"'"'CUDA unavailable'"'"'; print('"'"'GPU:'"'"', torch.cuda.get_device_name(0), '"'"'capability:'"'"', torch.cuda.get_device_capability(0))'
+52.3s 30 sglang 0.5.19+gd00d88efc8d6 | torch 2.13.0+cu130
+52.3s 31 GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition capability: (12, 0)
+52.7s 32 Target: /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 | shards: 38 | PLE dtype: checkpoint default (typically BF16)
+52.7s 33 Draft source: /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+52.7s 34 SGLang draft view: /tmp/sgl-intel/draft-view-746747f37bf36968 (2 linked weight shards)
+52.7s 35 
+52.7s 36 /tmp/sgl-intel/venv/bin/sglang serve --model-path /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 --load-format safetensors --model-loader-extra-config '{"enable_multithread_load":false}' --served-model-name flashnext --host 127.0.0.1 --port 8001 --tensor-parallel-size 1 --dtype bfloat16 --quantization auto-round --kv-cache-dtype fp8_e4m3 --mem-fraction-static 0.94 --context-length 65536 --page-size 64 --max-running-requests 4 --chunked-prefill-size 8192 --max-prefill-tokens 16384 --cuda-graph-max-bs-decode 4 --cuda-graph-bs-decode 1 2 4 --mamba-ssm-dtype bfloat16 --max-mamba-cache-size 32 --mamba-radix-cache-strategy extra_buffer --mamba-track-interval 64 --mamba-backend flashinfer --linear-attn-decode-backend flashinfer --linear-attn-prefill-backend flashinfer --moe-runner-backend auto --ple-offload-embedding --trust-remote-code --mm-feature-transport cpu --image-processor-backend pil --reasoning-parser qwen3 --tool-call-parser qwen3_coder --default-chat-template-kwargs '{"preserve_thinking":true}' --watchdog-timeout 1800 --schedule-policy lpm --warmups structured_output --enable-cache-report --enable-metrics --enable-request-time-stats-logging --weight-loader-prefetch-checkpoints --weight-loader-drop-cache-after-load --chat-template /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/chat_template.jinja --gdn-mtp-cache-mode none --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --speculative-draft-model-path /tmp/sgl-intel/draft-view-746747f37bf36968 --speculative-draft-model-quantization compressed-tensors --speculative-moe-runner-backend auto --speculative-draft-kv-cache-dtype fp8_e4m3 --speculative-accept-threshold-single 1.0 --speculative-accept-threshold-acc 1.0 --speculative-token-map /kaggle/input/datasets/dfranzen/pennyroyal-v253/hot_tokens_64k.pt
+52.7s 37 Precaching: Started...
+52.7s 38 
+52.7s 39 SGLang pid 750 -> /kaggle/working/serve.log (launched at 47s)
+343.8s 40 Precaching: loaded 62 files (185.40 GB) in 290.79 seconds.
+343.8s 41 
+528.9s 42 model ready: True at 523 s
+531.2s 43 Flash-Next ready at notebook 0s
+531.2s 44 coach thinking so far: {'calls': 0, 'fallbacks': 0, 'think_chars': 0, 'seconds': 0.0, 'prompt_tokens': 0, 'cached_tokens': 0, 'trims': 0, 'errors': 0, 'think_in_content': 0}
+531.2s 45 [forge     2.3] ready http://127.0.0.1:8001 coders 1
+531.2s 46 [forge     2.3] === new game: A yellow square moves left and right. Click it to score.
+531.4s 47 coach thinking so far: {'calls': 0, 'fallbacks': 0, 'think_chars': 0, 'seconds': 0.0, 'prompt_tokens': 0, 'cached_tokens': 0, 'trims': 0, 'errors': 0, 'think_in_content': 0}
+531.4s 48 coach thinking so far: {'calls': 0, 'fallbacks': 0, 'think_chars': 0, 'seconds': 0.0, 'prompt_tokens': 0, 'cached_tokens': 0, 'trims': 0, 'errors': 0, 'think_in_content': 0}
+531.4s 49 coach thinking so far: {'calls': 0, 'fallbacks': 0, 'think_chars': 0, 'seconds': 0.0, 'prompt_tokens': 0, 'cached_tokens': 0, 'trims': 0, 'errors': 0, 'think_in_content': 0}
+537.6s 50 [forge     8.6]   t=0 screen ? -> playing, score None, press ''
+543.3s 51 [forge    14.4] coder0 t=3 2.6s 186 tok -> control | best 0 | 24 tok/s per call
+551.4s 52 [forge    22.5] t=20 live: c0v1
+571.4s 53 [forge    42.5] t=40 rollback c0v1 utility 0.0
+587.6s 54 [forge    58.7] coder0 t=57 16.2s 1742 tok -> control | best 0 | 70 tok/s per call
+591.4s 55 SMOKE ok: 300 valid replies, slowest 5985 ms, model {'calls': 68, 'out': 3063, 'sec': 43.65982627868652} controllers ['c0v1', 'c0v2']
+592.6s 56 Flash-Next ready at notebook 0s
+592.6s 57 coach thinking so far: {'calls': 0, 'fallbacks': 0, 'think_chars': 0, 'seconds': 0.0, 'prompt_tokens': 0, 'cached_tokens': 0, 'trims': 0, 'errors': 0, 'think_in_content': 0}
+592.6s 58 [forge    63.7] ready http://127.0.0.1:8001 coders 1
+592.7s 59 [GGA InferenceServer] Loaded agent: Agent
+592.7s 60 [GGA InferenceServer] Not a rerun; wrote placeholder /kaggle/working/submission.parquet so this notebook version can be submitted. The scored submission is written by the gateway during the competition rerun.
+596.9s 61 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+596.9s 62 cells[i][c] = re.sub('\\\\\|', '|', cell)
+597.0s 63 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+597.0s 64 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+597.9s 65 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+598.0s 66 [NbConvertApp] Writing 496376 bytes to __notebook__.ipynb
+599.2s 67 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+599.8s 68 [NbConvertApp] Writing 1572863 bytes to __results__.html
