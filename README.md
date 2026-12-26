@@ -26,7 +26,8 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | v08 | 0.333 | same pool score as v5.1 (lab 1): difference is LB noise |
 | v09 hidden-only | 0.110 | measurement: skips the 4 sample games, so hidden-12 mean = 0.147 |
 | v10 unstick + jump | submitted 26 Dec | pool: same mean as without the fixes, T-Rex better |
-| v11 blocks + ctl hold | candidate (experiments/v11-blocks-hold.ipynb) | Tetris kernel (local: 0.03 -> 0.195 in 90 s), keeps a controller while score rises |
+| v11 blocks + ctl hold | 0.332 | pool +0.06 (all from Tetris 0.03 -> 0.86); other 11 games unchanged |
+| v11-hybrid (public Forge, gga-agent-0-429) | 0.330 | public notebook scored 0.429 for its author: LB swing of the same code ~0.10 |
 
 ## Labs (pool mean over 12 games, 5 min each)
 
@@ -35,6 +36,6 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | lab1 | v5.1 0.152, v8 0.149 |
 | lab2 | base 0.185, fast 0.173, nocode 0.119, noactor 0.128 |
 | lab3 | v10 fixes on: base 0.164, new2 0.210 (avg 0.187); off: old 0.217, old2 0.156 (avg 0.186). T-Rex 0.14 vs 0.05 (jump kernel works); Hextris swing 0.03 vs 0.44 is first-look luck |
-| lab4 | v11 (base, v11b) vs v10 (v10, v10b): pending |
+| lab4 | v11: base 0.251, v11b 0.224 (avg 0.238); v10: 0.148, v10b 0.201 (avg 0.174). Tetris 0.86 vs 0.03; without Tetris 0.181 vs 0.188 (equal) |
 
 Run-to-run noise of one lab agent is about 0.03.
