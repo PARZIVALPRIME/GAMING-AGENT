@@ -128,11 +128,66 @@ ACT: one line of commands to run now
 KERNEL: none | keep | {{json}}
 CODE: none | keep | a ```python block"""
 
-FIELDS = ("SCREEN", "STATE", "SCORE", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL", "CODE")
+FIELDS = ("SCREEN", "STATE", "SCORE", "SCORE_BOX", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL", "CODE")
 _FIELD_RE = re.compile(r"^\s*[*#\-\s]*(" + "|".join(FIELDS) + r")\s*\**\s*:\s*\**\s*(.*)$", re.I)
 
+# v13 (cfg use_score_fix): the score the brief defines, never a speedometer (lab 5: "SCORE=? (... mph 40)" became 40)
+_SCORE_FIX = ("SCORE: the quantity the BRIEF names as the score, as one number, or ? if it is not shown (never speed, "
+              "lives, health, a timer or a best/high score unless the brief says that is the score)")
+_SCORE_BOX = "SCORE_BOX: x0 y0 x1 y1 of a box around where that number is drawn (0-999 grid), or none"
+_NOT_SCORE_UNITS = ("mph", "kmh", "km/h", "kph", "fps", "hp", "lives", "life", "health")
+# v13 (cfg use_epoch_bandit): controllers are compared by the score they gained
+_BANDIT_LINE = ("\n- CONTROLLERS lists every controller tried with the score it gained per minute, measured. The best one "
+                "plays most of the time. Send an improved version of the best one (fix exactly what fails) rather than "
+                "a new idea, unless all of them are near 0.")
+_DECIDE_LAST = "- If the last inputs changed nothing, do something different. Never repeat an ACT that did nothing."
+_MERGE_TACTIC = ("- Classic 4x4 2048 with arrow keys, beige empty squares and numbered pastel tiles: use MODE live and KERNEL "
+                 "{\"type\":\"merge\",\"box\":[LEFT,TOP,RIGHT,BOTTOM]} (outer board edges on the 0-999 grid). It reads all cells "
+                 "and chooses legal merges. For other themes or rejected bindings use MODE turns or a cycle controller.\n")
+# v13 (cfg use_tactic_gate): a game-kind line goes into the prompt only when the brief mentions that kind of game
+_GATES = {"jump": r"jump|flap|hop|leap|runner|obstacle|bird|dino",
+          "blocks": r"tetr|block|piece|falling|clear.{0,20}(row|line)",
+          "paddle": r"paddle|ball|bounce|brick|pong|catch",
+          "merge": r"tile|merge|2048|slide"}
 
-def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True) -> dict:
+
+def build_system(cfg: dict, brief: str | None = None) -> str:
+    """The coach's system prompt. With use_tactic_gate and a brief, game-kind lines only where the brief calls for them."""
+    low = (brief or "").lower()
+    gate = bool(cfg.get("use_tactic_gate")) and brief is not None
+
+    def want(kind):
+        return not gate or re.search(_GATES[kind], low) is not None
+
+    assert SYSTEM.count("\n" + _SCORE_V51 + "\n") == 1 and SYSTEM.count(_MERGE_TACTIC) == 1
+    system = SYSTEM
+    if cfg.get("use_free_code_prompt") and cfg.get("use_soft_sandbox", True):
+        system = system.replace(", " + _CODE_V51, ". " + _CODE_FREE)
+    if cfg.get("use_v6_scoring"):
+        system = system.replace("\n" + _SCORE_V51 + "\n", "\n" + _SCORE_V6 + "\n")
+    elif cfg.get("use_score_fix"):
+        system = system.replace("\n" + _SCORE_V51 + "\n", "\n" + _SCORE_FIX + "\n")
+    if cfg.get("use_score_sensor"):
+        line = next(x for x in system.splitlines() if x.startswith("SCORE: "))
+        system = system.replace("\n" + line + "\n", "\n" + line + "\n" + _SCORE_BOX + "\n")
+    if cfg.get("use_epoch_bandit"):
+        system = system.replace(_DECIDE_LAST, _DECIDE_LAST + _BANDIT_LINE)
+    if not want("merge"):
+        system = system.replace(_MERGE_TACTIC, "")
+    if cfg.get("use_jump_kernel") and want("jump"):
+        assert system.count(_CYCLE_LINE) == 1 and system.count(_RUNNER_V51) == 1
+        system = system.replace(_CYCLE_LINE, _CYCLE_LINE + _JUMP_LINE).replace(_RUNNER_V51, _RUNNER_JUMP)
+    anchor = "- Tower defence:"
+    if cfg.get("use_blocks_kernel") and want("blocks"):
+        assert system.count(_CYCLE_LINE) == 1 and system.count(anchor) == 1
+        system = system.replace(_CYCLE_LINE, _CYCLE_LINE + _BLOCKS_LINE).replace(anchor, _BLOCKS_TACTIC + anchor)
+    if cfg.get("use_paddle_kernel") and want("paddle"):
+        assert system.count(_CYCLE_LINE) == 1 and system.count(anchor) == 1
+        system = system.replace(_CYCLE_LINE, _CYCLE_LINE + _PADDLE_LINE).replace(anchor, _PADDLE_TACTIC + anchor)
+    return system
+
+
+def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True, score_fix: bool = False) -> dict:
     """The coach's reply -> {field: value}. Tolerates bold, bullets, any case, and a fenced CODE block."""
     out: dict = {}
     code = re.search(r"```(?:python|py)?\s*\n(.*?)```", text or "", re.S)
@@ -171,6 +226,11 @@ def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True
         sc = re.fullmatch(r"\$?(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?:\s+points?)?",
                           out.get("SCORE", "").strip(), re.I)
         out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
+    elif score_fix:                                      # v13: a leading number that is not a speed, lives ...; "?" is none
+        field = out.get("SCORE", "").strip()
+        sc = re.match(r"\$?\s*(-?\d[\d,]*(?:\.\d+)?)\s*([a-z/]*)", field, re.I)
+        ok = sc is not None and sc.group(2).lower() not in _NOT_SCORE_UNITS
+        out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if ok else None
     else:                                                # v5.1: the first number in the field
         sc = re.search(r"-?\d[\d,]*(?:\.\d+)?", out.get("SCORE", ""))
         out["SCORE_NUM"] = float(sc.group(0).replace(",", "")) if sc else None
@@ -207,23 +267,7 @@ class Coach:
     def __init__(self, cfg: dict, log=lambda *a: None):
         self.cfg, self.log = cfg, log
         self.url = str(cfg["llm_url"]).rstrip("/")
-        assert SYSTEM.count("\n" + _SCORE_V51 + "\n") == 1
-        self.system = SYSTEM
-        if cfg.get("use_free_code_prompt") and cfg.get("use_soft_sandbox", True):
-            self.system = self.system.replace(", " + _CODE_V51, ". " + _CODE_FREE)
-        if cfg.get("use_v6_scoring"):
-            self.system = self.system.replace("\n" + _SCORE_V51 + "\n", "\n" + _SCORE_V6 + "\n")
-        if cfg.get("use_jump_kernel"):
-            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(_RUNNER_V51) == 1
-            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _JUMP_LINE).replace(_RUNNER_V51, _RUNNER_JUMP)
-        if cfg.get("use_blocks_kernel"):
-            anchor = "- Tower defence:"
-            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(anchor) == 1
-            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _BLOCKS_LINE).replace(anchor, _BLOCKS_TACTIC + anchor)
-        if cfg.get("use_paddle_kernel"):
-            anchor = "- Tower defence:"
-            assert self.system.count(_CYCLE_LINE) == 1 and self.system.count(anchor) == 1
-            self.system = self.system.replace(_CYCLE_LINE, _CYCLE_LINE + _PADDLE_LINE).replace(anchor, _PADDLE_TACTIC + anchor)
+        self.system = build_system(cfg)
         self.ready = False
         self._ready_checked = 0.0
         self._lock = threading.Lock()
@@ -234,11 +278,13 @@ class Coach:
         self.stats = {"calls": 0, "errors": 0, "fallbacks": 0, "seconds": 0.0}
 
     # -- lifecycle ---------------------------------------------------------------
-    def new_game(self):
+    def new_game(self, brief: str | None = None):
         with self._lock:
             self._gen += 1
             self._result = None
             self.history = []
+        if brief is not None and self.cfg.get("use_tactic_gate"):
+            self.system = build_system(self.cfg, brief)
 
     def available(self) -> bool:
         if self.ready:
@@ -343,7 +389,8 @@ class Coach:
                 return                                  # that game is over
             if out and not meta.get("quick_turn"):
                 self.history += [{"role": "user", "content": text[-2500:]}, {"role": "assistant", "content": out[:2500]}]
-            self._result = {"fields": parse_reply(out, bool(self.cfg.get("use_v6_scoring")), bool(self.cfg.get("use_lenient_code", True))) if out else {}, "raw": out,
+            self._result = {"fields": parse_reply(out, bool(self.cfg.get("use_v6_scoring")), bool(self.cfg.get("use_lenient_code", True)),
+                                                   bool(self.cfg.get("use_score_fix"))) if out else {}, "raw": out,
                             "error": err, "took_s": took, "meta": meta}
 
 
@@ -392,3 +439,37 @@ class Actor(Coach):
                 return
             self._result = {"fields": {"ACT": line} if line else {}, "raw": out, "error": err, "took_s": took,
                             "meta": meta}
+
+
+SENSOR_SYSTEM = ("You read numbers off game screens. The image is a crop around a game's score display. Reply with "
+                 "the score as digits only (no commas, no words), or ? if no number is visible.")
+
+
+class Sensor(Coach):
+    """The score sensor (cfg use_score_sensor): reads the number in the score box, no thinking, a few tokens.
+    A third lane: the server runs two requests at once, so a reading may wait for one of the others."""
+
+    def _run(self, gen, images, text, meta):
+        t0 = time.time()
+        out, err, value = "", None, None
+        try:
+            content = [{"type": "image_url", "image_url": {"url": data_url(im)}} for im in images]
+            content.append({"type": "text", "text": text})
+            body = {"model": self.cfg["llm_model"], "temperature": 0.0, "top_p": 1.0, "top_k": 1, "max_tokens": 16,
+                    "skip_special_tokens": True, "chat_template_kwargs": {"enable_thinking": False}, "stop": ["\n"],
+                    "messages": [{"role": "system", "content": SENSOR_SYSTEM}, {"role": "user", "content": content}]}
+            msg = (self._post(body, float(self.cfg.get("sensor_timeout_s", 6.0)))["choices"][0].get("message") or {})
+            out = re.sub(r"(?s)<think>.*?</think>", "", msg.get("content") or "").strip()
+            m = re.match(r"\$?\s*(-?\d[\d,]*(?:\.\d+)?)\s*$", out.replace(" ", ""))
+            value = float(m.group(1).replace(",", "")) if m else None
+            self.stats["calls"] += 1
+        except Exception as e:  # noqa: BLE001
+            err = f"{type(e).__name__}: {e}"[:200]
+            self.stats["errors"] += 1
+        took = time.time() - t0
+        self.stats["seconds"] += took
+        with self._lock:
+            self._busy = False
+            if gen != self._gen:
+                return
+            self._result = {"fields": {"VALUE": value}, "raw": out, "error": err, "took_s": took, "meta": meta}

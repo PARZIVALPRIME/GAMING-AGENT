@@ -69,6 +69,12 @@ KESTREL_CONFIG = {
     "use_kernel_stick": True,    # lab 4: the coach left a working 2048 kernel for turn-by-turn play (0.19 vs 0.67).
                                  # A board kernel that reads its board stays; so does a controller whose score rises
     "use_paddle_kernel": True,   # lab 4: Pong 0-0.22. Paddle kernel: moves to where the ball will arrive
+    # ---- v13 (lab 5 / review): the coach's score readings were the weak link of every selection rule
+    "use_score_fix": True,       # "SCORE=? (... mph 40)" was recorded as 40: "?" and speeds are no reading
+    "use_tactic_gate": True,     # 2048/Tetris/paddle/jump prompt lines only when the brief mentions such a game
+    "kernel_trial_s": 45,        # Flappy: the coach replaced its flap kernel by CODE after 12 s
+    "use_score_sensor": True,    # coach marks SCORE_BOX; a short no-thinking request reads it ~1/s when it changes
+    "use_epoch_bandit": True,    # 45 s slices; the controller with the most measured score gain plays most
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag
@@ -423,6 +429,11 @@ except OSError as exc:
     limit = max(30.0, SERVE_AT_S - 180.0 - (time.time() - NOTEBOOK_START_TIME)) if RERUN else None
     result = subprocess.run(cmd, text=True, capture_output=True, env=env, timeout=limit)
 """, "install time limit")
+    # v13: a third request slot for the score sensor (coach, actor, sensor). The public Forge notebook ran this
+    # stack with 4 slots, 4 graph sizes and a mamba cache of 32 on the same card.
+    launch = _swap(launch, '"MAXREQ": 2,', '"MAXREQ": 3,', "request slots")
+    launch = _swap(launch, '"CUDAGRAPH_MAXBS": 2,', '"CUDAGRAPH_MAXBS": 3,', "graph batch")
+    launch = _swap(launch, '"MAMBA_CACHE": 16,', '"MAMBA_CACHE": 24,', "mamba cache")
     launch = _swap(launch, """def _flash_healthy(timeout=2.0):
     try:
         with urllib.request.urlopen(f"{FLASH_URL}/health", timeout=timeout) as r:

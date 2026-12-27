@@ -82,6 +82,16 @@ DEFAULTS = {
     "use_kernel_stick": True,     # a board kernel that reads its board (or a controller under which the score rises)
                                   # is not dropped for MODE turns, KERNEL/CODE none or another kind of controller
     "use_paddle_kernel": True,    # the coach is offered the paddle kernel (Pong, Breakout, catching games)
+    # --- v13: all OFF here (= v12); the notebook CONFIG turns them on
+    "use_score_fix": False,       # SCORE: the brief's quantity; "?" or a speed/lives reading is no reading
+    "use_tactic_gate": False,     # game-kind prompt lines (2048, Tetris, paddle, jump) only when the brief mentions them
+    "kernel_trial_s": 0,          # a coach-bound kernel cannot be replaced by code for this long (0: off)
+    "use_score_sensor": False,    # the coach marks SCORE_BOX; a no-thinking request reads it ~1/s when it changes
+    "sensor_min_gap_s": 0.8,
+    "sensor_timeout_s": 6.0,
+    "use_epoch_bandit": False,    # controllers play time slices; the one gaining most measured score plays most
+    "epoch_s": 45.0,
+    "epoch_explore": 0.2,
     "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
     "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays

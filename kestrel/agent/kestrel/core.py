@@ -34,7 +34,7 @@ import numpy as np
 from . import act, cfg as cfgmod, vis
 from .brief import Brief
 from .nav import Nav
-from .coach import Actor, Coach
+from .coach import Actor, Coach, Sensor
 from . import kernels as kernels_mod
 from .kernels import S, BlocksKernel, CodeController, Controller, FieldKernel, make_kernel, DIRS
 from .merge import MergeKernel
@@ -114,6 +114,15 @@ class Game:
         self.tourney_note = ""                # what the tournament did last, for the coach
         self.holds = 0                        # new coach controllers refused in a row because the current one scores
         self.hold_note = ""
+        # --- v13 score sensor (use_score_sensor) and controller contest (use_epoch_bandit)
+        self.score_box = None                 # (x0, y0, x1, y1) on the 0..999 grid of the game area, from the coach
+        self.sense_t = -1e9                   # when the sensor was last asked
+        self.sense_sig = None                 # the box's pixels when it was last asked (ask again when they change)
+        self.sense_hits: list[bool] = []      # did the last readings give a number
+        self.sense_vals: list[tuple[float, float]] = []
+        self.sense_varied = False             # the readings have changed at least once (a fixed number is not a score)
+        self.arms: dict[str, dict] = {}       # controller key -> {"ctl", "origin", "rates", "secs", "since"}
+        self.epoch = None                     # {"key", "t0", "gain", "prev", "last_gain_t"}
         self.att_first: list[float] = []      # seconds of the first three attempts: are attempts short in this game?
         self.last_trial_t = -1e9              # when a new coach controller last began a trial
         self.ctl_score0 = None                # (t, score) when the current controller took over
@@ -172,6 +181,7 @@ class KestrelAgent:
                 self._log_file = None
         self.coach = Coach(self.cfg, self.log) if self.cfg["use_llm"] else None
         self.actor = Actor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_actor") else None
+        self.sensor = Sensor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_score_sensor") else None
         self.last_elapsed = float("inf")
         self.g: Game | None = None
         self.solver = None
@@ -231,6 +241,10 @@ class KestrelAgent:
         self._maybe_ask(obs)
         self._poll_actor(obs)
         self._maybe_act(obs)
+        if self.sensor is not None:
+            self._poll_sensor()
+            self._maybe_sense(obs)
+        self._epoch_tick()
         if g.replay is not None:
             action = self._replay_step(obs)
             if action is not None:
@@ -273,9 +287,12 @@ class KestrelAgent:
         self.solver_errors = 0
         self.solver = self._load_solver(obs)
         if self.coach is not None:
-            self.coach.new_game()
+            info = obs.info or {}
+            self.coach.new_game(f"{info.get('description') or ''} {info.get('controls') or ''}")
         if self.actor is not None:
             self.actor.new_game()
+        if self.sensor is not None:
+            self.sensor.new_game()
         self.log(f"=== game {self.games}: {self.g.W}x{self.g.H} | {self.g.brief.summary()}")
 
     def _load_solver(self, obs):
@@ -707,7 +724,17 @@ class KestrelAgent:
         every attempt is one arm's own and a good run is not cut short; it never waits longer than
         att_defer_max_s (twice that during a record attempt). In any other game: at once."""
         g = self.g
-        if self.cfg.get("use_ctl_hold") and g.ctl is not None and g.ctl_origin == "coach" and not self._att_on():
+        if self._bandit_on() and g.epoch is not None and g.epoch["key"] == self._key_of(g.ctl) \
+                and g.t - g.epoch["last_gain_t"] < 20.0 and g.t - g.epoch["t0"] < float(self.cfg.get("epoch_s", 45.0)):
+            # the sensor sees the controller in play scoring: the new one is tried when its time slice ends
+            if g.ctl_next is None:
+                self.log("epoch: new controller waits for the end of the current slice")
+            g.ctl_next = (ctl, g.t)
+            g.hold_note = ("The controller in play is gaining score (measured), so your new one will be tried when its "
+                           "time slice ends and kept if it gains more.")
+            return
+        if self.cfg.get("use_ctl_hold") and g.ctl is not None and g.ctl_origin == "coach" and not self._att_on() \
+                and not self._bandit_on():
             # the coach rewrites its controller on almost every reply (lab logs: score 30, 50 ... 130 under one
             # controller, a new one on each reply); one whose score is rising stays, up to ctl_hold_max refusals
             rise = self._rising()
@@ -744,7 +771,143 @@ class KestrelAgent:
             return g.ctl.misses < 3
         if isinstance(g.ctl, BlocksKernel):
             return g.ctl.pieces > 0 and g.ctl.misses < 25
+        if self._in_trial():
+            return True
         return bool(self.cfg.get("use_ctl_hold")) and g.ctl_origin == "coach" and self._rising() is not None
+
+    def _in_trial(self) -> bool:
+        """A built-in kernel the coach bound has its first kernel_trial_s seconds before code may replace it (lab 5:
+        Flappy's flap kernel was replaced by CODE after 12 s), unless it reports that it cannot see its game."""
+        g = self.g
+        trial = float(self.cfg.get("kernel_trial_s") or 0)
+        if trial <= 0 or g.ctl is None or g.ctl_origin != "coach" or isinstance(g.ctl, CodeController) \
+                or g.t - g.ctl_since >= trial:
+            return False
+        st = str(getattr(g.ctl, "status", g.ctl.describe)()).lower()
+        return not any(w in st for w in ("not found", "no open sky", "no ground", "no placement", "not read"))
+
+    # ------------------------------------------------------------------------ score sensor and controller contest
+    # The score is the only feedback that says whether a controller works. The coach reads it every 10-35 s and
+    # sometimes wrongly; the sensor reads the box the coach pointed at, about once a second when it changes.
+    def _sensor_ok(self) -> bool:
+        g = self.g
+        hits = g.sense_hits[-6:]
+        return len(hits) >= 3 and sum(hits) >= 3 and g.sense_varied
+
+    def _bandit_on(self) -> bool:
+        g = self.g
+        return (bool(self.cfg.get("use_epoch_bandit")) and self.sensor is not None and g.mode == "live"
+                and g.phase == "play" and self._sensor_ok() and not self._att_on())
+
+    def _maybe_sense(self, obs):
+        g, sn = self.g, self.sensor
+        if g.score_box is None or sn.busy or not sn.available() or g.view is None:
+            return
+        since = g.t - g.sense_t
+        if since < float(self.cfg.get("sensor_min_gap_s", 0.8)):
+            return
+        x0, y0, x1, y1 = g.score_box
+        h, w = g.view.shape[:2]
+        crop = g.view[int(y0 * h / 1000):max(int(y0 * h / 1000) + 1, int(y1 * h / 1000)),
+                      int(x0 * w / 1000):max(int(x0 * w / 1000) + 1, int(x1 * w / 1000))].astype(np.int16)
+        same = g.sense_sig is not None and g.sense_sig.shape == crop.shape and float(np.abs(crop - g.sense_sig).mean()) < 4.0
+        if same and since < 5.0:
+            return
+        try:
+            px0, py0 = g.mapper.px(x0, y0)
+            px1, py1 = g.mapper.px(x1, y1)
+            img = vis.full(obs.image).crop((px0, py0, max(px0 + 2, px1), max(py0 + 2, py1)))
+            if img.height < 64:
+                k = 64.0 / max(1, img.height)
+                img = img.resize((max(1, int(img.width * k)), 64))
+        except Exception:  # noqa: BLE001
+            return
+        sentence = next((s.strip() for s in re.split(r"(?<=[.!?])\s+", g.brief.description) if "score" in s.lower()), "")
+        if sn.ask([img], f"The game's score: {sentence or 'the number shown'}\nThe number in this crop:",
+                  {"t": g.t, "game": self.games}):
+            g.sense_t, g.sense_sig = g.t, crop
+
+    def _poll_sensor(self):
+        g = self.g
+        r = self.sensor.poll()
+        if r is None or r["meta"].get("game") != self.games:
+            return
+        v = r["fields"].get("VALUE")
+        g.sense_hits = (g.sense_hits + [v is not None])[-12:]
+        if v is None:
+            return
+        prev = g.sense_vals[-1][1] if g.sense_vals else None
+        if prev is not None and prev > 10 and v > 5 * prev:
+            return                                     # a misread (one digit too many) is not progress
+        t = r["meta"]["t"]
+        g.sense_varied = g.sense_varied or (prev is not None and v != prev)
+        g.sense_vals.append((t, v))
+        del g.sense_vals[:-300]
+        if len(g.sense_vals) % 20 == 1:
+            self.log(f"sensor: {v:g} at {t:.0f}s ({r['took_s']:.2f}s; {sum(g.sense_hits)}/{len(g.sense_hits)} read)")
+        if self._sensor_ok():
+            g.scores.append((t, v))
+            del g.scores[:-300]
+        e = g.epoch
+        if e is not None and t >= e["t0"]:
+            if e["prev"] is not None and v > e["prev"]:
+                e["gain"] += v - e["prev"]             # rises only: a reset after a game over is not a loss
+                e["last_gain_t"] = g.t
+            e["prev"] = v
+
+    def _epoch_tick(self):
+        g = self.g
+        if not self._bandit_on():
+            g.epoch = None
+            return
+        key = self._key_of(g.ctl)
+        e = g.epoch
+        if e is not None and (e["key"] != key or g.t - e["t0"] >= float(self.cfg.get("epoch_s", 45.0))):
+            self._epoch_close(e)
+            g.epoch = None
+            if e["key"] == key:
+                self._epoch_next()
+                key = self._key_of(g.ctl)
+        if g.epoch is None:
+            arm = g.arms.setdefault(key, {"ctl": g.ctl, "origin": g.ctl_origin, "rates": [], "secs": 0.0, "since": g.t})
+            arm["ctl"], arm["origin"] = g.ctl, g.ctl_origin
+            last = g.sense_vals[-1][1] if g.sense_vals else None
+            g.epoch = {"key": key, "t0": g.t, "gain": 0.0, "prev": last, "last_gain_t": g.t}
+
+    def _epoch_close(self, e):
+        g = self.g
+        dur = g.t - e["t0"]
+        if dur < 10.0 or e["key"] not in g.arms:
+            return
+        arm = g.arms[e["key"]]
+        arm["rates"] = (arm["rates"] + [e["gain"] / dur * 60.0])[-4:]
+        arm["secs"] += dur
+        self.log(f"epoch: {e['key'][:60]} gained {e['gain']:g} in {dur:.0f}s ({arm['rates'][-1]:.1f}/min)")
+
+    def _mean_rate(self, key):
+        r = self.g.arms[key]["rates"]
+        return sum(r) / len(r) if r else None
+
+    def _epoch_next(self):
+        """The current slice ended: a waiting challenger plays next; otherwise the arm with the best measured
+        gain, with some exploration of other good arms early in the game."""
+        g = self.g
+        if g.ctl_next is not None:
+            ctl, g.ctl_next = g.ctl_next[0], None
+            self._install(ctl, "coach")
+            return
+        rated = {k: self._mean_rate(k) for k in g.arms if g.arms[k]["rates"]}
+        if not rated or max(rated.values()) <= 0:
+            return
+        best = max(rated, key=rated.get)
+        pick = best
+        others = [k for k, v in rated.items() if k != best and v >= 0.3 * rated[best]]
+        if others and g.t < 360.0 and self.rng.random() < float(self.cfg.get("epoch_explore", 0.2)):
+            pick = others[self.rng.randrange(len(others))]
+        if pick != self._key_of(g.ctl):
+            arm = g.arms[pick]
+            self.log(f"epoch: {pick[:60]} plays next ({rated[pick]:.1f}/min; best {rated[best]:.1f}/min)")
+            self._install(arm["ctl"], arm["origin"])
 
     def _rising(self):
         """(first, best recent) score readings under the controller in play, when the recent ones are higher."""
@@ -1096,6 +1259,20 @@ class KestrelAgent:
         if g.hold_note:
             parts.append(g.hold_note)
             g.hold_note = ""
+        rated = [(k, a) for k, a in g.arms.items() if a["rates"]]
+        if rated:
+            def label(k, a):
+                if k.startswith("code:"):
+                    return f"your CODE from {a['since']:.0f} s"
+                return "the actor (no controller)" if a["ctl"] is None else a["ctl"].describe()[:80]
+            rows = sorted(rated, key=lambda ka: -sum(ka[1]["rates"]) / len(ka[1]["rates"]))
+            parts.append("CONTROLLERS by measured score gained per minute: " + "; ".join(
+                f"{label(k, a)}{' (playing now)' if k == self._key_of(g.ctl) else ''}: "
+                f"{sum(a['rates']) / len(a['rates']):.1f}" for k, a in rows[:5]))
+        if self.sensor is not None and g.sense_vals:
+            parts.append(f"SCORE SENSOR (box {list(g.score_box) if g.score_box else None}): last readings "
+                         + ", ".join(f"{t:.0f}s: {v:g}" for t, v in g.sense_vals[-5:])
+                         + ("" if self._sensor_ok() else ". Not trusted yet: give SCORE_BOX around the score the brief defines."))
         if self._att_on() and g.trials:
             rows = [f"{'the brief-bound planner' if k == 'brief' else k.split(':')[0]}"
                     f"{' (playing now)' if k == g.ctl_key else ''}: {', '.join('%g' % v for v in tr['lens'][-4:])} s"
@@ -1136,13 +1313,22 @@ class KestrelAgent:
         self.log(f"coach ({r['took_s']:.1f}s, age {age:.1f}s, {r['meta']['why']}): STATE={f.get('STATE')} MODE={f.get('MODE')} "
                  f"SCORE={f.get('SCORE')} ACT={str(f.get('ACT'))[:70]} KERNEL={str(f.get('KERNEL'))[:90]} "
                  f"CODE={'yes' if 'def control' in str(f.get('CODE', '')) else f.get('CODE')}")
+        if self.sensor is not None and f.get("SCORE_BOX"):
+            nums = [int(n) for n in re.findall(r"\d+", str(f["SCORE_BOX"]))[:4]]
+            if len(nums) == 4:
+                x0, y0, x1, y1 = (min(999, max(0, n)) for n in nums)
+                if 8 <= x1 - x0 <= 600 and 6 <= y1 - y0 <= 300:
+                    box = (max(0, x0 - 10), max(0, y0 - 8), min(999, x1 + 10), min(999, y1 + 8))
+                    if box != g.score_box:
+                        self.log(f"sensor: score box {box}")
+                        g.score_box, g.sense_sig = box, None
         if not r["meta"].get("quick_turn"):
             g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
         # Score readings. v5.1 (public 0.386) took every number the coach reported, also from a stale reply; v6
         # changed the question, the parsing and this bookkeeping together, and v7.1 with all of it scored 0.352.
         # The default is v5.1's; cfg use_v6_scoring brings the v6 rules back.
         v6 = bool(self.cfg.get("use_v6_scoring"))
-        if not v6 and f.get("SCORE_NUM") is not None:
+        if not v6 and f.get("SCORE_NUM") is not None and not (self.sensor is not None and self._sensor_ok()):
             g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
             del g.scores[:-40]
             self._tournament()
@@ -1203,11 +1389,11 @@ class KestrelAgent:
                 (new_ctl.source and new_ctl.source == g.ctl.source) or
                 (not new_ctl.source and not g.ctl.source and new_ctl.describe() == g.ctl.describe())):
             new_ctl = None                              # the same controller again: keep what it has learned
-        if new_ctl is not None and stick and isinstance(g.ctl, (MergeKernel, BlocksKernel)) \
+        if new_ctl is not None and stick and (isinstance(g.ctl, (MergeKernel, BlocksKernel)) or self._in_trial()) \
                 and type(new_ctl) is not type(g.ctl):
             g.hold_note = (f"The {g.ctl.describe()[:60]} kernel reads the board and plays it, so it stays and your new "
                            "CODE/KERNEL was not installed. Reply KERNEL: keep.")
-            self.log("stick: board kernel reads the board; new controller not installed")
+            self.log("stick: the kernel in play reads its game (board kernel or trial); new controller not installed")
             new_ctl = None
         if new_ctl is not None:
             self._offer(new_ctl)
@@ -1327,7 +1513,7 @@ class KestrelAgent:
     def _tournament(self):
         """Keep the controller with the best measured score rate; fall back to it if a newer one does worse."""
         g = self.g
-        if not self.cfg["use_tournament"] or g.ctl is None or not g.scores:
+        if not self.cfg["use_tournament"] or g.ctl is None or not g.scores or self._bandit_on():
             return
         if self._att_on() and g.attempts >= 2:
             return                                      # restarts are seen: attempts decide (_seat_next)

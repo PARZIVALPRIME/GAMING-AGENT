@@ -14,6 +14,8 @@ import json
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+START = time.time()
+
 REPLIES = [
     ("green line", """SCREEN: a vertical line with falling squares; the player is the blue square at the bottom
 STATE: playing
@@ -139,9 +141,17 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
+        system = json.dumps(req.get("messages", [])[:1]).lower()
+        if "you read numbers off game screens" in system:      # the score sensor: a number that grows with time
+            time.sleep(0.3)
+            self._send({"choices": [{"message": {"content": str(int((time.time() - START) * 3))}, "finish_reason": "stop"}],
+                        "usage": {"prompt_tokens": 300, "completion_tokens": 4}})
+            return
         text = json.dumps(req.get("messages", [])[-1:]).lower()
         images = text.count("image_url")
         reply = next((r for k, r in REPLIES if k in text), DEFAULT)
+        if "score_box:" in system:
+            reply += "\nSCORE_BOX: 10 10 300 80"
         time.sleep(self.delay)
         self._send({"choices": [{"message": {"content": reply, "reasoning_content": "(mock)"}, "finish_reason": "stop"}],
                     "usage": {"prompt_tokens": 1000 + 800 * images, "completion_tokens": 200}})

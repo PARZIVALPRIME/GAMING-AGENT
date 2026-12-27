@@ -128,14 +128,31 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "print(f\"{'MEAN':18s}\" + ''.join(f\"{(RESULTS[t]['mean_scored'] or 0):>14.3f}{'':>10s}\" for t in tags))\n"
                       "print('\\nLAB_JSON', json.dumps({t: {'mean': RESULTS[t]['mean_scored'], 'raw': raw[t],\n"
                       "      'status': {e['game']: e['status'] for e in RESULTS[t]['episodes']}} for t in tags}))\n"),
-        _cell("code", "# coach activity per game (from the agent log): first lines that mention the coach or a controller\n"
+        _cell("code", "# per game: the controller timeline (installs, holds, sticks, slices, sensor, refusals) and the coach's first looks\n"
+                      "KEYS = ('controller:', 'hold:', 'stick:', 'epoch:', 'sensor:', 'tournament:', 'rejected', 'unstick', 'error',\n"
+                      "        'first look', 'merge board', 'stopped')\n"
                       "for tag in AGENTS:\n"
                       "    log = Path('/kaggle/working/lab_runs') / tag / 'agent.log'\n"
-                      "    if log.is_file():\n"
-                      "        lines = log.read_text(errors='replace').splitlines()\n"
-                      "        print('=====', tag, len(lines), 'log lines')\n"
-                      "        for l in [l for l in lines if any(k in l for k in ('coach (', 'start:', 'KERNEL', 'CODE', 'STATE=', 'error'))][:150]:\n"
-                      "            print(l[:220])\n"),
+                      "    if not log.is_file():\n"
+                      "        continue\n"
+                      "    lines = log.read_text(errors='replace').splitlines()\n"
+                      "    print('=====', tag, len(lines), 'log lines')\n"
+                      "    game, n_coach, n_code, keep = None, 0, 0, []\n"
+                      "    def flush():\n"
+                      "        if game is not None:\n"
+                      "            print(f'--- {game} | coach replies {n_coach}, with new CODE {n_code}')\n"
+                      "            for l in keep[:25]:\n"
+                      "                print('   ', l[:200])\n"
+                      "    for l in lines + ['=== game end']:\n"
+                      "        if '=== game' in l:\n"
+                      "            flush()\n"
+                      "            game, n_coach, n_code, keep = l.split('|')[0].strip()[-40:], 0, 0, []\n"
+                      "            continue\n"
+                      "        if 'coach (' in l:\n"
+                      "            n_coach += 1\n"
+                      "            n_code += 'CODE=yes' in l\n"
+                      "        if any(k in l for k in KEYS):\n"
+                      "            keep.append(l)\n"),
     ]
     nb["cells"] = cells + lab
     # the metadata of the notebooks that import with the accelerator intact (Kaggle drops it otherwise)
