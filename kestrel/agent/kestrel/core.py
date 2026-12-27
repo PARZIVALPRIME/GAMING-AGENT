@@ -121,6 +121,11 @@ class Game:
         self.sense_hits: list[bool] = []      # did the last readings give a number
         self.sense_vals: list[tuple[float, float]] = []
         self.sense_varied = False             # the readings have changed at least once (a fixed number is not a score)
+        self.sense_agree = False              # a reading matched the coach's reading of the brief's score
+        self.sense_pending = None             # a jump or fall waiting for the next reading to confirm it
+        self.sense_reset_t = -1e9             # when the score last fell back (a new attempt)
+        self.sense_tourney_t = -1e9
+        self.coach_reads: list[tuple[float, float]] = []
         self.arms: dict[str, dict] = {}       # controller key -> {"ctl", "origin", "rates", "secs", "since"}
         self.epoch = None                     # {"key", "t0", "gain", "prev", "last_gain_t"}
         self.att_first: list[float] = []      # seconds of the first three attempts: are attempts short in this game?
@@ -421,6 +426,8 @@ class KestrelAgent:
             if isinstance(g.ctl, CodeController) and g.ctl.errors >= 3:
                 g.ctl_error = g.ctl.last_error
                 self.log("controller stopped:", g.ctl_error)
+                if g.ctl_key in g.arms:
+                    g.arms[g.ctl_key]["broken"] = True
                 if self._att_on():
                     if g.ctl_key in g.trials:
                         g.trials[g.ctl_key]["broken"] = True
@@ -780,19 +787,22 @@ class KestrelAgent:
         Flappy's flap kernel was replaced by CODE after 12 s), unless it reports that it cannot see its game."""
         g = self.g
         trial = float(self.cfg.get("kernel_trial_s") or 0)
-        if trial <= 0 or g.ctl is None or g.ctl_origin != "coach" or isinstance(g.ctl, CodeController) \
+        if trial <= 0 or g.ctl is None or g.ctl_origin != "coach" or not hasattr(g.ctl, "status") \
                 or g.t - g.ctl_since >= trial:
             return False
-        st = str(getattr(g.ctl, "status", g.ctl.describe)()).lower()
+        st = str(g.ctl.status()).lower()
         return not any(w in st for w in ("not found", "no open sky", "no ground", "no placement", "not read"))
 
     # ------------------------------------------------------------------------ score sensor and controller contest
     # The score is the only feedback that says whether a controller works. The coach reads it every 10-35 s and
     # sometimes wrongly; the sensor reads the box the coach pointed at, about once a second when it changes.
     def _sensor_ok(self) -> bool:
+        """Trusted: it reads numbers, the number has changed, and once it agreed with the coach's own reading of the
+        brief's score (or the brief says the score is time survived). Lives, levels and timers rarely agree."""
         g = self.g
         hits = g.sense_hits[-6:]
-        return len(hits) >= 3 and sum(hits) >= 3 and g.sense_varied
+        return (len(hits) >= 3 and sum(hits) >= 3 and g.sense_varied
+                and (g.sense_agree or g.brief.survival))
 
     def _bandit_on(self) -> bool:
         g = self.g
@@ -836,11 +846,26 @@ class KestrelAgent:
         g.sense_hits = (g.sense_hits + [v is not None])[-12:]
         if v is None:
             return
-        prev = g.sense_vals[-1][1] if g.sense_vals else None
-        if prev is not None and prev > 10 and v > 5 * prev:
-            return                                     # a misread (one digit too many) is not progress
         t = r["meta"]["t"]
+        recent = sorted(x for _, x in g.sense_vals[-3:])
+        med = recent[len(recent) // 2] if recent else None
+        reset = False
+        if med is not None and med > 10 and (v > 5 * med or v < 0.2 * med):
+            # a jump or a fall: a misread (a digit too many or too few) unless the next reading confirms it
+            p = g.sense_pending[1] if g.sense_pending else None
+            if p is None or abs(v - p) > 0.05 * max(1.0, abs(p)) and not (v < 0.2 * med and p < 0.2 * med):
+                g.sense_pending = (t, v)
+                return
+            reset = v < 0.2 * med
+            g.sense_vals.append(g.sense_pending)      # confirmed: the first of the two counts too
+        g.sense_pending = None
+        if reset:
+            g.sense_reset_t = g.t
+        prev = g.sense_vals[-1][1] if g.sense_vals else None
         g.sense_varied = g.sense_varied or (prev is not None and v != prev)
+        if not g.sense_agree and any(abs(tc - t) <= 20.0 and abs(vc - v) <= 0.1 * max(1.0, abs(v)) for tc, vc in g.coach_reads):
+            g.sense_agree = True
+            self.log(f"sensor: agrees with the coach's reading ({v:g}); trusted")
         g.sense_vals.append((t, v))
         del g.sense_vals[:-300]
         if len(g.sense_vals) % 20 == 1:
@@ -848,16 +873,26 @@ class KestrelAgent:
         if self._sensor_ok():
             g.scores.append((t, v))
             del g.scores[:-300]
+            if not self._bandit_on() and t - g.sense_tourney_t >= 10.0:
+                g.sense_tourney_t = t
+                self._tournament()
         e = g.epoch
         if e is not None and t >= e["t0"]:
-            if e["prev"] is not None and v > e["prev"]:
-                e["gain"] += v - e["prev"]             # rises only: a reset after a game over is not a loss
-                e["last_gain_t"] = g.t
-            e["prev"] = v
+            if reset or e["last"] is None:
+                e["conf"] = v if reset or e["conf"] is None else e["conf"]
+            else:
+                conf = min(v, e["last"])               # a level seen twice in a row
+                if e["conf"] is not None and conf > e["conf"]:
+                    e["gain"] += conf - e["conf"]      # rises only: a reset after a game over is not a loss
+                    e["last_gain_t"] = g.t
+                e["conf"] = conf
+            e["last"] = v
 
     def _epoch_tick(self):
         g = self.g
         if not self._bandit_on():
+            if g.epoch is not None:
+                self._epoch_close(g.epoch)              # the slice played so far is evidence too
             g.epoch = None
             return
         key = self._key_of(g.ctl)
@@ -866,13 +901,13 @@ class KestrelAgent:
             self._epoch_close(e)
             g.epoch = None
             if e["key"] == key:
-                self._epoch_next()
+                self._epoch_next(e)
                 key = self._key_of(g.ctl)
         if g.epoch is None:
             arm = g.arms.setdefault(key, {"ctl": g.ctl, "origin": g.ctl_origin, "rates": [], "secs": 0.0, "since": g.t})
             arm["ctl"], arm["origin"] = g.ctl, g.ctl_origin
             last = g.sense_vals[-1][1] if g.sense_vals else None
-            g.epoch = {"key": key, "t0": g.t, "gain": 0.0, "prev": last, "last_gain_t": g.t}
+            g.epoch = {"key": key, "t0": g.t, "gain": 0.0, "last": last, "conf": last, "last_gain_t": g.t}
 
     def _epoch_close(self, e):
         g = self.g
@@ -888,21 +923,29 @@ class KestrelAgent:
         r = self.g.arms[key]["rates"]
         return sum(r) / len(r) if r else None
 
-    def _epoch_next(self):
-        """The current slice ended: a waiting challenger plays next; otherwise the arm with the best measured
-        gain, with some exploration of other good arms early in the game."""
+    def _epoch_next(self, e):
+        """The current slice ended: a waiting challenger plays next; otherwise the arm with the best measured gain.
+        Only the best value counts, so the controller in play is never taken away while it holds the record or may
+        not be dropped (_stick); exploration only right after a reset or when the one in play has stalled, and
+        never in the last two minutes."""
         g = self.g
         if g.ctl_next is not None:
             ctl, g.ctl_next = g.ctl_next[0], None
             self._install(ctl, "coach")
             return
-        rated = {k: self._mean_rate(k) for k in g.arms if g.arms[k]["rates"]}
+        vals = [v for _, v in g.sense_vals]
+        if vals and vals[-1] > 0 and vals[-1] >= 0.98 * max(vals) and g.t - e["last_gain_t"] < 20.0:
+            return                                     # a record run still climbing: leave it alone
+        if self._stick():
+            return
+        rated = {k: self._mean_rate(k) for k in g.arms if g.arms[k]["rates"] and not g.arms[k].get("broken")}
         if not rated or max(rated.values()) <= 0:
             return
         best = max(rated, key=rated.get)
         pick = best
         others = [k for k, v in rated.items() if k != best and v >= 0.3 * rated[best]]
-        if others and g.t < 360.0 and self.rng.random() < float(self.cfg.get("epoch_explore", 0.2)):
+        calm = g.t - g.sense_reset_t < 5.0 or g.t - e["last_gain_t"] >= 20.0
+        if others and calm and g.t < 480.0 and self.rng.random() < float(self.cfg.get("epoch_explore", 0.2)):
             pick = others[self.rng.randrange(len(others))]
         if pick != self._key_of(g.ctl):
             arm = g.arms[pick]
@@ -1233,7 +1276,7 @@ class KestrelAgent:
         parts = [f"BRIEF: {g.brief.description}\nCONTROLS: {g.brief.controls}",
                  f"TIME: {g.t:.0f} s played, {float(info.get('remaining_s') or 0):.0f} s left. Asked because: {why}.",
                  "COLOURS (now):\n" + self._palette()]
-        if g.scores:
+        if g.scores and not (self.sensor is not None and self._sensor_ok()):
             parts.append("SCORE readings (time s: value): " + ", ".join(f"{t:.0f}: {v:g}" for t, v in g.scores[-6:]))
         if g.best is not None:
             parts.append(f"ATTEMPTS: {g.attempts}; the longest lasted {g.best['len'] / 20:.0f} s. After a restart its inputs are "
@@ -1269,9 +1312,17 @@ class KestrelAgent:
             parts.append("CONTROLLERS by measured score gained per minute: " + "; ".join(
                 f"{label(k, a)}{' (playing now)' if k == self._key_of(g.ctl) else ''}: "
                 f"{sum(a['rates']) / len(a['rates']):.1f}" for k, a in rows[:5]))
+            top = rows[0][1]["ctl"]
+            if isinstance(top, CodeController) and top is not g.ctl:
+                parts.append("The best controller so far (improve this one):\n```python\n" + top.source[:1200] + "\n```")
         if self.sensor is not None and g.sense_vals:
-            parts.append(f"SCORE SENSOR (box {list(g.score_box) if g.score_box else None}): last readings "
-                         + ", ".join(f"{t:.0f}s: {v:g}" for t, v in g.sense_vals[-5:])
+            hist, last_t = [], -1e9
+            for t, v in g.sense_vals:
+                if t >= g.t - 120.0 and t - last_t >= 10.0:
+                    hist.append(f"{t:.0f}s: {v:g}")
+                    last_t = t
+            parts.append(f"SCORE SENSOR (box {list(g.score_box) if g.score_box else None}): " + ", ".join(hist[-12:])
+                         + f"; now {g.sense_vals[-1][1]:g}, best {max(v for _, v in g.sense_vals):g}"
                          + ("" if self._sensor_ok() else ". Not trusted yet: give SCORE_BOX around the score the brief defines."))
         if self._att_on() and g.trials:
             rows = [f"{'the brief-bound planner' if k == 'brief' else k.split(':')[0]}"
@@ -1319,9 +1370,22 @@ class KestrelAgent:
                 x0, y0, x1, y1 = (min(999, max(0, n)) for n in nums)
                 if 8 <= x1 - x0 <= 600 and 6 <= y1 - y0 <= 300:
                     box = (max(0, x0 - 10), max(0, y0 - 8), min(999, x1 + 10), min(999, y1 + 8))
-                    if box != g.score_box:
+                    old = g.score_box
+                    if old is not None:
+                        ix = max(0, min(box[2], old[2]) - max(box[0], old[0]))
+                        iy = max(0, min(box[3], old[3]) - max(box[1], old[1]))
+                        union = ((box[2] - box[0]) * (box[3] - box[1]) + (old[2] - old[0]) * (old[3] - old[1]) - ix * iy)
+                        if ix * iy >= 0.5 * union:
+                            box = old                  # the same place, drawn a little differently: keep it
+                    if box != old:
+                        # another number: what was read in the old box says nothing about this one
                         self.log(f"sensor: score box {box}")
                         g.score_box, g.sense_sig = box, None
+                        g.sense_vals, g.sense_hits, g.sense_pending = [], [], None
+                        g.sense_varied = g.sense_agree = False
+                        g.epoch = None
+        if self.sensor is not None and f.get("SCORE_NUM") is not None:
+            g.coach_reads = (g.coach_reads + [(r["meta"]["t"], f["SCORE_NUM"])])[-30:]
         if not r["meta"].get("quick_turn"):
             g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
         # Score readings. v5.1 (public 0.386) took every number the coach reported, also from a stale reply; v6

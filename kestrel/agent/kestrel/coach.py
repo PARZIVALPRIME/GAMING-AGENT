@@ -227,10 +227,10 @@ def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True
                           out.get("SCORE", "").strip(), re.I)
         out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
     elif score_fix:                                      # v13: a leading number that is not a speed, lives ...; "?" is none
-        field = out.get("SCORE", "").strip()
-        sc = re.match(r"\$?\s*(-?\d[\d,]*(?:\.\d+)?)\s*([a-z/]*)", field, re.I)
-        ok = sc is not None and sc.group(2).lower() not in _NOT_SCORE_UNITS
-        out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if ok else None
+        tokens = out.get("SCORE", "").strip().split()
+        value = read_number(tokens[0].rstrip(".;")) if tokens else None
+        unit = tokens[1].lower().strip(".,;()") if len(tokens) > 1 else ""
+        out["SCORE_NUM"] = value if value is not None and unit not in _NOT_SCORE_UNITS else None
     else:                                                # v5.1: the first number in the field
         sc = re.search(r"-?\d[\d,]*(?:\.\d+)?", out.get("SCORE", ""))
         out["SCORE_NUM"] = float(sc.group(0).replace(",", "")) if sc else None
@@ -442,7 +442,20 @@ class Actor(Coach):
 
 
 SENSOR_SYSTEM = ("You read numbers off game screens. The image is a crop around a game's score display. Reply with "
-                 "the score as digits only (no commas, no words), or ? if no number is visible.")
+                 "the score exactly as shown (for example 1250, 1.2K or 1:23), nothing else, or ? if no number is visible.")
+
+
+def read_number(text: str):
+    """'1,250' 1250; '$350' 350; '1.2K' 1200; '3M' 3e6; '1:23' 83 (a clock, in seconds); anything else None."""
+    s = (text or "").strip().replace(",", "").replace(" ", "")
+    m = re.fullmatch(r"\$?(-?\d+(?:\.\d+)?)([kmb]?)", s, re.I)
+    if m:
+        return float(m.group(1)) * {"": 1, "k": 1e3, "m": 1e6, "b": 1e9}[m.group(2).lower()]
+    m = re.fullmatch(r"(\d+):(\d{2})(?::(\d{2}))?", s)
+    if m:
+        a, b, c = int(m.group(1)), int(m.group(2)), m.group(3)
+        return float(a * 3600 + b * 60 + int(c)) if c is not None else float(a * 60 + b)
+    return None
 
 
 class Sensor(Coach):
@@ -460,8 +473,7 @@ class Sensor(Coach):
                     "messages": [{"role": "system", "content": SENSOR_SYSTEM}, {"role": "user", "content": content}]}
             msg = (self._post(body, float(self.cfg.get("sensor_timeout_s", 6.0)))["choices"][0].get("message") or {})
             out = re.sub(r"(?s)<think>.*?</think>", "", msg.get("content") or "").strip()
-            m = re.match(r"\$?\s*(-?\d[\d,]*(?:\.\d+)?)\s*$", out.replace(" ", ""))
-            value = float(m.group(1).replace(",", "")) if m else None
+            value = read_number(out)
             self.stats["calls"] += 1
         except Exception as e:  # noqa: BLE001
             err = f"{type(e).__name__}: {e}"[:200]

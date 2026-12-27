@@ -374,7 +374,7 @@ def _swap(text, old, new, what):
     return text.replace(old, new)
 
 
-def harden(inputs, setup, launch):
+def harden(inputs, setup, launch, slots=3):
     """Failure handling and time limits around the reference model-server cells.
 
     With every input mounted and a working install (the only path verified on Kaggle) nothing changes.
@@ -431,9 +431,10 @@ except OSError as exc:
 """, "install time limit")
     # v13: a third request slot for the score sensor (coach, actor, sensor). The public Forge notebook ran this
     # stack with 4 slots, 4 graph sizes and a mamba cache of 32 on the same card.
-    launch = _swap(launch, '"MAXREQ": 2,', '"MAXREQ": 3,', "request slots")
-    launch = _swap(launch, '"CUDAGRAPH_MAXBS": 2,', '"CUDAGRAPH_MAXBS": 3,', "graph batch")
-    launch = _swap(launch, '"MAMBA_CACHE": 16,', '"MAMBA_CACHE": 24,', "mamba cache")
+    if slots != 2:
+        launch = _swap(launch, '"MAXREQ": 2,', f'"MAXREQ": {slots},', "request slots")
+        launch = _swap(launch, '"CUDAGRAPH_MAXBS": 2,', f'"CUDAGRAPH_MAXBS": {slots},', "graph batch")
+        launch = _swap(launch, '"MAMBA_CACHE": 16,', f'"MAMBA_CACHE": {8 * slots},', "mamba cache")
     launch = _swap(launch, """def _flash_healthy(timeout=2.0):
     try:
         with urllib.request.urlopen(f"{FLASH_URL}/health", timeout=timeout) as r:
@@ -560,7 +561,18 @@ def embedded_files():
     return files
 
 
-def build(variant="full", out=None, reflex_default=False):
+def _override(config, overrides):
+    """Set CONFIG entries ("key": value,) from --set; each key must be in the cell exactly once."""
+    import re
+    for k, v in overrides.items():
+        v = {"true": "True", "false": "False"}.get(v.lower(), v)
+        pat = re.compile(r'("' + re.escape(k) + r'":\s*)[^,\n]+,')
+        assert len(pat.findall(config)) == 1, f"--set {k}: not exactly one CONFIG entry"
+        config = pat.sub(lambda m: m.group(1) + v + ",", config)
+    return config
+
+
+def build(variant="full", out=None, reflex_default=False, overrides=None, slots=3):
     full = variant == "full"
     files = embedded_files()
     import hashlib
@@ -605,14 +617,15 @@ def build(variant="full", out=None, reflex_default=False):
            "the sample-game solvers are from the public notebook *GGA first agent: Qwen and pixel solvers* (Sameer Shaikh, MIT); "
            "the coach's controller idea follows AutoPILOT (Zhao et al., arXiv:2611.28202). Everything under *The agent* is ours (MIT).\n"
            if full else "")),
-        code((CONFIG_CELL % {"use_llm": "True" if full else "False", "reflex": "True " if reflex_default else "False"}) +
+        code(_override(CONFIG_CELL % {"use_llm": "True" if full else "False", "reflex": "True " if reflex_default else "False"},
+                       overrides or {}) +
              (INTERACTIVE_CONFIG if full else "SMOKE_GAME = None\nSMOKE_MINUTES = 2.0\n"))]
     if full:
         ref = json.loads(REF.read_text(encoding="utf-8"))["cells"]
         srcs = ["".join(ref[i]["source"]) for i in (2, 3, 5)]
         assert "GGA_INPUTS" in srcs[0] and "NOTEBOOK_START_TIME" in srcs[1] and "def launch_flash" in srcs[2], \
             "the reference notebook's cells moved: check the indices"
-        srcs = harden(*srcs)
+        srcs = harden(*srcs, slots=slots)
         cells += [md("## Model server (from the public Qwen3.8-Flash-Next notebooks)\n"
                      "Inputs, common setup (Chromium for the optional smoke game), then the SGLang launch. "
                      "In a commit run the server does not start (`FULL_COMMIT = False`); in the competition rerun it does. "
@@ -724,8 +737,11 @@ def main():
     ap.add_argument("--check", action="store_true", help="verify the built notebook against the sources")
     ap.add_argument("--reflex-on", action="store_true",
                     help="build with the three experimental player-finding switches on (default: off)")
+    ap.add_argument("--set", default="", help="key=value,... overrides of CONFIG entries (values as Python literals)")
+    ap.add_argument("--slots", type=int, default=3, help="model-server request slots (2 = the reference setting)")
     args = ap.parse_args()
-    out = build(args.variant, args.out, args.reflex_on)
+    overrides = dict(kv.split("=", 1) for kv in args.set.split(",") if kv)
+    out = build(args.variant, args.out, args.reflex_on, overrides, args.slots)
     if args.check:
         check(out, args.variant)
         print("all notebook checks passed")

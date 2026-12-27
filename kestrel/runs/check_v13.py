@@ -80,6 +80,7 @@ ag.sensor = C.Sensor(ag.cfg)
 ag.games = 1
 ag.g = g = Game({'description': 'Score is points.', 'controls': 'Arrows.'}, ag.cfg, (1600, 1000))
 g.phase, g.mode = "play", "live"
+g.coach_reads = [(0.0, 10.0)]               # the coach read the same score once: the sensor may be trusted
 A, B = CycleKernel({'keys': ['ArrowLeft']}, ag.cfg), CycleKernel({'keys': ['ArrowRight']}, ag.cfg)
 ag._install(A, "coach")
 score = 0.0
@@ -98,4 +99,58 @@ for step in range(0, 1500):                 # 300 s at 5 Hz
 share = log[400:].count('A') / len(log[400:])
 print(f"5. contest: rates { {k[:30]: [round(r) for r in v['rates']] for k, v in g.arms.items()} }; A plays {share:.0%} after 80 s")
 assert share > 0.6 and any(v['rates'] and max(v['rates']) == 0 for v in g.arms.values())
+
+
+def fresh(coach_reads=((0.0, 20.0),)):
+    a = KestrelAgent()
+    a.cfg.update(on)
+    a.sensor = C.Sensor(a.cfg)
+    a.games = 1
+    a.g = gg = Game({'description': 'Score is points.', 'controls': 'Arrows.'}, a.cfg, (1600, 1000))
+    gg.phase, gg.mode, gg.coach_reads = "play", "live", list(coach_reads)
+    a._install(CycleKernel({'keys': ['ArrowLeft']}, a.cfg), "coach")
+    return a, gg
+
+
+def feed(a, gg, values, t0=0.0):
+    for i, v in enumerate(values):
+        gg.t = t0 + i
+        a.sensor.poll = (lambda v=v, t=gg.t: {'fields': {'VALUE': v}, 'raw': '', 'error': None, 'took_s': .3,
+                                               'meta': {'t': t, 'game': 1}})
+        a._poll_sensor()
+        a._epoch_tick()
+
+
+# 6. B1: a real jump (20 -> 150) is accepted once confirmed, and later readings keep flowing
+a, gg = fresh()
+feed(a, gg, [20, 21, 22, 150, 152, 160, 170])
+print("6. jump 20 -> 150:", [v for _, v in gg.sense_vals])
+assert gg.sense_vals[-1][1] == 170
+
+# 7. B4: a one-off misread (1250 -> 125 -> 1250) adds no gain
+a, gg = fresh(((0.0, 1250.0),))
+feed(a, gg, [1240, 1250, 1260, 1260, 125, 1270, 1280, 1280])
+print("7. misread 125: gain", gg.epoch["gain"], "readings", [v for _, v in gg.sense_vals])
+assert gg.epoch["gain"] < 100
+
+# 8. trust: a lives counter that the coach never reported is not trusted; a box change clears the readings
+a, gg = fresh(coach_reads=())
+feed(a, gg, [3, 2, 3, 2, 1, 3])
+print("8. lives counter trusted:", a._sensor_ok())
+assert not a._sensor_ok()
+gg.score_box = (10, 10, 200, 60)
+a.coach.poll = lambda: {'fields': {'STATE': 'playing', 'MODE': 'live', 'SCORE_NUM': None, 'SCORE_BOX': '600 10 900 60'},
+                        'raw': '', 'error': None, 'took_s': 1.0, 'meta': {'t': gg.t, 'why': 'routine', 'sig': gg.sig, 'game': 1}}
+gg.sig = np.zeros((16, 16), np.float32)
+a._poll_coach(Obs())
+print("   new box:", gg.score_box, "readings left:", len(gg.sense_vals))
+assert gg.sense_vals == [] and not gg.sense_varied
+
+# 9. B5: no swap away from a record run that is still climbing
+a, gg = fresh(((0.0, 10.0),))
+slow = CycleKernel({'keys': ['ArrowUp']}, a.cfg)
+gg.arms["kernel:" + slow.describe()] = {"ctl": slow, "origin": "coach", "rates": [9999.0], "secs": 45, "since": 0}
+feed(a, gg, [10 + 5 * i for i in range(120)])
+print("9. record run: still played by", gg.ctl.describe())
+assert gg.ctl.keys == ['ArrowLeft']
 print("all v13 checks passed")
