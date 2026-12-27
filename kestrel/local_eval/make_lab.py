@@ -95,8 +95,9 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    POOL_SRC = Path('/kaggle/working/pool_src')\n"
                       "    zipfile.ZipFile(zips[0]).extractall(POOL_SRC)\n"
                       "else:\n"
-                      "    POOL_SRC = Path('/kaggle/working/pool_src')\n"
-                      "    pool.fetch(POOL_SRC)\n"
+                      "    # internet is off in these notebooks: say so at once instead of 12 failed clones\n"
+                      "    raise RuntimeError('No pool games found under /kaggle/input. Add Input -> the gga-pool-games dataset '\n"
+                      "                       '(the one used for lab 4/5, with POOL_SRC.txt or gga_pool_src.zip), then run again.')\n"
                       "print('pool sources:', POOL_SRC)\n"
                       f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {(games.split(',') if games else None)!r})\n"
                       "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
