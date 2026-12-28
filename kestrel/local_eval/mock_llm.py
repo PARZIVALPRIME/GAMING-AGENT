@@ -118,6 +118,7 @@ LEARNED: nothing yet
 PLAN: try the controls
 MODE: live
 ACT: click 500 500
+OBJECTS: player 450 450 520 520; enemy 100 100 160 160; coin 700 200 740 240; wall 0 900 999 999; button 800 800 900 860; rock 300 600 360 660
 KERNEL: none
 CODE: none"""
 

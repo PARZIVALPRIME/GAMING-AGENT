@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import re
+import time
 
 import numpy as np
 
@@ -20,6 +21,7 @@ from . import vis
 
 MAX_NAMES = 8
 _TEMPLATE = 12
+WARM_MS = 12.0                                  # per-step budget of warm(): lab 7 lost 8% of decisions to the tracker
 _PLAYER_WORDS = ("player", "me", "you", "hero", "avatar", "character", "ship", "car", "paddle")
 # one object per ';' / newline / '|' segment: a name, an optional index ("enemy 1:"), then four numbers in any
 # punctuation ("590 640 650 700", "[590,640,650,700]", "x0=590 y0=640 ...", "at 590,640 to 650,700")
@@ -169,7 +171,10 @@ class Looks:
         self.view = None
         self.t = 0.0
         self._q = None
+        self._grey = None
         self._cache: dict = {}
+        self._last: dict = {}
+        self._order: list = []
 
     # -- teaching ----------------------------------------------------------------
     def teach(self, name: str, box: tuple, view: np.ndarray, t_view: float | None = None) -> str:
@@ -201,20 +206,52 @@ class Looks:
         """A new game: nothing named yet."""
         self.kinds.clear()
         self._cache.clear()
+        self._last.clear()
+        self._order = []
 
     # -- per step ----------------------------------------------------------------
     def frame(self, view: np.ndarray, t: float) -> None:
         self.view, self.t = view, t
         self._q = None
+        self._grey = None
         self._cache = {}
 
     def names(self) -> list[str]:
         return list(self.kinds)
 
-    def warm(self) -> None:
-        """Locate every kind now (called outside the controller sandbox, whose tracer slows Python ~10x)."""
-        for k in list(self.kinds):
+    def warm(self, budget_ms: float = WARM_MS) -> None:
+        """Locate every kind now (called outside the controller sandbox, whose tracer slows Python ~10x). Past the
+        budget the remaining kinds keep last step's matches, moved on by their velocity, and go first next step."""
+        self._order = [k for k in self._order if k in self.kinds] + [k for k in self.kinds if k not in self._order]
+        t0 = time.perf_counter()
+        done = 0
+        for k in list(self._order):
+            if done and (time.perf_counter() - t0) * 1000.0 > budget_ms:
+                self._cache.setdefault(k, self._stale(k))
+                continue
             self._run(k)
+            done += 1
+            self._order.remove(k)
+            self._order.append(k)
+
+    def _stale(self, name: str) -> list:
+        look, found = self.kinds.get(name), self._last.get(name)
+        if look is None or not found:
+            return []
+        dt = max(0.0, self.t - look.t_seen) * 20.0
+        if dt > 20.0:
+            return []
+        out = []
+        for b in found:
+            c = vis.Blob(int(b.x + look.v[0] * dt), int(b.y + look.v[1] * dt), b.w, b.h, b.n)
+            c.vx, c.vy = look.v
+            out.append(c)
+        return out
+
+    def _grey_view(self) -> np.ndarray:
+        if self._grey is None:
+            self._grey = self.view.astype(np.float32).mean(-1)
+        return self._grey
 
     def player_name(self):
         """The kind that is the player: 'player' or a usual synonym, else the card's first object if it was named."""
@@ -231,18 +268,23 @@ class Looks:
         pw, ph = max(3, int(look.wh[0] * w / 1000)), max(3, int(look.wh[1] * h / 1000))
         cx, cy = int(expect[0] * w / 1000), int(expect[1] * h / 1000)
         r = max(pw, ph) * 2
-        best, at = 0.5, None
         step = max(1, min(pw, ph) // 4)
-        for y in range(max(0, cy - r - ph // 2), min(h - ph, cy + r - ph // 2) + 1, step):
-            for x in range(max(0, cx - r - pw // 2), min(w - pw, cx + r - pw // 2) + 1, step):
-                p = _grey_patch(view, x, y, x + pw, y + ph)
-                if p is not None:
-                    s = float((p * look.tpl).sum())
-                    if s > best:
-                        best, at = s, (x, y)
-        if at is None:
+        ys = np.arange(max(0, cy - r - ph // 2), min(h - ph, cy + r - ph // 2) + 1, step)
+        xs = np.arange(max(0, cx - r - pw // 2), min(w - pw, cx + r - pw // 2) + 1, step)
+        if not len(ys) or not len(xs):
             return []
-        x, y = at
+        g = self._grey_view() if view is self.view else view.astype(np.float32).mean(-1)
+        yi = (np.arange(_TEMPLATE) * ph / _TEMPLATE).astype(int)
+        xi = (np.arange(_TEMPLATE) * pw / _TEMPLATE).astype(int)
+        p = g[(ys[:, None] + yi[None, :])[:, :, None, None], (xs[:, None] + xi[None, :])[None, None, :, :]]
+        p = p - p.mean(axis=(1, 3), keepdims=True)    # (ny, 12, nx, 12): every patch, as _grey_patch samples it
+        n = np.sqrt((p * p).sum(axis=(1, 3)))
+        s = np.einsum("aibj,ij->ab", p, look.tpl) / np.maximum(n, 1e-3)
+        s[n <= 1e-3] = 0.0
+        a, b = np.unravel_index(int(np.argmax(s)), s.shape)
+        if s[a, b] <= 0.5:
+            return []
+        x, y = int(xs[b]), int(ys[a])
         return [vis.Blob(int((x + pw / 2) * 1000 / w), int((y + ph / 2) * 1000 / h), int(look.wh[0]), int(look.wh[1]),
                          int(look.n0))]
 
@@ -254,6 +296,8 @@ class Looks:
         mask = look.lut[q] > 0
         if not mask.any():
             return []
+        if mask.mean() > 0.25 and look.n0 < 0.05 * mask.size and look.tpl is not None:
+            return self._template_search(look, view, expect if expect is not None else look.xy)  # its colour is everywhere
         cands = vis.blobs(mask, view, limit=30, min_px=max(2, int(0.15 * look.n0)), dilate=True)
         out = []
         for b in cands:
@@ -302,6 +346,7 @@ class Looks:
             b.vx, b.vy = look.v
             look.xy, look.t_seen = (b.x, b.y), self.t
         self._cache[name] = found
+        self._last[name] = found[:8]
         return found
 
     # -- what controllers call -----------------------------------------------------
