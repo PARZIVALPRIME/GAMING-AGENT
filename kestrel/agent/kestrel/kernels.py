@@ -20,9 +20,16 @@ import random
 import sys
 import time
 
+import itertools as _it
+
 import numpy as np
 
 from . import vis
+
+try:
+    import cv2
+except Exception:  # noqa: BLE001 - JumpKernel2 needs it; without it JumpKernel plays
+    cv2 = None
 from .merge import MergeKernel
 
 DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
@@ -31,7 +38,7 @@ DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 # configuration by configure(). Module-level because S and the sandbox are built without a config.
 # Module-wide switches, set from the configuration by configure(). The defaults here are cfg.py's.
 OPTIONS = {"use_soft_sandbox": True, "use_tracker_fixes": True, "use_path_guard": True,
-           "use_compound_agency": False, "use_probe_pulses": False, "use_colour_lock": False}
+           "use_compound_agency": False, "use_probe_pulses": False, "use_colour_lock": False, "use_error_decay": True}
 
 
 def configure(cfg: dict) -> None:
@@ -48,6 +55,7 @@ class S:
         self.t = 0.0
         self.lead_frames = 5
         self.view = self.first = None
+        self.pics = None                  # (picture now, earlier picture, game area as shares), as JPEG bytes
         self.span = 3                     # frames between `first` and `view`
         self.held: list[str] = []
         self.eff_dir = (0.0, 0.0)         # movement direction that was in force while these frames ran
@@ -65,6 +73,8 @@ class S:
         self._me_home_n = 0.0             # its pixel count where it was first found
         self._me_idle = 0                 # looks in a row in which keys were held and the tracked thing stood still
         self.me_hint = (0.0, 0.0)         # displacement a controller expects before the next look
+        self.looks = None                 # looks.Looks when cfg use_looks: things the coach named, by their looks
+        self.keys: dict = {}              # the brief's (or card's) movement keys, for the skills
 
     # -- per step ---------------------------------------------------------------
     def update(self, view, first, span, t, held, eff_dir, lead_frames, cur_dir=(0.0, 0.0), cur_frames=None):
@@ -203,8 +213,105 @@ class S:
                                    int(self._me_n))
                     out.name = "ghost"
         self.me_hint = (0.0, 0.0)
+        if out is None and self.looks is not None:
+            out = self.looks.see("player")           # the coach's box of the player, before agency has found it
+            if out is not None:
+                self.seed_me(out)
         self._cache["me"] = out
         return out
+
+    def see(self, name):
+        """The thing the coach named `name` in OBJECTS, found now by its looks (None if not named or not found)."""
+        return self.looks.see(name) if self.looks is not None else None
+
+    def all(self, name):
+        """Every thing that looks like the named kind, best match first."""
+        return self.looks.all(name) if self.looks is not None else []
+
+    # -- skills (cfg use_skills documents them to the coach): command lines built from the player and targets ----
+    def _pos(self, a, lead=True):
+        if a is None:
+            return None
+        if hasattr(a, "x"):
+            return self.lead(a) if lead and (getattr(a, "vx", 0) or getattr(a, "vy", 0)) else (a.x, a.y)
+        try:
+            return float(a[0]), float(a[1])
+        except (TypeError, ValueError, IndexError):
+            return None
+
+    def _hold_dir(self, dx, dy, dead=12.0, extra=""):
+        k = self.keys or {"left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "down": "ArrowDown"}
+        keys = []
+        if dx < -dead and k.get("left"):
+            keys.append(k["left"])
+        elif dx > dead and k.get("right"):
+            keys.append(k["right"])
+        if dy < -dead and k.get("up"):
+            keys.append(k["up"])
+        elif dy > dead and k.get("down"):
+            keys.append(k["down"])
+        if extra:
+            keys.append(extra)
+        return ("hold " + "+".join(keys)) if keys else ""
+
+    def toward(self, target, dead=12, extra=""):
+        """Hold the movement keys that take the player toward target (a blob or (x, y)); '' if either is unknown.
+        extra: one more key or 'Mouse X Y' to hold at the same time (e.g. 'Space' to fire while moving)."""
+        p, q = self.me(), self._pos(target)
+        if p is None or q is None:
+            return ""
+        return self._hold_dir(q[0] - p.x, q[1] - p.y, dead, extra)
+
+    def away(self, threats, radius=200, extra=""):
+        """Hold the keys that take the player away from the threats within radius (their predicted places);
+        '' when none is that close."""
+        p = self.me()
+        if p is None:
+            return ""
+        fx = fy = 0.0
+        for th in (threats if isinstance(threats, (list, tuple)) else [threats]):
+            q = self._pos(th)
+            if q is None:
+                continue
+            dx, dy = p.x - q[0], p.y - q[1]
+            d = math.hypot(dx, dy)
+            if 0 < d < radius:
+                w = (radius - d) / radius / d
+                fx, fy = fx + dx * w, fy + dy * w
+        if fx == 0.0 and fy == 0.0:
+            return ""
+        n = math.hypot(fx, fy)
+        return self._hold_dir(fx / n * 100.0, fy / n * 100.0, 30.0, extra)
+
+    def steer(self, target=None, avoid=(), radius=180, extra=""):
+        """Dodge what is within radius first, else go toward target; '' when neither applies."""
+        return self.away(avoid, radius, extra) or (self.toward(target, extra=extra) if target is not None else "")
+
+    def aim(self, target, fire=True):
+        """Point the mouse at where target will be (and hold the left button when fire)."""
+        q = self._pos(target)
+        if q is None:
+            return ""
+        x, y = int(min(999, max(0, q[0]))), int(min(999, max(0, q[1])))
+        return f"hold Mouse {x} {y}" if fire else f"move {x} {y}"
+
+    @staticmethod
+    def both(*cmds):
+        """Join hold commands into one (keys and one mouse part held together): both(toward(c), aim(e))."""
+        keys, mouse = [], ""
+        for c in cmds:
+            c = str(c or "").strip()
+            if not c.startswith("hold "):
+                continue
+            for part in c[5:].split("+"):
+                part = part.strip()
+                if part.lower().startswith(("mouse ", "rmouse ")):
+                    mouse = mouse or part
+                elif part and part not in keys:
+                    keys.append(part)
+        if mouse:
+            keys.append(mouse)
+        return ("hold " + "+".join(keys)) if keys else next((str(c) for c in cmds if c), "")
 
     def _mine(self, b) -> bool:
         """The blob has one of the player's colours (any colour while none is known)."""
@@ -414,6 +521,7 @@ class FieldKernel(Controller):
         self.plan: list[tuple[int, int]] = []            # per-frame moves of the program sent last
         self.plan_t = -1.0
         self.lost = 0
+        self.ever = False                                # the player was found at least once
 
     def describe(self):
         return f"field {self.p}"
@@ -446,7 +554,7 @@ class FieldKernel(Controller):
             self.lost += 1
             origin = s.mem.get("p_xy", (500, 500))
         else:
-            self.lost = 0
+            self.lost, self.ever = 0, True
             origin = (pl.x, pl.y)
             s.mem["p_xy"] = origin
             sp = math.hypot(pl.vx, pl.vy)
@@ -859,6 +967,493 @@ class JumpKernel(Controller):
         return ""
 
 
+_FLAPS = np.array([sum(([int(j == a) for j in range(4)] for a in c), [])
+                   for c in _it.product(range(-1, 4), repeat=4)])          # at most one press per 0.2 s, 0.8 s ahead
+
+
+class JumpKernel2(JumpKernel):
+    """One-button games, second version (cfg use_jump2). Ported from our own hand-written T-Rex / Flappy players, with
+    nothing of those two games left in it. What is new against JumpKernel:
+      * the background is taken row by row, so skies, hills and floors of different colours are all background;
+      * the player is the thing that keeps its x while it moves up and down, found by watching, not by place;
+      * gravity, the kick of one press, time in the air and the speed of the world are measured while playing;
+      * every press already sent but not yet visible is known to the frame, and the next one is planned after it;
+      * presses are timed to 1/20 s inside the 0.2 s between two looks.
+    Lengths are in pixels of the page (a 1600 x 1000 page is decoded at half size), times in seconds."""
+    F = .05
+
+    def __init__(self, params: dict, cfg: dict):
+        super().__init__(params, cfg)
+        p = self.p
+        key = str(p.get("key") or "Space")
+        self.click = key.lower() in ("click", "mouse")
+        self.key = key
+        self.hold = max(50, int(float(p.get("hold_ms") or (50 if self.mode == "flap" else 100))))
+        self.air0 = float(p.get("air") or .6)
+        self.presses: list[float] = []            # times at which our presses take effect
+        self.m: dict = {}
+        self.tracks: list[dict] = []
+        self.me = None
+        self.t_prev = None
+        self.area = self.alive = self.past = None
+        self.proto = None                         # the player once it was proven: x on the page, size, colour (kept over a crash)
+        self.looks = 0
+
+    # ---------------------------------------------------------------- the picture
+    def _pictures(self, s):
+        pics = getattr(s, "pics", None)
+        if pics is None:
+            k = 1000.0 / max(s.view.shape[:2])
+            return s.view, s.first, k
+        now, first, box = pics
+        a = vis.decode(now, 800)
+        h, w = a.shape[:2]
+        k = 1600.0 / max(h, w)
+        x0, y0, x1, y1 = self._area((int(round(box[0] * w)), int(round(box[1] * h)), int(round(box[2] * w)), int(round(box[3] * h))), k)
+        b = vis.decode(first, 800) if first is not None else None
+        return a[y0:y1, x0:x1], (b[y0:y1, x0:x1] if b is not None and b.shape == a.shape else None), k
+
+    def _area(self, new, k):
+        """The game area is measured again every few seconds and comes out a little different each time: keep the
+        union of what overlaps, and carry what is known over to the new corner."""
+        old = self.area
+        if old is None:
+            self.area = new
+            return new
+        cut = max(0, min(old[2], new[2]) - max(old[0], new[0])) * max(0, min(old[3], new[3]) - max(old[1], new[1]))
+        both = (old[2] - old[0]) * (old[3] - old[1]) + (new[2] - new[0]) * (new[3] - new[1]) - cut
+        if cut < .5 * both:                       # another screen
+            self.area, self.tracks, self.me, self.alive = new, [], None, None
+            for q in ("ys", "up", "ob", "p", "gap", "next", "ceil", "floor", "y0", "h"):
+                self.m.pop(q, None)
+            return new
+        box = (min(old[0], new[0]), min(old[1], new[1]), max(old[2], new[2]), max(old[3], new[3]))
+        if box != old:
+            dx, dy, self.area, self.alive = (old[0] - box[0]) * k, (old[1] - box[1]) * k, box, None
+            for tr in self.tracks:
+                for q in ("x", "x0", "x1", "home"):
+                    tr[q] += dx
+                for q in ("y", "y0", "y1"):
+                    tr[q] += dy
+            for q in ("ys", "ceil", "floor"):
+                self.m[q] = [v + dy for v in self.m.get(q, [])]
+            for q in ("y0", ):
+                if q in self.m:
+                    self.m[q] += dy
+            for q in ("p", "gap", "next"):
+                self.m.pop(q, None)
+        return box
+
+    def _lively(self, a, a0):
+        """The columns in which anything ever moved: the page beside a narrow game canvas is left out."""
+        if a0 is None:
+            return None
+        if self.alive is None or len(self.alive) != a.shape[1]:
+            self.alive, self.looks = np.zeros(a.shape[1], np.int32), 0
+        hit = (cv2.inRange(cv2.absdiff(a, a0), (0, 0, 0), (28, 28, 28)) == 0).mean(0) > .01
+        if hit.mean() > .02:
+            self.alive += hit
+            self.looks += 1
+        xs = np.nonzero(self.alive >= 2)[0]
+        if self.looks < 40 or not len(xs) or not .15 * a.shape[1] < xs[-1] - xs[0] < .8 * a.shape[1]:
+            return None
+        return int(xs[0]), int(xs[-1]) + 1
+
+    def _fresh(self, fg, a):
+        """Foreground without what has not changed for two seconds (a skyline, a caption): a flying player moves."""
+        if self.past is None or self.past.shape != a.shape:
+            self.past, self.age = a.copy(), np.zeros(a.shape[:2], np.uint8)
+            return fg
+        same = cv2.inRange(cv2.absdiff(a, self.past), (0, 0, 0), (28, 28, 28))
+        self.age = cv2.bitwise_and(cv2.add(self.age, 1), same)               # looks since this pixel last changed
+        self.age = np.minimum(self.age, 100)
+        np.copyto(self.past, a, where=(same == 0)[..., None])
+        return fg & (self.age < 10)
+
+    @staticmethod
+    def _row_colours(a):
+        """The most frequent colour of every row: sky, hills and floor are each background where they fill a row."""
+        h = a.shape[0]
+        c = a[:, ::2]
+        q = (c >> 5).astype(np.int32)
+        code = (q[..., 0] << 6) | (q[..., 1] << 3) | q[..., 2]
+        cnt = np.bincount((code + (np.arange(h, dtype=np.int32) << 9)[:, None]).ravel(), minlength=h << 9).reshape(h, -1)
+        sel = (code == cnt.argmax(1)[:, None])
+        n = np.maximum(1, sel.sum(1))
+        return np.stack([(c[..., i] * sel).sum(1) / n for i in range(3)], 1)
+
+    @staticmethod
+    def _front(a, rows, tol=32):
+        flat = np.broadcast_to(np.round(rows).astype(np.uint8)[:, None, :], a.shape)
+        d = cv2.absdiff(np.ascontiguousarray(a), np.ascontiguousarray(flat))
+        return cv2.inRange(d, (0, 0, 0), (tol, tol, tol)) == 0
+
+    def _comps(self, fg, k):
+        """Connected things as (x0, y0, x1, y1, n) in page pixels."""
+        m = cv2.dilate(fg.astype(np.uint8), np.ones((3, 3), np.uint8))
+        n, _, st, _ = cv2.connectedComponentsWithStats(m, 8)
+        st = st[1:]
+        H, W = fg.shape
+        st = st[(st[:, 4] >= 12) & (st[:, 2] >= 3) & (st[:, 3] >= 3) & (st[:, 3] < .45 * H + 2) & (st[:, 2] < .3 * W + 2)]
+        st = st[np.argsort(-st[:, 4])[:60]]
+        return [((a + 1) * k, (b + 1) * k, (a + c - 1) * k, (b + d - 1) * k, q) for a, b, c, d, q in st.tolist()]
+
+    # ---------------------------------------------------------------- the player
+    def _find_me(self, s, fg, a, k):
+        H, W = fg.shape[0] * k, fg.shape[1] * k
+        want = vis.canon(self.player) if self.player else None
+        cands = []
+        for x0, y0, x1, y1, n in self._comps(fg[:, :int(.62 * fg.shape[1])], k):
+            w, h = x1 - x0, y1 - y0
+            if w < 6 or h < 6 or h > .45 * H or w > .3 * W or (x0 + x1) / 2 > .6 * W:
+                continue
+            col = 0.
+            i0, i1, j0, j1 = int(y0 / k), int(y1 / k) + 1, int(x0 / k), int(x1 / k) + 1
+            sub, on = a[i0:i1, j0:j1], fg[i0:i1, j0:j1]
+            rgb = sub[on].mean(0) if on.any() else np.zeros(3)
+            if want is not None:
+                col = float(vis.colour_mask(sub, want, 45)[on].mean()) if on.any() else 0.      # of the thing itself, not of the background around it
+            cands.append(dict(x=(x0 + x1) / 2, y=(y0 + y1) / 2, w=w, h=h, x0=x0, x1=x1, y0=y0, y1=y1, col=col, rgb=rgb))
+        used = set()
+        far = .16 if self.mode == "flap" else .7                              # how far it can get between two looks
+        for tr in sorted(self.tracks, key=lambda t: (t is not self.me, -t["vert"], -t["hits"])):
+            best = None
+            for i, c in enumerate(cands):
+                if i in used or abs(c["x"] - tr["home"]) > max(5., .45 * tr["w"]) or abs(c["y"] - tr["y"]) > far * H:
+                    continue
+                if not .4 < (c["w"] * c["h"] + 1) / (tr["w"] * tr["h"] + 1) < 2.5 or np.abs(c["rgb"] - tr["rgb"]).max() > 45:
+                    continue
+                d = abs(c["x"] - tr["x"]) + .3 * abs(c["y"] - tr["y"])
+                if best is None or d < best[0]:
+                    best = (d, i)
+            if best is None:
+                tr["lost"] += 1
+                continue
+            c = cands[best[1]]
+            used.add(best[1])
+            tr["vert"] = .97 * tr["vert"] + abs(c["y"] - tr["y"])
+            tr["drift"] = .8 * tr["drift"] + .2 * (c["x"] - tr["x"])
+            tr["hits"] += 1
+            tr["lost"] = 0
+            tr["col"] = .8 * tr["col"] + .2 * c["col"]
+            w, h = .8 * tr["w"] + .2 * c["w"], .8 * tr["h"] + .2 * c["h"]
+            tr.update({q: c[q] for q in ("x", "y", "x0", "x1", "y0", "y1")}, w=w, h=h, bh=c["h"], t=s.t, rgb=.8 * tr["rgb"] + .2 * c["rgb"])
+        self.tracks = [tr for tr in self.tracks if tr["lost"] <= (15 if tr is self.me else 2)]
+        for i, c in enumerate(cands):
+            if i not in used and len(self.tracks) < 40:
+                self.tracks.append(dict(c, home=c["x"], vert=0., hits=1, lost=0, dead=0, drift=0., bh=c["h"], t=s.t))
+        if self.me is not None and not any(tr is self.me for tr in self.tracks):
+            self.me = None
+
+        def score(tr):
+            moves = min(4., tr["vert"] / max(6., tr["h"]))
+            idle = 0. if moves >= .3 else 9. if tr["dead"] >= 4 else .7 * tr["dead"]     # pressed several times and it never moved
+            return min(tr["hits"], 12) / 12. + moves + 1.5 * min(1., 3 * tr["col"]) - idle - (2. if abs(tr["drift"]) > 1.2 else 0.) + (2.5 if self._known(tr, k) else 0.)
+        fly = self.mode == "flap"
+        best = max((tr for tr in self.tracks if tr["hits"] >= 3 and not (fly and (tr["vert"] < .6 * tr["h"] or abs(tr["drift"]) > 1.2) and not self._known(tr, k))),
+                   key=score, default=None)
+        if best is not None and score(best) < -3.:                            # only things that never answered a press
+            best = None
+        if self.me is not None and self.me["dead"] >= 4 and score(self.me) < -3.:
+            self.me = None
+        if best is not None and best is not self.me and (self.me is None or (self.me["lost"] > 3 or score(best) > score(self.me) + 1.)):
+            self.me = best
+            for q in ("ys", "air", "up", "ob", "p", "gap", "next", "g", "k", "fix", "h"):
+                self.m.pop(q, None)
+        return self.me if self.me is not None and self.me["lost"] == 0 else None
+
+    def _proven(self, me, k):
+        """It jumped when we pressed and came down again: remember what it looks like, also for the next life."""
+        x = me["home"] + (self.area[0] * k if self.area else 0.)
+        if self.proto is None or abs(self.proto["x"] - x) < me["w"]:
+            self.proto = dict(x=x, w=me["w"], h=me["h"], rgb=np.array(me["rgb"]), n=1 + (self.proto or {"n": 0})["n"])
+        else:
+            self.proto["n"] -= 1
+            if self.proto["n"] <= 0:
+                self.proto = None
+
+    def _known(self, tr, k):
+        q = self.proto
+        return (q is not None and abs(tr["home"] + (self.area[0] * k if self.area else 0.) - q["x"]) < .5 * q["w"] + 8
+                and .4 < (tr["w"] * tr["h"] + 1) / (q["w"] * q["h"] + 1) < 2.5 and np.abs(tr["rgb"] - q["rgb"]).max() < 60)
+
+    # ---------------------------------------------------------------- presses
+    def _book(self, s, lag, offs):
+        """offs: seconds after our reply takes effect at which the button goes down (each a multiple of 0.05)."""
+        if not offs:
+            return ""
+        out, at = [], 0.
+        for o in offs:
+            if o - at > .01:
+                out.append(f"wait {round((o - at) * 1000)}")
+            out.append("click 500 500" if self.click else f"hold {self.key} {self.hold}")
+            at = o + (.15 if self.click else self.hold / 1000.)
+            self.presses.append(s.t + lag + o)
+            self.jumps += 1
+        for tr in self.tracks:
+            tr["dead"] += 1
+        del self.presses[:-40]
+        s.mem["j_last"] = s.t
+        return "; ".join(out)
+
+    def step(self, s: S) -> str:
+        lag = max(1, s.lead_frames - 1) * self.F if self.use_lead else .2
+        last = s.mem.get("j_last", -9.0)
+        if self.t_prev is not None and s.t < self.t_prev:
+            self.presses = []
+        self.t_prev = s.t
+        try:
+            a, a0, k = self._pictures(s)
+        except Exception:  # noqa: BLE001 - an unreadable picture: look again next time
+            return ""
+        a = np.ascontiguousarray(a)
+        a0 = np.ascontiguousarray(a0) if a0 is not None else None
+        still = a0 is not None and vis.change(a, a0) < .0015
+        s.mem["j_quiet"] = (s.mem.get("j_quiet", 0.0) + 0.2) if still else 0.0
+        if self.restart and s.mem["j_quiet"] >= 1.2 and s.t - last > 1.4:       # nothing moves: a start or game-over screen
+            return self._book(s, lag, [0.])
+        part = self._lively(a, a0)
+        rows = self._row_colours(a if part is None else a[:, part[0]:part[1]])
+        fg = self._front(a, rows)
+        if part is not None:
+            fg[:, :part[0]] = fg[:, part[1]:] = False
+        if self.mode == "flap":
+            fg = self._fresh(fg, a)
+        me = self._find_me(s, fg, a, k)
+        if me is None and self.mode == "flap" and self.me is not None and self.me["lost"] <= 3 and "state" in self.m:
+            return self._fly2(s, self.me, fg, None, k, lag, last)              # hidden for a moment: fly on by calculation
+        if me is None:
+            self.seen = "player not found yet"
+            self.m["gone"] = self.m.get("gone", 0) + 1
+            if self.m["gone"] >= 4 and s.t - last > (1.0 if self.mode == "runner" else .5):                        # press now and then: what jumps is the player
+                return self._book(s, lag, [0.])
+            return ""
+        self.m["gone"] = 0
+        if a0 is not None and self.mode == "flap":
+            c0, c1 = max(0, int((me["x"] - 2 * me["w"]) / k)), int((me["x"] + 2 * me["w"]) / k) + 1
+            fg0 = np.zeros(a0.shape[:2], bool)
+            fg0[:, c0:c1] = self._front(a0[:, c0:c1], rows)
+        else:
+            fg0 = self._front(a0, rows) if a0 is not None else None
+        if part is not None and fg0 is not None:
+            fg0[:, :part[0]] = fg0[:, part[1]:] = False
+        return (self._run2 if self.mode == "runner" else self._fly2)(s, me, fg, fg0, k, lag, last)
+
+    # ---------------------------------------------------------------- runner
+    def _runs(self, fg, x_from, ground, h, k):
+        """Column stretches ahead that hold something in the player's way, or a hole in the floor: [(x0, x1)]."""
+        H, W = fg.shape
+        r0, r1 = max(0, int((ground - .92 * h) / k)), max(1, int((ground - .07 * h) / k))
+        c0 = min(W, max(0, int(x_from / k)))
+        hit = fg[r0:r1, c0:].sum(0) >= max(2, .12 * h / k)
+        g0, g1 = int((ground + .06 * h) / k) + 1, int((ground + .3 * h) / k) + 1
+        if g1 < H and g1 - g0 >= 2:
+            hit = hit | (fg[g0:g1, c0:].mean(0) > .9)
+        xs = np.nonzero(hit)[0]
+        if not len(xs):
+            return []
+        return [((c0 + int(r[0])) * k, (c0 + int(r[-1]) + 1) * k)
+                for r in np.split(xs, np.nonzero(np.diff(xs) > max(2, .12 * h / k))[0] + 1) if len(r) >= 2]
+
+    def _run2(self, s, me, fg, fg0, k, lag, last):
+        m = self.m
+        ys = m.setdefault("ys", [])
+        ys.append(me["y1"])
+        del ys[:-60]
+        ground = float(np.percentile(ys, 80))
+        up = me["y1"] < ground - max(5., .08 * me["h"])
+        if up and not m.get("up"):
+            before = [p for p in self.presses if p <= s.t]
+            m["left"] = before[-1] if before and s.t - before[-1] < .4 else s.t - .1
+        if not up and m.get("up") and .2 < s.t - .1 - m.get("left", -9.) < 5.:
+            air = m.setdefault("air", [])
+            air.append(s.t - .1 - m["left"])
+            del air[:-12]
+            self._proven(me, k)
+        m["up"] = up
+        o = m.get("air", [])
+        air = float(np.median(o)) if o else self.air0              # as measured: slow games stay in the air for 2 s
+        if not up:
+            m["h"] = me["bh"] if "h" not in m else .8 * m["h"] + .2 * me["bh"]
+        h = m.get("h", me["h"])
+        x_from = me["x1"] + 2
+        now = self._runs(fg, x_from, ground, h, k)
+        old = self._runs(fg0, x_from, ground, h, k) if fg0 is not None else []
+        dt = max(1, s.span) * self.F
+        speeds = []
+        for x0, x1 in now:
+            c = [(q0 - x0) / dt for q0, q1 in old if q0 >= x0 - 2 and abs((q1 - q0) - (x1 - x0)) < .3 * (x1 - x0) + 3 * k and x1 < fg.shape[1] * k - 2 * k]
+            speeds.append(min(c) if c else None)
+        good = [v for v in speeds if v is not None and v > 40]
+        if good:
+            v = float(np.median(good))
+            m["v"] = v if "v" not in m or abs(v - m["v"]) > .6 * m["v"] else .7 * m["v"] + .3 * v
+        v = m.get("v", 0.)
+        ahead = [r for r, q in zip(now, speeds) if q is None or q > .3 * v]             # what stands still is no obstacle
+        self.seen = f"player at {me['x']:.0f},{me['y']:.0f}, {'in the air' if up else 'on the ground'}, world {v:.0f} px/s, air {air:.2f} s"
+        if not ahead or v < 40:
+            if me["vert"] < .3 * me["h"] and s.t - last > 1.5:                 # it has never jumped yet: is it the player at all?
+                return self._book(s, lag, [0.])
+            return ""
+        x0, x1 = ahead[0]
+        for q0, q1 in ahead[1:]:                                              # what stands close behind is taken in one jump
+            if q1 - x0 + me["w"] < .75 * v * air:
+                x1 = q1
+        wait = ((x0 + x1) / 2 - me["x"]) / v - air / 2 - lag
+        first_contact = (x0 - me["x1"]) / v - lag
+        wait = min(wait, max(0., first_contact - .1)) if first_contact > 0 else wait
+        self.seen += f", next obstacle {x0 - me['x1']:.0f} px ahead, press in {wait:.2f} s"
+        landing = 0.
+        if up:                                                                # it can press again only after landing
+            landing = m["left"] + air - s.t - lag
+            if landing > .15:
+                return ""
+        if any(p > s.t - .05 for p in self.presses) or wait > .17:
+            return ""
+        return self._book(s, lag, [max(0., round(max(wait, landing) / self.F) * self.F)])
+
+    # ---------------------------------------------------------------- flappy
+    def _walls(self, fg, me, k):
+        """[(x0, x1, top, bottom of the opening)] left to right, and the ends of the flying space if seen."""
+        H, W = fg.shape
+        free = ~fg
+        r = [int(v / k) for v in (me["y0"] - 6, me["y1"] + 6, me["x0"] - 6, me["x1"] + 6)]
+        free[max(0, r[0]):max(0, r[1]), max(0, r[2]):max(0, r[3])] = True     # the player is not in its own way
+        ok = np.nonzero(free.mean(1) > .55)[0]
+        if len(ok) < 10:
+            return []
+        src = ok[np.clip(np.searchsorted(ok, np.arange(H), "right") - 1, 0, None)]
+        free = free[src]                                                      # a busy row (a skyline) counts as the row above it
+        share = 1. - free.mean(0)
+        xs = np.nonzero(share > np.median(share) + .10)[0] if np.median(share) < .3 else np.nonzero(share > .4)[0]
+        out = []
+        if not len(xs):
+            return out
+        for c in np.split(xs, np.nonzero(np.diff(xs) > 2)[0] + 1):
+            if len(c) * k < max(8., .3 * me["w"]):
+                continue
+            q = len(c) // 4
+            col = free[:, c[q]:c[-q - 1] + 1].mean(1) > .7
+            no = np.nonzero(~col)[0]
+            if not len(no):
+                continue
+            a, b = int(no[0]), int(no[-1])
+            ys = np.nonzero(col[a:b + 1])[0]
+            best = max(np.split(ys, np.nonzero(np.diff(ys) > 1)[0] + 1), key=len) if len(ys) else ys
+            if len(best) * k >= 1.15 * me["h"]:
+                top, bot = a + int(best[0]), a + int(best[-1]) + 1
+                self.m.setdefault("ceil", []).append(a * k)
+                self.m.setdefault("floor", []).append((b + 1) * k)
+            elif a > H - b:
+                top, bot = 0, a                                               # stands on the floor: over it
+            else:
+                top, bot = b + 1, H                                           # hangs from the ceiling: under it
+            out.append((int(c[0]) * k, (int(c[-1]) + 1) * k, top * k, bot * k))
+        for q in ("ceil", "floor"):
+            del self.m.get(q, [])[:-40]
+        return out
+
+    def _fly2(self, s, me, fg, fg0, k, lag, last):
+        m, F = self.m, self.F
+        H = fg.shape[0] * k
+        walls = self._walls(fg.copy(), me, k)
+        high = float(np.median(m["ceil"])) if m.get("ceil") else 0.
+        low = float(np.median(m["floor"])) if m.get("floor") else H
+        dt = max(1, s.span) * F
+        # speed over the last frames, from the same thing one picture earlier
+        vy = m.get("vy", 0.)
+        if fg0 is not None:
+            c = [q for q in self._comps(fg0, k) if abs((q[0] + q[2]) / 2 - me["x"]) < max(6., .45 * me["w"])
+                 and .4 < ((q[2] - q[0]) * (q[3] - q[1]) + 1) / (me["w"] * me["h"] + 1) < 2.5]
+            if c:
+                q = min(c, key=lambda q: abs((q[1] + q[3]) / 2 - me["y"] + vy * dt))
+                vy = (me["y"] - (q[1] + q[3]) / 2) / dt
+        m["vy"] = vy
+        recent = [p for p in self.presses if s.t - dt - .001 <= p < s.t - .001]                  # felt inside the measured time
+        blind = me["lost"] > 0
+        gs, ks, vs = m.setdefault("g", []), m.setdefault("k", []), m.setdefault("v", [])
+        p = m.get("p")
+        if not blind and not recent and p and p[2] and .1 < s.t - p[0] < .35 and vy > p[1] and not any(p[0] - dt <= q < s.t for q in self.presses):
+            gs.append((vy - p[1]) / (s.t - p[0]))
+            del gs[:-25]
+            if len(gs) >= 3:
+                self._proven(me, k)
+        G = float(np.median(gs)) if len(gs) >= 2 else 1.6 * H
+        if not blind and len(recent) == 1 and vy < 0:
+            since = s.t - recent[0]                                           # the press came `since` ago: rising for that long
+            if since >= dt - .051:
+                kick = -vy + G * dt / 2
+                ref = float(np.median(ks)) if ks else kick
+                m["odd"] = 0 if abs(kick - ref) < .3 * ref else m.get("odd", 0) + 1
+                if m["odd"] > 4:
+                    ks.clear()
+                    m["odd"] = 0
+                if not m["odd"] or len(ks) < 3:
+                    ks.append(kick)
+                    del ks[:-25]
+        K = float(np.median(ks)) if ks else .45 * H * min(1., (low - high) / H + .2)
+        nx = m.get("next")
+        if not blind and nx and ks and abs(s.t - nx[0]) < .03 and abs(me["y"] - nx[1]) < 1.5 * me["h"] and nx[2]:
+            m["fix"] = min(.4, max(-.4, m.get("fix", 0.) + .25 * (nx[1] - me["y"]) / nx[2] / K))
+        K *= 1 + m.get("fix", 0.)
+        m["p"] = None if blind else (s.t, vy, not recent)
+        a = [q for q in walls if q[1] > me["x0"]]
+        o = m.get("gap")
+        if o and a and .1 < s.t - o[1] < .5 and 3 < o[0] - a[0][1] < .4 * fg.shape[1] * k:
+            vs.append((o[0] - a[0][1]) / (s.t - o[1]))
+            del vs[:-15]
+        m["gap"] = (a[0][1], s.t) if a else None
+        V = float(np.median(vs)) if vs else 150.
+        # the state now, then on through the presses that are on their way
+        y = me["y"]
+        v = -K + G * (s.t - recent[-1]) if recent else vy + G * dt / 2
+        if me["lost"]:
+            t0, y, v = m["state"]
+            while t0 < s.t - .01:
+                if any(abs(q - t0) < .025 for q in self.presses):
+                    v = -K
+                y, v, t0 = y + v * F + .5 * G * F * F, v + G * F, t0 + F
+            me = dict(me, y=y, y0=y - me["h"] / 2, y1=y + me["h"] / 2)
+        else:
+            m["state"] = (s.t, y, v)
+        n0 = int(round(lag / F))
+        coming = [int(round((q - s.t) / F)) for q in self.presses if q >= s.t - .001]
+        felt = 0.
+        for j in range(n0):
+            if j in coming:
+                v, felt = -K, (n0 - j) * F
+            y += v * F + .5 * G * F * F
+            v += G * F
+        m["next"] = (s.t + lag, y, felt)
+        blocked = 1e9 if any(q > s.t + lag - self.hold / 1000. - .001 for q in self.presses) else 0.
+        P = _FLAPS
+        yy, vv = np.full(len(P), float(y)), np.full(len(P), float(v))
+        cost = P.sum(1) * .01 * me["h"] + blocked * P[:, 0]
+        r, pad = me["bh"] / 2, .15 * me["h"] + 2
+        mid0 = (high + low) / 2 if m.get("ceil") else m.setdefault("y0", me["y"])
+        for i in range(P.shape[1]):
+            t = lag + (i + 1) * F
+            lo, hi, mid = high, low, mid0
+            for x0, x1, top, bot in a:
+                if x1 - V * t < me["x0"] - .2 * me["w"] - 3:
+                    continue
+                mid = (top + bot) / 2
+                if x0 - V * t < me["x1"] + .15 * me["w"] + 3:
+                    lo, hi = top, bot
+                break
+            f = P[:, i] > 0
+            vv = np.where(f, -K, vv)
+            yy = yy + vv * F + .5 * G * F * F
+            vv = vv + G * F
+            d = np.maximum(np.maximum(lo + r + pad - yy, yy - (hi - r - pad)), 0)
+            cost = cost + d * d + .01 * np.abs(yy - mid)
+        i = int(cost.argmin())
+        nxt = f"opening {a[0][2]:.0f}-{a[0][3]:.0f} at x {a[0][0]:.0f}" if a else "no wall ahead"
+        self.seen = (f"player at {me['x']:.0f},{me['y']:.0f} (speed {vy:.0f} px/s), {nxt}; one press = {K:.0f} px/s up, "
+                     f"gravity {G:.0f}, world {V:.0f} px/s, space {high:.0f}-{low:.0f}")
+        return self._book(s, lag, [j * F for j in range(4) if P[i, j]])
+
+
 class BlocksKernel(Controller):
     """Falling-block games (Tetris and the like) on a rectangular well read cell by cell.
     params: box [left, top, right, bottom] of the well on the 0..999 grid, cols, rows, keys {left, right, rotate,
@@ -1210,6 +1805,8 @@ def make_kernel(spec: dict, cfg: dict) -> Controller:
     kind = str((spec or {}).get("type", "field")).lower()
     if kind not in KERNELS:
         raise ValueError(f"unknown kernel {kind!r}; kernels: {', '.join(KERNELS)}")
+    if kind == "jump" and cfg.get("use_jump2") and cv2 is not None:
+        return JumpKernel2(spec, cfg)
     return KERNELS[kind](spec, cfg)
 
 
@@ -1443,6 +2040,7 @@ class CodeController(Controller):
         self.fn = compile_code(src)
         self.errors = 0
         self.last_error = ""
+        self.clean = 0                                   # calls without an error since the last one
         self.slow = 0
 
     def describe(self):
@@ -1450,6 +2048,15 @@ class CodeController(Controller):
 
     def step(self, s: S) -> str:
         t0 = time.perf_counter()
+        before = self.errors
+        try:
+            return self._call(s, t0)
+        finally:
+            self.clean = self.clean + 1 if self.errors == before else 0
+            if self.clean >= 25 and OPTIONS["use_error_decay"]:
+                self.errors = 0                           # five seconds without an error
+
+    def _call(self, s: S, t0) -> str:
         try:
             out = _limited(self.fn, s)
         except _Budget:

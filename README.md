@@ -30,7 +30,11 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | v11-hybrid (public Forge, gga-agent-0-429) | 0.330 | public notebook scored 0.429 for its author: LB swing of the same code ~0.10 |
 | v12 board + paddle | **0.392** | new best. 2048 expectimax, working board kernels stay, paddle kernel (Pong/Breakout) |
 | v13 sensor + contest | lab only (experiments/v13-sensor-contest.ipynb) | score fix, brief-gated tactics, 45 s kernel trial, score sensor (coach marks SCORE_BOX, fast lane reads it, trusted only after agreeing with the coach), 45 s controller contest on confirmed gain; server 3 slots |
-| v13-safe | candidate (experiments/v13-safe.ipynb) | v13 with sensor and contest off, 2 server slots: score fix, tactic gate, kernel trial |
+| v13 (= v13-safe) | 0.374 | v13 with sensor and contest off, 2 server slots: score fix, tactic gate, kernel trial |
+| v14 (teammate) | 0.356 | v13-safe + 10 fixes (menu/late code, error decay, show source, brief words, quick restart, calm guard, units fix, wide gate) |
+| v15 architecture | candidate (experiments/v15-architecture.ipynb) | game card, named-object tracker (looks), skills, code gate (dry run), judge (measured trials), move queue, score sensor; 3 slots. Lab 7 first |
+
+All 10 Kestrel scores: mean 0.352, sd 0.025. A public study of the same design family (63 submissions) found mean 0.360, sd 0.019 and no version measurably better: one submission cannot rank changes smaller than ~0.05.
 
 ## Labs (pool mean over 12 games, 5 min each)
 
@@ -41,6 +45,7 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | lab3 | v10 fixes on: base 0.164, new2 0.210 (avg 0.187); off: old 0.217, old2 0.156 (avg 0.186). T-Rex 0.14 vs 0.05 (jump kernel works); Hextris swing 0.03 vs 0.44 is first-look luck |
 | lab4 | v11: base 0.251, v11b 0.224 (avg 0.238); v10: 0.148, v10b 0.201 (avg 0.174). Tetris 0.86 vs 0.03; without Tetris 0.181 vs 0.188 (equal) |
 | lab5 | v12: base 0.291, v12b 0.217 (avg 0.254); v11: 0.191, 0.217 (avg 0.204). 2048 0.71 vs 0.42; weak everywhere: flappy, hextris, pacman, T-Rex, A Dark Room, pong (<0.15) |
-| lab6 | v13 full vs v13 without contest vs v13-safe vs v12 behaviour: pending |
+| lab6 | v13 full 0.249, no contest 0.216, v13-safe 0.269, v12 0.265 (logs/lab6-v13.log) |
+| lab7 | v15 vs v14, each twice, on 8 kernel-free pool games + 3 sample games blind (experiments/lab7-v15.ipynb): pending |
 
-Run-to-run noise of one lab agent is about 0.03.
+Run-to-run noise: labs 3-5 had arms with identical settings; identical code differs by 0.03-0.07 in pool mean and up to 0.6 on one game.

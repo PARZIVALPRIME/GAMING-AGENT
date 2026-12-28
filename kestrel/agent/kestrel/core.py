@@ -32,11 +32,15 @@ from pathlib import Path
 import numpy as np
 
 from . import act, cfg as cfgmod, vis
+from .turnq import MoveQueue, split_moves
 from .brief import Brief
 from .nav import Nav
-from .coach import Actor, Coach, Sensor
+from .coach import Actor, Coach, Sensor, build_system
+from . import card as card_mod
+from .judge import Judge
 from . import kernels as kernels_mod
 from .kernels import S, BlocksKernel, CodeController, Controller, FieldKernel, make_kernel, DIRS
+from .looks import Looks, parse_objects
 from .merge import MergeKernel
 
 GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
@@ -47,11 +51,22 @@ class Game:
     """Everything remembered about the game being played (reset on every new game)."""
 
     def __init__(self, info: dict, cfg: dict, size: tuple[int, int]):
-        self.brief = Brief(info.get("description"), info.get("controls"))
+        self.brief = Brief(info.get("description"), info.get("controls"), bool(cfg.get("use_brief_words")))
         self.W, self.H = size
         self.box_view = None                 # game area in view pixels
         self.mapper = act.Mapper(self.W, self.H)
         self.s = S()
+        self.looks = Looks() if cfg.get("use_looks") else None
+        self.s.looks = self.looks
+        self.s.keys = dict(self.brief.move_keys)
+        self.card = None                      # cfg use_card: the game card (card.py), once the model has filled it
+        self.card_asked = False
+        self.judge = Judge() if cfg.get("use_judge") else None
+        self.judge_t = -1e9                   # time of the last score reading handed to the judge
+        self.judge_trial = None               # (incumbent key, controller, origin, t0, attempts0) during a trial
+        self.judge_ctls: dict[str, tuple] = {}   # arm key -> (controller, origin), to bring the best one back
+        self.rec: list[tuple] = []            # cfg use_code_gate: recent perception states for dry runs
+        self.code_t = -1e9                    # when the last coach CODE was installed
         self.view = self.prev_view = None
         self.sig = None
         self.t = 0.0
@@ -167,10 +182,19 @@ class Game:
         self.nav_n = 0                        # presses of this walk
         self.nav_log: list[str] = []          # what each press of this walk did
         self.nav_report = ""                  # how the last walk ended, for the coach
+        self.mq = None                        # cfg use_move_queue: the coach plan being played move by move
+        self.mq_report = ""                   # how the last plan ended, for the coach
+        self.mq_ready = False                 # a plan ended on a settled screen: ask the coach now
+        self.mq_stats = {"plans": 0, "moves": 0, "stopped": 0}
         self.nav_walks = 0
         self.nav_px = None                    # the goal in pixels of the game-area picture (follows a moving thing)
         self.held_steps = None                # the steps of the open hold in place
         self.dead_keys: set[str] = set()
+        self.quick_try = None                 # (command, sent_t, view before, signature): a quick restart being verified
+        self.quick_t, self.quick_fail = -1e9, 0
+        self.full_shape = None
+        self.still_s, self.calm = 0.0, 0.0    # seconds without a visible change; share of still looks while playing
+        self.robots: dict[str, dict] = {}     # controller key -> {"n", "best", "secs", "src"}: what each one reached
 
 
 class KestrelAgent:
@@ -187,6 +211,7 @@ class KestrelAgent:
         self.coach = Coach(self.cfg, self.log) if self.cfg["use_llm"] else None
         self.actor = Actor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_actor") else None
         self.sensor = Sensor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_score_sensor") else None
+        self.carder = card_mod.Card(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_card") else None
         self.last_elapsed = float("inf")
         self.g: Game | None = None
         self.solver = None
@@ -241,6 +266,8 @@ class KestrelAgent:
                     return act.skip({"error": True})
         self._feedback(obs, la)
         self._perceive(obs)
+        if self.carder is not None:
+            self._card_tick(obs)
         self._attempt_tick(obs, la)
         self._poll_coach(obs)
         self._maybe_ask(obs)
@@ -249,6 +276,8 @@ class KestrelAgent:
         if self.sensor is not None:
             self._poll_sensor()
             self._maybe_sense(obs)
+        if g.judge is not None:
+            self._judge_tick()
         self._epoch_tick()
         if g.replay is not None:
             action = self._replay_step(obs)
@@ -298,6 +327,8 @@ class KestrelAgent:
             self.actor.new_game()
         if self.sensor is not None:
             self.sensor.new_game()
+        if self.carder is not None:
+            self.carder.new_game()
         self.log(f"=== game {self.games}: {self.g.W}x{self.g.H} | {self.g.brief.summary()}")
 
     def _load_solver(self, obs):
@@ -350,6 +381,7 @@ class KestrelAgent:
                 g.mapper = act.Mapper(g.W, g.H, (int(box[0] * k), int(box[1] * k), int(box[2] * k), int(box[3] * k)))
                 g.prev_view = None
         x0, y0, x1, y1 = g.box_view
+        g.full_shape = cur.shape
         view = cur[y0:y1, x0:x1]
         if first is not None and first.shape == cur.shape:
             first = first[y0:y1, x0:x1]
@@ -358,6 +390,9 @@ class KestrelAgent:
             span = 4
         g.delta = vis.change(view, g.prev_view) if g.prev_view is not None else 1.0
         g.frozen_s = g.frozen_s + 0.2 if g.delta < 0.0015 else 0.0
+        g.still_s = g.still_s + 0.2 if g.delta < 0.01 else 0.0
+        if g.phase == "play" and g.still_s < 1.3:            # a long stillness is a waiting screen, not play
+            g.calm = 0.97 * g.calm + 0.03 * (g.delta < 0.01)
         if g.delta > 0.12:
             g.s.lose_me()                                # a new screen: the player is not where it was
         self._credit_input(obs, view)
@@ -371,11 +406,18 @@ class KestrelAgent:
             else:
                 g.act_fails += 1
         g.sig = vis.sig(view)
+        ch, cw = (g.full_shape or view.shape)[:2]
+        g.s.pics = (obs.image, obs.frames[0][1] if len(obs.frames) >= 2 else None, (x0 / cw, y0 / ch, x1 / cw, y1 / ch))
         lead = int(round(g.lag)) + 1 if self.cfg["use_lead"] else 0
         eff = g.dir_log[-2][0] if len(g.dir_log) >= 2 else (0.0, 0.0)
         cur, cur_frames = g.dir_log[-1]
+        if g.looks is not None:
+            g.looks.frame(view, g.t)
         g.s.update(view, first, span, g.t - g.ctl_since, list((obs.held or {}).get("keys") or []), eff, lead,
                    cur, cur_frames)
+        if self.cfg.get("use_code_gate") and g.steps % 2 == 0:
+            g.rec.append((g.t, view, first, span, list(g.s.held), eff, lead, cur, cur_frames))
+            del g.rec[:-8]
         if not g.snaps or g.t - g.snaps[-1][0] >= 1.5:
             g.snaps.append((g.t, obs.image))
             del g.snaps[:-4]
@@ -411,6 +453,8 @@ class KestrelAgent:
                 and self._llm_up():
             return "", "turns"                         # the brief says every move counts: wait for the coach
         if g.mode == "turns":
+            if g.mq is not None:
+                return self._mq_step(obs), "queue"      # cfg use_move_queue: a coach plan, move by move
             if g.nav_goal is not None or g.nav_before is not None:
                 return self._nav_step(obs), "nav"       # a goto is being walked, or a press is being read
             return "", "turns"                         # only the coach's ACT plays (sent from _poll_coach)
@@ -428,7 +472,11 @@ class KestrelAgent:
                 self.log("controller stopped:", g.ctl_error)
                 if g.ctl_key in g.arms:
                     g.arms[g.ctl_key]["broken"] = True
-                if self._att_on():
+                best = g.judge.best(g.t, exclude={g.ctl_key}) if g.judge is not None else None
+                if best is not None and best in g.judge_ctls and not self._att_on():
+                    g.judge_trial = None
+                    self._install(*g.judge_ctls[best])         # the best measured controller plays again
+                elif self._att_on():
                     if g.ctl_key in g.trials:
                         g.trials[g.ctl_key]["broken"] = True
                     arms = self._arms()
@@ -480,13 +528,37 @@ class KestrelAgent:
                             g.replay = None             # that was no restart: nothing to replay
                     g.exit_try = None
                 return None
-            if near and g.t >= g.exit_cool and g.delta < 0.01 and g.seen_play and g.mode == "live":
+            board = bool(self.cfg.get("use_calm_guard")) and g.calm > 0.3
+            if near and g.t >= g.exit_cool and g.delta < 0.01 and g.seen_play and g.mode == "live" \
+                    and not (board and g.still_s < 1.2):
                 g.exit_cool = g.t + 1.5
                 g.exit_try = (near[0], g.t, g.view.copy())
                 self._attempt_end(obs)
                 return self._expand(g.exits[near[0]][1])
             if g.away_s >= 1.0:
                 g.seen_play = True
+            if g.quick_try is not None:
+                cmd0, sent_t, before, sig0 = g.quick_try
+                if g.t - sent_t >= 0.8:
+                    g.quick_try = None
+                    if before.shape == g.view.shape and vis.change(g.view, before) > 0.10:
+                        self._learn_exit(sig0, cmd0)
+                        g.restarts += 1
+                        g.quick_fail = 0
+                        g.event = g.event or "game over (restarted)"
+                    else:
+                        g.quick_fail += 1
+            elif (self.cfg.get("use_quick_restart") and g.exits and not near and g.mode == "live" and g.seen_play
+                    and g.frozen_s >= 1.2 and g.quick_fail < 2 and g.t - g.quick_t > 6.0 and not g.pending_act
+                    and g.act_check is None and not board):
+                # a still screen we do not know, after play: most often a game-over screen that looks a little
+                # different each time. Two tries that change nothing end this for the game (a quiet board).
+                g.quick_t = g.t
+                cmd0 = g.exits[-1][1]
+                g.quick_try = (cmd0, g.t, g.view.copy(), g.sig)
+                self._attempt_end(obs)
+                self.log(f"quick restart: '{cmd0}' at {g.t:.1f}s")
+                return self._expand(cmd0)
             # Nothing has changed for a while although we are playing live. With a model to ask, ask it (it sees
             # whether this is a menu or just a quiet board); only without one, try the start inputs blind.
             # the coach called it a waiting screen, but its own inputs failed twice: try the usual exits
@@ -556,6 +628,8 @@ class KestrelAgent:
             key = self._key_of(g.ctl)
             g.att_share[key] = g.att_share.get(key, 0) + 1
             g.att_steps += 1
+        if g.judge is not None and not self._att_on():
+            return                                       # the judge seats waiting controllers (_judge_tick)
         if g.ctl_next is not None and g.t - g.ctl_next[1] >= self._defer_cap():
             ctl, g.ctl_next = g.ctl_next[0], None        # it has waited long enough
             if not g.trials.get(self._key_of(ctl), {}).get("broken"):
@@ -580,6 +654,8 @@ class KestrelAgent:
         for k in (g.brief_kernel, g.ctl):                # the variation was for that attempt only
             if isinstance(k, FieldKernel):
                 k.slack, k.noise = k.slack0, 0.0
+        if g.judge is not None:
+            g.judge.attempt_over(g.t)
         self._attempt_scored(length / 20.0)
 
     # ------------------------------------------------------------------------ survival tournament
@@ -731,6 +807,9 @@ class KestrelAgent:
         every attempt is one arm's own and a good run is not cut short; it never waits longer than
         att_defer_max_s (twice that during a record attempt). In any other game: at once."""
         g = self.g
+        if g.judge is not None and not self._att_on():
+            self._judge_offer(ctl)
+            return
         if self._bandit_on() and g.epoch is not None and g.epoch["key"] == self._key_of(g.ctl) \
                 and g.t - g.epoch["last_gain_t"] < 20.0 and g.t - g.epoch["t0"] < float(self.cfg.get("epoch_s", 45.0)):
             # the sensor sees the controller in play scoring: the new one is tried when its time slice ends
@@ -807,7 +886,7 @@ class KestrelAgent:
     def _bandit_on(self) -> bool:
         g = self.g
         return (bool(self.cfg.get("use_epoch_bandit")) and self.sensor is not None and g.mode == "live"
-                and g.phase == "play" and self._sensor_ok() and not self._att_on())
+                and g.phase == "play" and self._sensor_ok() and not self._att_on() and g.judge is None)
 
     def _maybe_sense(self, obs):
         g, sn = self.g, self.sensor
@@ -1075,7 +1154,14 @@ class KestrelAgent:
             if g.brief_kernel:
                 self.log("brief-bound kernel:", g.brief_kernel.describe()[:200])
         if g.brief_kernel:
-            return g.brief_kernel.step(g.s)
+            k = g.brief_kernel
+            if (self.cfg.get("use_brief_release") and k.lost >= 30 and not k.ever and not k.aim and not k.fire
+                    and self.actor is not None and self.actor.ready):
+                self.log("brief-bound kernel never found the player; the fast player takes over")
+                g.brief_kernel = False
+                g.s.lose_me()
+                return ""
+            return k.step(g.s)
         b = g.brief
         prims = []
         for name, k in b.move_keys.items():
@@ -1136,6 +1222,12 @@ class KestrelAgent:
         if not g.coach_asked:
             if g.t >= self.cfg["coach_first_s"] and (g.phase == "play" or g.t > 2.0):
                 why = "first look"
+        elif g.mode == "turns" and (g.mq is not None or g.mq_ready):
+            if g.mq is None and (obs.program_left_s or 0) <= 0:
+                g.mq_ready = False
+                why = "your move"                       # the plan ended on a settled screen (turnq.MoveQueue)
+            else:
+                return
         elif g.mode == "turns":
             # The observation at the input's delivery frame is still the OLD board.
             # Never plan another move from it, or from half a multi-step program.
@@ -1187,7 +1279,8 @@ class KestrelAgent:
                      "Do not restart a live attempt just because its score is flat.")
         quick = (self.cfg["use_fast_turns"] and why == "your move" and g.coach_replied
                  and g.coach_asked % 5 != 0 and not g.event and not g.ctl_error)
-        if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games, "quick_turn": quick}):
+        if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games, "quick_turn": quick,
+                              "view": g.view if g.looks is not None else None}):
             if stalled:
                 g.turn_reviews += 1
                 g.last_review_at = g.turn_programs
@@ -1276,6 +1369,14 @@ class KestrelAgent:
         parts = [f"BRIEF: {g.brief.description}\nCONTROLS: {g.brief.controls}",
                  f"TIME: {g.t:.0f} s played, {float(info.get('remaining_s') or 0):.0f} s left. Asked because: {why}.",
                  "COLOURS (now):\n" + self._palette()]
+        if g.card is not None:
+            parts.insert(1, "GAME CARD (read from the brief): " + card_mod.summary(g.card))
+        if g.judge is not None:
+            res = g.judge.report(g.t, lambda k: "the brief-bound planner" if k == "brief" else "no controller" if k == "none"
+                                 else ("CODE " + k[5:9]) if k.startswith("code:") else k[7:60])
+            if res:
+                parts.append("MEASURED RESULTS by controller (the best one plays; a new one is tried for "
+                             f"{self.cfg.get('judge_trial_s', 40.0):g} s and kept only if it does as well): " + res)
         if g.scores and not (self.sensor is not None and self._sensor_ok()):
             parts.append("SCORE readings (time s: value): " + ", ".join(f"{t:.0f}: {v:g}" for t, v in g.scores[-6:]))
         if g.best is not None:
@@ -1289,6 +1390,19 @@ class KestrelAgent:
             if isinstance(g.ctl, CodeController) and g.ctl.last_error:
                 st += f"\n  last error: {g.ctl.last_error}"
             parts.append(st)
+        if self.cfg.get("use_show_source"):
+            src = getattr(g.ctl, "source", "") if g.ctl is not None else ""
+            if src:
+                parts.append("SOURCE of the controller in play (change only what fails, or reply CODE: keep):\n" + src[:3500])
+            rows = sorted(g.robots.items(), key=lambda kv: kv[1]["n"])[-6:]
+            if len(rows) >= 2 and not any(a["rates"] for a in g.arms.values()):
+                parts.append("HIGHEST SCORE READING under each controller: " + "; ".join(
+                    f"#{r['n']} {r['kind']}{' (in play)' if k == g.ctl_key else ''}: {r['best']:g} in {r['secs']:.0f} s"
+                    for k, r in rows))
+                top = max(g.robots.items(), key=lambda kv: kv[1]["best"])
+                if top[0] != g.ctl_key and top[1]["src"]:
+                    parts.append(f"SOURCE of #{top[1]['n']}, the one with the highest reading (send it again if the "
+                                 "newer ones do worse):\n" + top[1]["src"][:3500])
         if g.ctl_error and (g.ctl is None or self.cfg.get("use_reject_feedback", True)):
             # v7.1 reported this only when no controller was running: in the recorded Cavebots session the
             # first controller ran on while 11 later ones were rejected, and the coach was never told why.
@@ -1343,6 +1457,18 @@ class KestrelAgent:
                          + (f"\nLAST WALK: {g.nav_report}" if g.nav_report else ""))
         elif g.nav is not None and g.nav.dead and g.nav_report:
             parts.append(f"LAST WALK: {g.nav_report}. Do not use goto in this game.")
+        if g.mq_report:
+            parts.append(f"YOUR LAST MOVE LIST: {g.mq_report}")
+            g.mq_report = ""
+        if g.looks is not None:
+            seen = g.looks.summary()
+            want = [o for o in (g.card or {}).get("objects", []) if o not in g.looks.kinds]
+            parts.append("OBJECT TRACKER (things you boxed in OBJECTS, found now by their looks): " + seen +
+                         ". Box any that are wrong or missing again." if seen else
+                         "OBJECT TRACKER: nothing named yet. Give OBJECTS with a box around the player and each kind of "
+                         "thing that matters, so controllers can use s.see(name) and s.all(name).")
+            if want:
+                parts.append("Still to box in OBJECTS: " + ", ".join(want[:6]))
         if g.notes:
             parts.append("YOUR NOTES:\n" + g.notes[-1200:])
         parts.append(f"MODE now: {g.mode}. The last screenshot is NOW. Reply in the required format.")
@@ -1386,17 +1512,26 @@ class KestrelAgent:
                         g.epoch = None
         if self.sensor is not None and f.get("SCORE_NUM") is not None:
             g.coach_reads = (g.coach_reads + [(r["meta"]["t"], f["SCORE_NUM"])])[-30:]
+        if g.looks is not None and f.get("OBJECTS") and r["meta"].get("view") is not None:
+            for name, box in parse_objects(f["OBJECTS"]):
+                self.log(f"looks: {name} {box} {g.looks.teach(name, box, r['meta']['view'], r['meta']['t'])}")
         if not r["meta"].get("quick_turn"):
             g.notes = "\n".join(f"{k}: {f[k]}" for k in ("LEARNED", "PLAN") if f.get(k))[:1500]
         # Score readings. v5.1 (public 0.386) took every number the coach reported, also from a stale reply; v6
         # changed the question, the parsing and this bookkeeping together, and v7.1 with all of it scored 0.352.
         # The default is v5.1's; cfg use_v6_scoring brings the v6 rules back.
         v6 = bool(self.cfg.get("use_v6_scoring"))
+        if f.get("SCORE_NUM") is not None and g.ctl is not None and r["meta"]["t"] >= g.ctl_since:
+            row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                  "secs": 0.0, "src": getattr(g.ctl, "source", "")})
+            row["best"], row["secs"] = max(row["best"], f["SCORE_NUM"]), max(row["secs"], g.t - g.ctl_since)
         if not v6 and f.get("SCORE_NUM") is not None and not (self.sensor is not None and self._sensor_ok()):
             g.scores.append((r["meta"]["t"], f["SCORE_NUM"]))
             del g.scores[:-40]
             self._tournament()
         if age > self.cfg["coach_stale_s"]:
+            if self.cfg.get("use_late_code") and g.mode == "live" and "turn" not in str(f.get("MODE", "")).lower():
+                self._late_controller(f)
             return
         g.coach_replied = True
         g.fresh_coach_replies += 1
@@ -1436,7 +1571,14 @@ class KestrelAgent:
             # dropped the controller without a word to anyone)
             is_code = isinstance(code, str) and (("def control" in code) if self.cfg.get("use_lenient_code", True)
                                                  else code.startswith("def"))
-            if self.cfg["use_code"] and is_code:
+            young = (self.cfg.get("use_code_gate") and isinstance(g.ctl, CodeController) and g.ctl_origin == "coach"
+                     and g.ctl.errors == 0 and g.t - g.code_t < float(self.cfg.get("code_min_gap_s", 30.0)))
+            if self.cfg["use_code"] and is_code and young:
+                g.hold_note = (f"Your controller in play has run only {g.t - g.code_t:.0f} s without an error; it gets "
+                               f"{self.cfg.get('code_min_gap_s', 30.0):g} s before a new one replaces it. Reply CODE: keep, "
+                               "or send a fix after that.")
+                self.log("code gate: new CODE refused, the one in play is young and has no errors")
+            elif self.cfg["use_code"] and is_code:
                 new_ctl = self._try(lambda: CodeController(code), "code")
             if new_ctl is None and self.cfg["use_kernels"] and isinstance(kern, dict):
                 new_ctl = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
@@ -1449,6 +1591,11 @@ class KestrelAgent:
                     (isinstance(code, str) and "def control" in code) or isinstance(kern, dict)):
                 g.event = g.event or "controller rejected"
         g.mode = mode
+        if g.mq is not None and (mode != "turns" or waiting):
+            g.mq.abort("the coach left turn play")
+            g.mq = None
+        if waiting and mode == "live" and self.cfg.get("use_menu_code"):
+            self._late_controller(f, waiting=True)
         if new_ctl is not None and g.ctl is not None and (
                 (new_ctl.source and new_ctl.source == g.ctl.source) or
                 (not new_ctl.source and not g.ctl.source and new_ctl.describe() == g.ctl.describe())):
@@ -1468,12 +1615,26 @@ class KestrelAgent:
         goto = self._goto_of(actline) if (mode == "turns" and not waiting) else None
         g.nav_goal = None                               # any new coach reply ends the walk in progress
         if goto is not None and scene_same:
+            if g.mq is not None:                        # a walk replaces the move list in play
+                g.mq.abort("replaced by a walk")
+                g.mq = None
             g.nav_goal, g.nav_n, g.nav_log, g.nav_still = goto, 0, [], 0
             g.nav_px = None
             g.nav.new_goal()
             g.nav_walks += 1
             g.turn_pending = False
         elif actline and scene_same and (waiting or mode == "turns" or live_ok):
+            if g.mq is not None:                        # a newer plan replaces the one in play
+                g.mq.abort("replaced by a newer plan")
+                g.mq = None
+            items = (split_moves(actline, int(self.cfg.get("mq_max_moves", 8)))
+                     if self.cfg.get("use_move_queue") and mode == "turns" and not waiting else [])
+            if len(items) >= 2:
+                g.mq, g.mq_ready = MoveQueue(items, self.cfg), False
+                g.mq_stats["plans"] += 1
+                g.turn_pending = False
+                self.log(f"queue: {len(items)} moves: {'; '.join(items)[:120]}")
+                return
             g.pending_act = actline
             if mode == "turns":
                 g.turn_pending, g.turn_still = True, 0.0
@@ -1482,6 +1643,44 @@ class KestrelAgent:
                 g.act_check = (actline, g.t, g.view.copy(), g.sig)   # if it leaves the screen, remember it
         elif mode == "turns":
             g.turn_pending, g.turn_still = True, 0.0
+
+    def _late_controller(self, f, waiting=False):
+        """Install the controller of a reply whose screen is gone (late, or written on a menu): a controller reads
+        the screen itself. Board kernels are left out: their box is checked against the screen now showing."""
+        g = self.g
+        if isinstance(g.ctl, (MergeKernel, BlocksKernel)) and self._stick():
+            return                                      # (one whose score is rising is kept by _offer, which says so)
+        code, kern, new = f.get("CODE"), f.get("KERNEL"), None
+        if self.cfg["use_code"] and isinstance(code, str) and "def control" in code:
+            new = self._try(lambda: CodeController(code), "code")
+        elif self.cfg["use_kernels"] and isinstance(kern, dict) and kern.get("type") not in ("merge", "blocks"):
+            new = self._try(lambda: make_kernel(kern, self.cfg), "kernel")
+        if new is None:
+            if g.ctl_error:
+                g.event = g.event or "controller rejected"
+            return
+        if g.ctl is not None and self._key_of(new) == self._key_of(g.ctl):
+            return
+        g.coach_replied = True
+        self.log("controller taken from a", "menu/game-over reply" if waiting else "late reply")
+        self._offer(new)
+
+    # ------------------------------------------------------------------------ move queue (cfg use_move_queue)
+    def _mq_step(self, obs) -> str:
+        """One grid point of a coach plan in turns mode: the next move once the last one has settled and
+        changed the screen; '' while waiting. When the plan is over the coach is asked at once."""
+        g, q = self.g, self.g.mq
+        if (obs.program_left_s or 0) > 0 or g.pending_act:
+            return ""
+        cmd = q.step(g.t, g.view, g.sig, g.delta, g.lag)
+        if cmd is None:
+            g.mq_report = q.report()
+            g.mq_stats["moves"] += len(q.made)
+            g.mq_stats["stopped"] += bool(q.stop_reason)
+            self.log("queue:", g.mq_report[:200])
+            g.mq, g.mq_ready = None, True
+            return ""
+        return cmd
 
     # ------------------------------------------------------------------------ goto
     def _goto_of(self, actline: str):
@@ -1554,12 +1753,123 @@ class KestrelAgent:
                     if not steps or not act.checked(steps, g.mapper):
                         raise ValueError(f"not a command line: {out[:80]!r}")
             if isinstance(ctl, CodeController):
+                if self.cfg.get("use_code_gate") and len(g.rec) >= 3:
+                    self._dry_run(ctl)
                 ctl.errors = 0
             return ctl
         except Exception as e:  # noqa: BLE001
             g.ctl_error = f"{kind} rejected: {type(e).__name__}: {e}"[:300]
             self.log(g.ctl_error)
             return None
+
+    def _dry_run(self, ctl):
+        """cfg use_code_gate: play a new controller on the last few seconds of frames before it plays the game.
+        Two crashes, or command lines the harness would refuse, reject it (the coach is told the error)."""
+        import copy
+        g = self.g
+        probe = S()
+        probe.keys = dict(g.s.keys)
+        probe.looks = copy.deepcopy(g.looks) if g.looks is not None else None
+        crashes, err = 0, ""
+        for t, view, first, span, held, eff, lead, cur, cur_frames in g.rec:
+            if probe.looks is not None:
+                probe.looks.frame(view, t)
+            probe.update(view, first, span, 0.0, held, eff, lead, cur, cur_frames)
+            before = ctl.errors
+            out = ctl.step(probe)
+            if ctl.errors > before:
+                crashes += 1
+                err = ctl.last_error
+            elif out:
+                steps, _ = act.compile_ops(act.parse(out), g.mapper)
+                if not steps or not act.checked(steps, g.mapper):
+                    raise ValueError(f"on a frame from {g.t - t:.1f} s ago it returned {out[:80]!r}, not a command line")
+        if crashes >= 2:
+            raise ValueError(f"crashed on {crashes} of the last {len(g.rec)} frames (dry run): {err}")
+
+    # ------------------------------------------------------------------------ game card (cfg use_card)
+    def _card_tick(self, obs):
+        g, c = self.g, self.carder
+        if g.card is None and not g.card_asked and not c.busy and c.available():
+            info = obs.info or {}
+            if c.ask([], f"BRIEF: {info.get('description') or ''}\nCONTROLS: {info.get('controls') or ''}",
+                     {"t": g.t, "game": self.games}):
+                g.card_asked = True
+        r = c.poll()
+        if r is None or r["meta"].get("game") != self.games:
+            return
+        card = r["fields"].get("CARD")
+        if card is None:
+            self.log(f"card: none ({r['error'] or r['raw'][:120]!r})")
+            return
+        g.card = card
+        b = g.brief
+        if card["turn_based"] and not card["score"]["survival"]:
+            b.turn_based = True
+        if card["score"]["survival"]:
+            b.survival = True
+        if card["move"] and not b.move_keys:
+            b.move_keys = dict(card["move"])
+            g.s.keys = dict(card["move"])
+        if card["start"] and g.phase == "start":        # the card's start inputs are tried next
+            rest = [s for s in g.start_list[g.start_i:] if s not in card["start"]]
+            g.start_list[g.start_i:] = list(card["start"]) + rest
+        b.restart = [s for s in card["restart"] if s not in b.restart] + list(b.restart)
+        if g.judge is not None:
+            g.judge.sign = -1.0 if card["score"]["direction"] == "min" else 1.0
+            g.judge.per_attempt = card["score"]["per_attempt"]
+        if self.coach is not None and self.cfg.get("use_tactic_gate"):
+            words = card_mod.gate_words(card)
+            if words:
+                self.coach.system = build_system(self.cfg, f"{b.description} {b.controls} {words}")
+        self.log(f"card ({r['took_s']:.1f}s): {card_mod.summary(card)[:300]}")
+
+    # ------------------------------------------------------------------------ judge (cfg use_judge)
+    def _judge_tick(self):
+        g = self.g
+        j = g.judge
+        j.play(g.t, g.ctl_key or self._key_of(g.ctl))
+        for t, v in g.scores:
+            if t > g.judge_t:
+                j.reading(t, v)
+                g.judge_t = t
+        tr = g.judge_trial
+        if tr is not None:
+            key0, ctl0, origin0, t0, att0 = tr
+            new = g.ctl_key
+            played = j.secs(new, g.t)
+            done = played >= float(self.cfg.get("judge_trial_s", 40.0)) or (
+                j.mode() == "attempt" and j.arms.get(new, {}).get("attempts", 0) > att0) or new == key0
+            if done:
+                g.judge_trial = None
+                m_new, m_old = j.mark(new, g.t), j.mark(key0, g.t)
+                keep = float(self.cfg.get("judge_keep", 0.9))
+                worse = m_old is not None and m_old > 0 and (m_new is None or m_new < keep * m_old)
+                if worse and new != key0:
+                    self.log(f"judge: the new controller reached {m_new}, the one before {m_old:g}: back to it")
+                    g.hold_note = ("Your new controller did worse than the one before it (measured), so the earlier one "
+                                   "plays again. Improve the best one (see MEASURED RESULTS), do not start over.")
+                    self._install(ctl0, origin0)
+                else:
+                    self.log(f"judge: the new controller stays ({m_new} vs {m_old})")
+        if g.judge_trial is None and g.ctl_next is not None and not (j.record_run() and g.t - g.ctl_next[1] < 45.0):
+            ctl, g.ctl_next = g.ctl_next[0], None
+            self._judge_offer(ctl)
+
+    def _judge_offer(self, ctl):
+        """A new coach controller: a trial now, unless a trial runs or the attempt in play is a record still
+        climbing (then it waits, at most 45 s)."""
+        g = self.g
+        if g.judge_trial is not None or (g.ctl is not None and g.judge.record_run()):
+            if g.ctl_next is None:
+                self.log("judge: the new controller waits (trial or record run in play)")
+            g.ctl_next = (ctl, g.ctl_next[1] if g.ctl_next is not None else g.t)
+            return
+        g.ctl_next = None
+        prev = (g.ctl_key, g.ctl, g.ctl_origin)
+        self._install(ctl, "coach")
+        if prev[1] is not None or prev[0] == "brief":
+            g.judge_trial = (prev[0], prev[1], prev[2], g.t, g.judge.arms.get(g.ctl_key, {}).get("attempts", 0))
 
     def _install(self, ctl, origin):
         g = self.g
@@ -1572,6 +1882,11 @@ class KestrelAgent:
         g.ctl_score0 = None if self.cfg.get("use_v6_scoring") else (g.scores[-1] if g.scores else None)
         g.s.mem = {}
         g.held_key = None
+        if g.judge is not None:
+            g.judge_ctls[g.ctl_key] = (ctl, origin)
+            g.judge.play(g.t, g.ctl_key)
+        if isinstance(ctl, CodeController) and origin == "coach":
+            g.code_t = g.t
         self.log("controller:", ctl.describe()[:200] if ctl is not None else "none")
 
     def _tournament(self):
@@ -1579,6 +1894,8 @@ class KestrelAgent:
         g = self.g
         if not self.cfg["use_tournament"] or g.ctl is None or not g.scores or self._bandit_on():
             return
+        if g.judge is not None and not self._att_on():
+            return                                      # the judge decides (_judge_tick)
         if self._att_on() and g.attempts >= 2:
             return                                      # restarts are seen: attempts decide (_seat_next)
         t1, s1 = g.scores[-1]

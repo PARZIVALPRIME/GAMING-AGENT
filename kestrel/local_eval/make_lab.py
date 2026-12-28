@@ -39,7 +39,8 @@ def _src(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = ()) -> None:
+def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
+          samples: str | None = None) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -99,7 +100,8 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    raise RuntimeError('No pool games found under /kaggle/input. Add Input -> the gga-pool-games dataset '\n"
                       "                       '(the one used for lab 4/5, with POOL_SRC.txt or gga_pool_src.zip), then run again.')\n"
                       "print('pool sources:', POOL_SRC)\n"
-                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {(games.split(',') if games else None)!r})\n"
+                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {(games.split(',') if games else None)!r}, "
+                      f"samples={(samples.split(',') if samples else [])!r})\n"
                       "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
@@ -131,7 +133,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "      'status': {e['game']: e['status'] for e in RESULTS[t]['episodes']}} for t in tags}))\n"),
         _cell("code", "# per game: the controller timeline (installs, holds, sticks, slices, sensor, refusals) and the coach's first looks\n"
                       "KEYS = ('controller:', 'hold:', 'stick:', 'epoch:', 'sensor:', 'tournament:', 'rejected', 'unstick', 'error',\n"
-                      "        'first look', 'merge board', 'stopped')\n"
+                      "        'first look', 'merge board', 'stopped', 'judge:', 'card', 'looks:', 'code gate', 'queue:')\n"
                       "for tag in AGENTS:\n"
                       "    log = Path('/kaggle/working/lab_runs') / tag / 'agent.log'\n"
                       "    if not log.is_file():\n"
@@ -170,8 +172,9 @@ def main() -> None:
     ap.add_argument("--games", default=None)
     ap.add_argument("--also", action="append", default=[], help="tag=other_notebook.ipynb (agent only; same server)")
     ap.add_argument("--variant", action="append", default=[], help="tag=key=value,key=value (base agent, KESTREL_SET)")
+    ap.add_argument("--samples", default=None, help="sample games to play blind too, e.g. asteroid_capitalist,blarglike,off_line")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples)
 
 
 if __name__ == "__main__":

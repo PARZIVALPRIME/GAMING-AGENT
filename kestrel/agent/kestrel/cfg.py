@@ -92,6 +92,46 @@ DEFAULTS = {
     "use_epoch_bandit": False,    # controllers play time slices; the one gaining most measured score plays most
     "epoch_s": 45.0,
     "epoch_explore": 0.2,
+    "use_move_queue": False,      # turns mode: an ACT with several moves plays them one at a time, each after the
+                                  # screen settled from the last and changed (else one retry, then stop); a screen
+                                  # that becomes another screen stops the list; the coach is asked at once with a
+                                  # report (turnq.py). Off = v13: the chain is one timed program, 150 ms per tap.
+    "mq_max_moves": 8,            # moves kept from one ACT
+    "mq_settle_steps": 2,         # grid points in a row with a still screen = settled
+    "mq_max_wait_s": 2.0,         # a move is judged after this long even if the screen never settles
+    "mq_still": 0.004,            # share of changed pixels below which a grid point counts as still (as turn_settle)
+    "mq_noop": 0.0015,            # share of changed pixels below which a move changed nothing (as frozen_s)
+    "mq_scene_sig": 30.0,         # mean 16x16 signature distance above which the screen became another screen
+    "use_looks": False,           # the coach boxes the player and each kind of thing (OBJECTS); looks.py learns their
+                                  # looks and finds them every step: controllers call s.see(name) / s.all(name),
+                                  # and s.me() falls back to the named player. Off = v14.
+    "use_card": False,            # card.py: one text-only model call at t=0 turns the brief into a game card (family,
+                                  # turn-based, score direction / per attempt / survival, start, restart, keys, things
+                                  # to track); it sets brief flags, start inputs, prompt gates and the judge's mode
+    "card_tokens": 400,
+    "card_timeout_s": 20.0,
+    "use_judge": False,           # judge.py: score readings are credited to the controller that played; a new coach
+                                  # controller gets a trial and stays only if it does as well (best score per attempt,
+                                  # or score/min where the score adds up). Replaces ctl_hold, the rate tournament and
+                                  # the epoch contest outside survival games
+    "judge_trial_s": 40.0,        # play time a new controller gets before it is compared (or one attempt)
+    "judge_keep": 0.9,            # it stays when its mark is at least this share of the one before
+    "use_code_gate": False,       # new CODE is dry-run on the last ~3 s of frames (2 crashes = rejected), and a young
+                                  # error-free coach controller is not replaced within code_min_gap_s
+    "code_min_gap_s": 30.0,
+    "use_skills": False,          # the coach is told about s.toward / s.away / s.steer / s.aim / s.both (always there)
+    # --- v14 (False = the partner's v13) ---
+    "use_menu_code": True,  # a controller written while a menu or game-over screen was showing is installed (v12 dropped it silently)
+    "use_late_code": True,  # a controller from a reply older than coach_stale_s is installed; only its ACT is too old
+    "use_error_decay": True,  # 3 errors stop a controller only when they come close together (v12: 3 in its whole life)
+    "use_show_source": True,  # the coach sees the source of the controller in play, and what each earlier one reached
+    "use_brief_release": True,  # a brief-bound planner that never finds the player makes room for the fast player
+    "use_brief_words": True,  # 'avoid the red cars on the road' makes red bad (v12 read it as the path to follow)
+    "use_quick_restart": True,  # a frozen screen after play: the input that restarted before is tried at once, not after a coach reply
+    "use_calm_guard": True,  # in a calm game (often a still picture) a remembered game-over screen counts only after 1.2 s without any change: lab 6 threw a good 2048 game away again and again
+    "use_units_fix": True,  # 12m is 12 metres, not 12 million; **1250**, ~1200, 1250/2000 and +30 are scores too
+    "use_wide_gate": True,  # the one-button robot is also offered when the brief says fly, gap, pipe, tap, gravity, endless ...
+    "use_jump2": False,  # the one-button robot is the second version (jump/jump2.py): it learns the physics and knows its presses in flight
     "use_nav": False,             # `goto X Y` in turn mode: the coach points at a tile, nav.py walks there closed-loop
     "nav_max_moves": 40,          # presses one goto may spend
     "use_actor": True,            # fast no-thinking model lane: one command line per ~second when no controller plays

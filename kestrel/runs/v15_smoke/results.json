@@ -1,0 +1,144 @@
+{
+ "args": {
+  "harness": "..\\generalist-gaming-agent",
+  "agent": "agent\\agent.py",
+  "games": "off_line,blarglike,asteroid_capitalist",
+  "minutes": 1.5,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "C:\\Users\\MOHAMRIB\\OneDrive - Novartis Pharma AG\\gamingtest\\kestrel\\local_eval\\_nobrowsers",
+  "out": "runs\\v15_smoke",
+  "agent_env": []
+ },
+ "agent_load_s": 1.5,
+ "summary": {
+  "off_line": {
+   "n": 1,
+   "mean": 0.08066581306017925,
+   "sd": null
+  },
+  "blarglike": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  },
+  "asteroid_capitalist": {
+   "n": 1,
+   "mean": 0.15625,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.07897193768672642,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 420,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "3": 1,
+    "1": 392,
+    "2": 27
+   },
+   "elapsed_s": 90.0,
+   "score": 0.08066581306017925,
+   "raw_best": 63,
+   "wall_s": 164.6,
+   "speed": 0.632,
+   "best_by_minute": [
+    55,
+    63
+   ],
+   "cadence": {
+    "replies": 420,
+    "refused": 0,
+    "skipped": 40,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 90.2,
+   "think_ms_p95": 130.0,
+   "think_ms_max": 509.9,
+   "on_time": 0.933
+  },
+  {
+   "game": "blarglike",
+   "repeat": 0,
+   "steps": 423,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 397,
+    "2": 26
+   },
+   "elapsed_s": 90.0,
+   "score": 0.0,
+   "raw_best": 1,
+   "wall_s": 211.1,
+   "speed": 0.471,
+   "best_by_minute": [
+    1,
+    1
+   ],
+   "cadence": {
+    "replies": 423,
+    "refused": 0,
+    "skipped": 368,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 24
+   },
+   "think_ms_p50": 36.8,
+   "think_ms_p95": 175.8,
+   "think_ms_max": 223.1,
+   "on_time": 0.939
+  },
+  {
+   "game": "asteroid_capitalist",
+   "repeat": 0,
+   "steps": 428,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 414,
+    "2": 9,
+    "3": 4,
+    "5": 1
+   },
+   "elapsed_s": 90.0,
+   "score": 0.15625,
+   "raw_best": 900,
+   "wall_s": 182.0,
+   "speed": 0.571,
+   "best_by_minute": [
+    800,
+    900
+   ],
+   "cadence": {
+    "replies": 428,
+    "refused": 0,
+    "skipped": 115,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 1
+   },
+   "think_ms_p50": 65.9,
+   "think_ms_p95": 114.1,
+   "think_ms_max": 887.0,
+   "on_time": 0.967
+  }
+ ]
+}

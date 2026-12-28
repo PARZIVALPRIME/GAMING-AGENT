@@ -128,8 +128,21 @@ ACT: one line of commands to run now
 KERNEL: none | keep | {{json}}
 CODE: none | keep | a ```python block"""
 
-FIELDS = ("SCREEN", "STATE", "SCORE", "SCORE_BOX", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL", "CODE")
+FIELDS = ("SCREEN", "STATE", "SCORE", "SCORE_BOX", "OBJECTS", "LEARNED", "PLAN", "MODE", "ACT", "KERNEL", "CODE")
 _FIELD_RE = re.compile(r"^\s*[*#\-\s]*(" + "|".join(FIELDS) + r")\s*\**\s*:\s*\**\s*(.*)$", re.I)
+# cfg use_looks: the coach names the things that matter with boxes; looks.py tracks them every step for controllers
+_OBJECTS = ("OBJECTS: name x0 y0 x1 y1; name x0 y0 x1 y1 ... a tight box (0-999 grid, on the LAST screenshot) around ONE "
+            "example of each kind of thing that matters: always the player, then enemies/hazards, pickups, goal, ball ... "
+            "(one-word names), or keep if the earlier boxes are still right")
+_LOOKS_API = ("\n  s.see(name) -> the thing you named in OBJECTS, found now by its looks (blob, with vx vy) or None; "
+              "s.all(name) -> every thing that looks like it. Prefer these to colours: s.see('player'), s.all('enemy').")
+# cfg use_skills: tested building blocks that return command lines, so a controller is a few lines of decisions
+_SKILLS_API = ("  SKILLS (each returns a command line, '' when it does not apply; the movement keys come from the brief):\n"
+               "  s.toward(target, extra='') hold the keys that move the player to target (blob or (x,y)); "
+               "s.away(threats, radius=200) move away from the threats within radius (predicted); "
+               "s.steer(target, avoid, radius=180) dodge first, else go to target; s.aim(target, fire=True) hold the mouse "
+               "button on where target will be; s.both(a, b) hold two commands together. Example: "
+               "return s.both(s.steer(s.see('coin'), s.all('enemy')), s.aim(s.see('enemy')))")
 
 # v13 (cfg use_score_fix): the score the brief defines, never a speedometer (lab 5: "SCORE=? (... mph 40)" became 40)
 _SCORE_FIX = ("SCORE: the quantity the BRIEF names as the score, as one number, or ? if it is not shown (never speed, "
@@ -151,13 +164,25 @@ _GATES = {"jump": r"jump|flap|hop|leap|runner|obstacle|bird|dino",
           "merge": r"tile|merge|2048|slide"}
 
 
+# cfg use_move_queue: several moves per turns-mode ACT, played on settled screens (turnq.MoveQueue)
+_TURNS_V13 = ("- Turn-based games, puzzles, board and card games, anything where nothing moves until you act: MODE turns and "
+              "one careful ACT; you are asked again as soon as the screen settles. One tap is one move.")
+_TURNS_QUEUE = ("- Turn-based games, puzzles, board and card games, anything where nothing moves until you act: MODE turns. "
+                "ACT may list up to 8 moves separated by ';' (tap ArrowUp; tap ArrowUp; tap ArrowLeft): they are played one "
+                "at a time, each only after the screen has settled from the last, so no press is lost to an animation. "
+                "The list stops early if a move changes nothing or the screen becomes another screen (new level, death, "
+                "dialog), and you are asked again with a report. List every move you are sure of; one tap is one move.")
+
+
 def build_system(cfg: dict, brief: str | None = None) -> str:
     """The coach's system prompt. With use_tactic_gate and a brief, game-kind lines only where the brief calls for them."""
     low = (brief or "").lower()
     gate = bool(cfg.get("use_tactic_gate")) and brief is not None
 
     def want(kind):
-        return not gate or re.search(_GATES[kind], low) is not None
+        more = {"jump": r"|\bfly|flying|\bgaps?\b|pipe|\btap\b|gravity|endless|\brun\b|spike|helicopter|one.button",
+                "blocks": "", "paddle": "", "merge": r"|2048|combine"}[kind] if cfg.get("use_wide_gate") else ""
+        return not gate or re.search(_GATES[kind] + more, low) is not None
 
     assert SYSTEM.count("\n" + _SCORE_V51 + "\n") == 1 and SYSTEM.count(_MERGE_TACTIC) == 1
     system = SYSTEM
@@ -170,8 +195,20 @@ def build_system(cfg: dict, brief: str | None = None) -> str:
     if cfg.get("use_score_sensor"):
         line = next(x for x in system.splitlines() if x.startswith("SCORE: "))
         system = system.replace("\n" + line + "\n", "\n" + line + "\n" + _SCORE_BOX + "\n")
+    if cfg.get("use_looks"):
+        anchor = "\nLEARNED: rules and facts"
+        api = "  s.lead(blob) -> (x,y)"
+        assert system.count(anchor) == 1 and system.count(api) == 1
+        system = system.replace(anchor, "\n" + _OBJECTS + anchor).replace(api, _LOOKS_API.lstrip("\n") + "\n" + api)
+    if cfg.get("use_skills"):
+        api = "  s.lead(blob) -> (x,y)"
+        assert system.count(api) == 1
+        system = system.replace(api, _SKILLS_API + "\n" + api)
     if cfg.get("use_epoch_bandit"):
         system = system.replace(_DECIDE_LAST, _DECIDE_LAST + _BANDIT_LINE)
+    if cfg.get("use_move_queue"):
+        assert system.count(_TURNS_V13) == 1
+        system = system.replace(_TURNS_V13, _TURNS_QUEUE)
     if not want("merge"):
         system = system.replace(_MERGE_TACTIC, "")
     if cfg.get("use_jump_kernel") and want("jump"):
@@ -187,7 +224,8 @@ def build_system(cfg: dict, brief: str | None = None) -> str:
     return system
 
 
-def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True, score_fix: bool = False) -> dict:
+def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True, score_fix: bool = False,
+                units_fix: bool = False) -> dict:
     """The coach's reply -> {field: value}. Tolerates bold, bullets, any case, and a fenced CODE block."""
     out: dict = {}
     code = re.search(r"```(?:python|py)?\s*\n(.*?)```", text or "", re.S)
@@ -227,8 +265,12 @@ def parse_reply(text: str, strict_score: bool = False, lenient_code: bool = True
                           out.get("SCORE", "").strip(), re.I)
         out["SCORE_NUM"] = float(sc.group(1).replace(",", "")) if sc else None
     elif score_fix:                                      # v13: a leading number that is not a speed, lives ...; "?" is none
-        tokens = out.get("SCORE", "").strip().split()
-        value = read_number(tokens[0].rstrip(".;")) if tokens else None
+        text0 = out.get("SCORE", "").strip()
+        if units_fix:
+            text0 = re.sub(r"^[*_`~\s]*(?:score\s*[:=]\s*)?[*_`~+\s]*", "", text0, flags=re.I).replace("*", "").replace("`", "")
+            text0 = re.sub(r"^(\$?\d[\d,.]*)\s*/\s*\d[\d,.]*", r"\1", text0)
+        tokens = text0.split()
+        value = read_number(tokens[0].rstrip(".;"), units_fix) if tokens else None
         unit = tokens[1].lower().strip(".,;()") if len(tokens) > 1 else ""
         out["SCORE_NUM"] = value if value is not None and unit not in _NOT_SCORE_UNITS else None
     else:                                                # v5.1: the first number in the field
@@ -390,7 +432,7 @@ class Coach:
             if out and not meta.get("quick_turn"):
                 self.history += [{"role": "user", "content": text[-2500:]}, {"role": "assistant", "content": out[:2500]}]
             self._result = {"fields": parse_reply(out, bool(self.cfg.get("use_v6_scoring")), bool(self.cfg.get("use_lenient_code", True)),
-                                                   bool(self.cfg.get("use_score_fix"))) if out else {}, "raw": out,
+                                                   bool(self.cfg.get("use_score_fix")), bool(self.cfg.get("use_units_fix"))) if out else {}, "raw": out,
                             "error": err, "took_s": took, "meta": meta}
 
 
@@ -445,10 +487,12 @@ SENSOR_SYSTEM = ("You read numbers off game screens. The image is a crop around 
                  "the score exactly as shown (for example 1250, 1.2K or 1:23), nothing else, or ? if no number is visible.")
 
 
-def read_number(text: str):
+def read_number(text: str, units_fix: bool = False):
     """'1,250' 1250; '$350' 350; '1.2K' 1200; '3M' 3e6; '1:23' 83 (a clock, in seconds); anything else None."""
     s = (text or "").strip().replace(",", "").replace(" ", "")
     m = re.fullmatch(r"\$?(-?\d+(?:\.\d+)?)([kmb]?)", s, re.I)
+    if m and units_fix and m.group(2) == "m":           # a small m is metres (runners); millions are written M
+        return float(m.group(1))
     if m:
         return float(m.group(1)) * {"": 1, "k": 1e3, "m": 1e6, "b": 1e9}[m.group(2).lower()]
     m = re.fullmatch(r"(\d+):(\d{2})(?::(\d{2}))?", s)
@@ -473,7 +517,7 @@ class Sensor(Coach):
                     "messages": [{"role": "system", "content": SENSOR_SYSTEM}, {"role": "user", "content": content}]}
             msg = (self._post(body, float(self.cfg.get("sensor_timeout_s", 6.0)))["choices"][0].get("message") or {})
             out = re.sub(r"(?s)<think>.*?</think>", "", msg.get("content") or "").strip()
-            value = read_number(out)
+            value = read_number(out, bool(self.cfg.get("use_units_fix")))
             self.stats["calls"] += 1
         except Exception as e:  # noqa: BLE001
             err = f"{type(e).__name__}: {e}"[:200]

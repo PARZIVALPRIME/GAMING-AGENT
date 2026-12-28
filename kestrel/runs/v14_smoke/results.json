@@ -1,0 +1,103 @@
+{
+ "args": {
+  "harness": "..\\generalist-gaming-agent",
+  "agent": "agent\\agent.py",
+  "games": "off_line,asteroid_capitalist",
+  "minutes": 1.5,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "C:\\Users\\MOHAMRIB\\OneDrive - Novartis Pharma AG\\gamingtest\\kestrel\\local_eval\\_nobrowsers",
+  "out": "runs\\v14_smoke",
+  "agent_env": []
+ },
+ "agent_load_s": 1.9,
+ "summary": {
+  "off_line": {
+   "n": 1,
+   "mean": 0.07170294494238157,
+   "sd": null
+  },
+  "asteroid_capitalist": {
+   "n": 1,
+   "mean": 0.140625,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.10616397247119078,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 419,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "3": 1,
+    "1": 390,
+    "2": 28
+   },
+   "elapsed_s": 90.0,
+   "score": 0.07170294494238157,
+   "raw_best": 56,
+   "wall_s": 135.4,
+   "speed": 0.784,
+   "best_by_minute": [
+    56,
+    56
+   ],
+   "cadence": {
+    "replies": 419,
+    "refused": 0,
+    "skipped": 53,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 95.1,
+   "think_ms_p95": 131.9,
+   "think_ms_max": 330.3,
+   "on_time": 0.931
+  },
+  {
+   "game": "asteroid_capitalist",
+   "repeat": 0,
+   "steps": 369,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 289,
+    "2": 80
+   },
+   "elapsed_s": 90.0,
+   "score": 0.140625,
+   "raw_best": 810,
+   "wall_s": 145.0,
+   "speed": 0.721,
+   "best_by_minute": [
+    750,
+    810
+   ],
+   "cadence": {
+    "replies": 369,
+    "refused": 0,
+    "skipped": 129,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 3
+   },
+   "think_ms_p50": 128.7,
+   "think_ms_p95": 165.7,
+   "think_ms_max": 236.5,
+   "on_time": 0.783
+  }
+ ]
+}

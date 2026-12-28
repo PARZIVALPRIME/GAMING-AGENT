@@ -26,7 +26,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REF = HERE.parent / "ref_workbooks" / "gga-v55-predictive-credited.ipynb"
 AGENT = HERE / "agent"
-MODULES = ["__init__", "cfg", "vis", "brief", "act", "merge", "kernels", "nav", "coach", "core"]
+MODULES = ["__init__", "cfg", "vis", "looks", "brief", "act", "merge", "kernels", "nav", "turnq", "coach", "card",
+           "judge", "core"]
 SOLVERS = ["__init__", "dispatch", "generic", "asteroid_capitalist", "blarglike", "cavebots", "off_line"]
 
 
@@ -74,7 +75,15 @@ KESTREL_CONFIG = {
     "use_tactic_gate": True,     # 2048/Tetris/paddle/jump prompt lines only when the brief mentions such a game
     "kernel_trial_s": 45,        # Flappy: the coach replaced its flap kernel by CODE after 12 s
     "use_score_sensor": True,    # coach marks SCORE_BOX; a short no-thinking request reads it ~1/s when it changes
-    "use_epoch_bandit": True,    # 45 s slices; the controller with the most measured score gain plays most
+    "use_epoch_bandit": False,   # lab 6: 0.249 vs 0.265 without it, and misreads ("gained 600155") steered it; the judge replaces it
+    # ---- v15 architecture: understand (card) -> see (looks) -> program (skills) -> test (code gate) -> measure (judge)
+    "use_card": True,            # one text-only call at t=0: brief -> game card (family, turn-based, score rules, start keys)
+    "use_looks": True,           # the coach boxes the player and each kind of thing (OBJECTS); tracked every step: s.see/s.all
+    "use_skills": True,          # controllers get s.toward / s.away / s.steer / s.aim / s.both (command lines from targets)
+    "use_code_gate": True,       # new CODE is dry-run on the last ~3 s of frames; a young error-free controller is not replaced
+    "use_judge": True,           # a new controller is tried and kept only if its measured score is as good as the one before
+    "use_move_queue": True,      # turn-based plans play move by move on a settled screen (Blarglike rule: presses during an
+                                 # animation are ignored; a timed chain landed 3 of 6 in simulation, the queue 6 of 6)
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off
     "use_tournament": True,      # keep the controller with the best measured score rate
     "use_lead": True,            # predict with the measured reply lag

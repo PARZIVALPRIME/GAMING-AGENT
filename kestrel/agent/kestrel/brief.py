@@ -15,6 +15,9 @@ _GOOD = r"collect|pick(?:ing)? up|gather|grab|eat|catch|get|take|reach|heal|bonu
 _PATH = (r"stay (on|over|in|inside)|keep [^.;,]{0,24}\b(on|over|inside)\b|follow|remain on|ride|along|"
          r"\b(track|road|lane|path|line|rail|trail|route)\b")
 _FOE = r"shoot|destroy|kill|attack|hit|blast|fire at|defeat|pop|smash|break|clear"
+_AVOID = (r"\b(?:avoid\w*|dodg\w*|evad\w*|don'?t (?:touch|hit|get hit)|do not (?:touch|hit|get hit)|stay away|keep away|"
+          r"hit by|crash\w* into)\b")
+_IS_PLAYER = r"\b(?:guide|control|steer|move|you are|you're|play as|drive|fly|pilot)\s+(?:the |a |an |your )?(?:\w+ )?$"
 _KEY_WORDS = {
     "space": "Space", "spacebar": "Space", "space bar": "Space", "enter": "Enter", "return": "Enter",
     "shift": "Shift", "ctrl": "Control", "control": "Control", "escape": "Escape", "esc": "Escape", "tab": "Tab",
@@ -38,7 +41,8 @@ def _score_is_duration(low: str) -> bool:
 
 
 class Brief:
-    def __init__(self, description: str = "", controls: str = ""):
+    def __init__(self, description: str = "", controls: str = "", words: bool = False):
+        self.words = words
         self.description, self.controls = str(description or ""), str(controls or "")
         text = (self.description + " " + self.controls)
         low = text.lower()
@@ -137,7 +141,11 @@ class Brief:
             cols = [w for w in COLOURS if re.search(r"\b" + w + r"\b", clause)]
             if not cols:
                 continue
-            for role, pat in (("path", _PATH), ("bad", _BAD), ("foe", _FOE), ("good", _GOOD)):
+            order = (("path", _PATH), ("bad", _BAD), ("foe", _FOE), ("good", _GOOD))
+            if self.words:
+                cols = [w for w in cols if not re.search(_IS_PLAYER, re.split(r"\b" + w + r"\b", clause)[0])]
+                order = (("bad", _AVOID),) + order
+            for role, pat in order:
                 if re.search(pat, clause):
                     for col in cols:
                         if all(col not in v for v in roles.values()):

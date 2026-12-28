@@ -197,8 +197,10 @@ def fetch(src: Path) -> None:
         print(f"{game}: {g['repo']} @ {head[:10]}" + ("" if head == g["commit"] else "  (NOT the pinned commit)"), flush=True)
 
 
-def build(src: Path, harness: Path, out: Path, games: list[str] | None = None) -> list[str]:
-    """Harness copy with the pool games in games.json/assets, pins and readers. Returns the games built."""
+def build(src: Path, harness: Path, out: Path, games: list[str] | None = None,
+          samples: list[str] | None = None) -> list[str]:
+    """Harness copy with the pool games in games.json/assets, pins and readers. Returns the games built.
+    samples: published sample games to play too (their assets are linked from the harness; run them --blind)."""
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(harness / "gga", out / "gga", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
     registry = json.loads((harness / "games.json").read_text(encoding="utf-8"))
@@ -233,6 +235,20 @@ def build(src: Path, harness: Path, out: Path, games: list[str] | None = None) -
             "scoring": {"metric": "score", "direction": "maximize", "reference": g["reference"], "floor": g.get("floor", 0)},
         }
         built.append(game)
+    for sid in samples or []:
+        entry = registry["games"].get(sid, {}).get("entry")
+        if not entry:
+            print(f"{sid}: not a game of this harness, skipped", flush=True)
+            continue
+        top = Path(*Path(entry).parts[:2])
+        dest = out / "assets" / top
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                dest.symlink_to(harness / "assets" / top, target_is_directory=True)
+            except OSError:
+                shutil.copytree(harness / "assets" / top, dest)
+        built.append(sid)
     (out / "games.json").write_text(json.dumps(registry, indent=1), encoding="utf-8")
     (out / "assets.sha256").write_text("\n".join(pins) + "\n", encoding="utf-8")
     (out / "extra_readers.json").write_text(json.dumps(readers, indent=1), encoding="utf-8")

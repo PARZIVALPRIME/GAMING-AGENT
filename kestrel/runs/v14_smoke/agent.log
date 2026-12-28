@@ -1,0 +1,46 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Space' left the screen (change 0.17) at 1.0s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] attempt 1: 3.6 s, the longest so far
+[kestrel] attempt 1: 3.6 s, played by brief
+[kestrel] tournament: brief plays the next attempt (3.6 s; )
+[kestrel] controller: none
+[kestrel] coach (3.0s, age 3.2s, first look): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] coach (3.0s, age 1.4s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] coach (3.0s, age 3.2s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] coach (3.0s, age 3.2s, routine): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 2: 15.6 s, the longest so far
+[kestrel] attempt 2: 15.6 s, played by brief
+[kestrel] controller: field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.1s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 3: 5.4 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.1s, age 0.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 4: 9.6 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 5: 9.0 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 6: 5.0 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 7: 9.0 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 8: 5.8 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 9: 7.4 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] attempt 10: 9.4 s, played by kernel:field {'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}}
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=? ACT=hold ArrowLeft 50 KERNEL={'type': 'field', 'player': 'blue', 'bad': ['orange'], 'good': ['blue'], 'path': 'green',  CODE=none
+[kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=True turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] start: 'click 503 679' left the screen (change 0.16) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] coach (3.1s, age 2.4s, first look): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.1s, age 2.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 2.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 2.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 2.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 2.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
+[kestrel] coach (3.1s, age 2.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+Mouse 500 300 KERNEL=none CODE=yes
