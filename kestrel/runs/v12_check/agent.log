@@ -1,0 +1,64 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (2.1s, age 2.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] controller: merge board (15, 200, 985, 755)
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] merge board no longer readable; inspect screenshot and play a turn
+[kestrel] controller: none
+[kestrel] coach: model server is up
+[kestrel] coach (2.1s, age 0.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.0s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 1.4s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 0.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 1.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 1.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.0s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 1.4s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 200, 985, 755]} CODE=none
+[kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+[kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach (2.1s, age 2.0s, first look): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] controller: paddle {'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, 'launch': 'Space'}
+[kestrel] coach (2.1s, age 0.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 1.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.0s, age 1.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 0.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] coach (2.1s, age 0.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'paddle', 'side': 'bottom', 'keys': {'minus': 'ArrowLeft', 'plus': 'ArrowRight'}, CODE=none
+[kestrel] === game 3: 1600x1000 | move={} action=['Enter', '1'] pointer=False aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach (2.1s, age 0.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] controller: paddle {'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'}
+[kestrel] coach (2.1s, age 2.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.1s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.0s, age 1.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.1s, age 2.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.0s, age 2.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'launch': '1'} CODE=none

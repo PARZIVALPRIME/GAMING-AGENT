@@ -1,0 +1,41 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_score_sensor, use_epoch_bandit, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (2.1s, age 1.8s, first look): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] sensor: score box (0, 2, 310, 88)
+[kestrel] controller: blocks {'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20}
+[kestrel] coach: model server is up
+[kestrel] sensor: 91 at 4s (0.33s; 1/1 read)
+[kestrel] coach (2.1s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] epoch: kernel:blocks {'type': 'blocks', 'box': [486, 46, 913, 951], gained 148 in 45s (197.3/min)
+[kestrel] coach (2.1s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] coach (2.1s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] epoch: kernel:blocks {'type': 'blocks', 'box': [486, 46, 913, 951], gained 194 in 45s (258.7/min)
+[kestrel] sensor: 495 at 105s (0.31s; 12/12 read)
+[kestrel] coach (2.1s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL={'type': 'blocks', 'box': [486, 46, 913, 951], 'cols': 10, 'rows': 20} CODE=none
+[kestrel] === game 2: 1600x1000 | move={} action=['Space', 'd', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach (2.1s, age 2.0s, first look): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] sensor: score box (0, 2, 310, 88)
+[kestrel] controller: jump {'type': 'jump', 'mode': 'runner', 'key': 'Space'}
+[kestrel] sensor: 639 at 4s (0.32s; 1/1 read)
+[kestrel] start: 'click 500 500' left the screen (change 1.00) at 5.8s
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] sensor: 727 at 32s (0.32s; 12/12 read)
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] epoch: kernel:jump {'type': 'jump', 'mode': 'runner', 'key': 'Space gained 137 in 45s (182.7/min)
+[kestrel] sensor: 808 at 58s (0.31s; 12/12 read)
+[kestrel] coach (2.0s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] sensor: 892 at 85s (0.33s; 12/12 read)
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] epoch: kernel:jump {'type': 'jump', 'mode': 'runner', 'key': 'Space gained 145 in 45s (193.3/min)
+[kestrel] coach (2.1s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
+[kestrel] sensor: 963 at 108s (0.31s; 12/12 read)
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL={'type': 'jump', 'mode': 'runner', 'key': 'Space'} CODE=none
