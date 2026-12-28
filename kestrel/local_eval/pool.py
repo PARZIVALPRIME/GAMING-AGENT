@@ -206,7 +206,7 @@ def build(src: Path, harness: Path, out: Path, games: list[str] | None = None,
     registry = json.loads((harness / "games.json").read_text(encoding="utf-8"))
     pins = (harness / "assets.sha256").read_text(encoding="utf-8").rstrip("\n").splitlines()
     readers, built = {}, []
-    for game in games or list(GAMES):
+    for game in (list(GAMES) if games is None else games):
         g = GAMES[game]
         repo = src / _name(g["repo"])
         if not (repo / g["entry"]).is_file():

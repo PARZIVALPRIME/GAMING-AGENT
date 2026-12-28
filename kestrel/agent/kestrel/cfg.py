@@ -119,6 +119,10 @@ DEFAULTS = {
     "use_code_gate": False,       # new CODE is dry-run on the last ~3 s of frames (2 crashes = rejected), and a young
                                   # error-free coach controller is not replaced within code_min_gap_s
     "code_min_gap_s": 30.0,
+    "use_judge_fix2": False,      # v15b audit N1-N4: minimize games are not judged by attempts (a death also ends
+                                  # one with a small timer); a fast-rising score is believed; attempt marks are the
+                                  # mean of the best two (the harness keeps the best reading); a stopped controller
+                                  # is never brought back as 'best'. False = v15b.
     "code_gate_ms": 150,          # the dry run stops after this long on the step path and accepts (slow is not wrong)
     "use_skills": False,          # the coach is told about s.toward / s.away / s.steer / s.aim / s.both (always there)
     # --- v14 (False = the partner's v13) ---

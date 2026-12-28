@@ -82,6 +82,8 @@ KESTREL_CONFIG = {
     "use_skills": True,          # controllers get s.toward / s.away / s.steer / s.aim / s.both (command lines from targets)
     "use_code_gate": True,       # new CODE is dry-run on the last ~3 s of frames; a young error-free controller is not replaced
     "use_judge": True,           # a new controller is tried and kept only if its measured score is as good as the one before
+    "use_judge_fix2": True,      # audit v15b: minimize games not judged by attempts, fast-rising scores believed, marks =
+                                 # mean of the best two attempts, stopped controllers never brought back, no rest unmeasured
     "use_move_queue": True,      # turn-based plans play move by move on a settled screen (Blarglike rule: presses during an
                                  # animation are ignored; a timed chain landed 3 of 6 in simulation, the queue 6 of 6)
     "use_nav": False,            # goto walking (nav.py): built and tested 23 Dec, did NOT show a gain; keep off

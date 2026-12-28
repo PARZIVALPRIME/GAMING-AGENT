@@ -67,7 +67,7 @@ class Game:
         self.card_survival = False            # the card says the score is time survived (survival tournament only)
         self.turns_votes: list[bool] = []
         self.turns_play_s = 0.0
-        self.judge = Judge() if cfg.get("use_judge") else None
+        self.judge = Judge(fix=bool(cfg.get("use_judge_fix2"))) if cfg.get("use_judge") else None
         self.judge_done: set = set()          # score readings already handed to the judge
         self.judge_rest_until = -1e9          # no new challenger before this: the last winner plays
         self.judge_trial = None               # (incumbent key, controller, origin, t0, _) during a trial
@@ -433,7 +433,7 @@ class KestrelAgent:
                     g.looks_n, g.looks_hits, g.looks_log_t = 0, {}, g.t
         g.s.update(view, first, span, g.t - g.ctl_since, list((obs.held or {}).get("keys") or []), eff, lead,
                    cur, cur_frames)
-        if self.cfg.get("use_code_gate") and g.steps % 2 == 0:
+        if self.cfg.get("use_code_gate") and g.steps % 2 == 0 and g.phase == "play":
             g.rec.append((g.t, view, first, span, list(g.s.held), eff, lead, cur, cur_frames))
             del g.rec[:-8]
         if not g.snaps or g.t - g.snaps[-1][0] >= 1.5:
@@ -490,7 +490,11 @@ class KestrelAgent:
                 self.log("controller stopped:", g.ctl_error)
                 if g.ctl_key in g.arms:
                     g.arms[g.ctl_key]["broken"] = True
-                best = g.judge.best(g.t, exclude={g.ctl_key}) if g.judge is not None else None
+                skip = {g.ctl_key}
+                if self.cfg.get("use_judge_fix2"):          # N4: never bring back a controller that was stopped
+                    skip |= {k for k, (c, _) in g.judge_ctls.items()
+                             if isinstance(c, CodeController) and c.errors >= 3}
+                best = g.judge.best(g.t, exclude=skip) if g.judge is not None else None
                 if best is not None and best in g.judge_ctls and not self._att_on():
                     g.judge_trial = None
                     self._install(*g.judge_ctls[best])         # the best measured controller plays again
@@ -1907,6 +1911,8 @@ class KestrelAgent:
                 g.judge_trial = None
                 g.judge_rest_until = g.t + trial_s       # the winner plays before the next challenger
                 m_new, m_old = j.mark(new, g.t), j.mark(key0, g.t)
+                if self.cfg.get("use_judge_fix2") and m_new is None and m_old is None:
+                    g.judge_rest_until = g.t                # N5: nothing measured, so there is no winner to protect
                 if new != key0 and j.worse_arm(new, key0, g.t, float(self.cfg.get("judge_keep", 0.9))):
                     self.log(f"judge: back to it, the one before did better ({m_new} vs {m_old})")
                     g.hold_note = ("Your new controller did worse than the one before it (measured), so the earlier one "

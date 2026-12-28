@@ -21,7 +21,8 @@ def _close(a: float, b: float) -> bool:
 
 
 class Judge:
-    def __init__(self, direction: str = "max", per_attempt: bool | None = None):
+    def __init__(self, direction: str = "max", per_attempt: bool | None = None, fix: bool = False):
+        self.fix = bool(fix)                        # cfg use_judge_fix2 (v15b audit N1-N3); False = v15b behaviour
         self.sign = -1.0 if direction == "min" else 1.0
         self.per_attempt = per_attempt              # None: decided from game-over screens
         self.screen_resets = 0                      # attempts ended by a waiting/game-over screen
@@ -70,6 +71,8 @@ class Judge:
             self.screen_resets += 1
         k = self.owner(self.att_t0 + 3.0)               # a takeover in the attempt's first 3 s still counts as whole
         whole = k is not None and all(kk == k for t0, kk in self.timeline if self.att_t0 + 3.0 < t0 <= t)
+        if self.fix and self.sign < 0:
+            whole = False                               # N1: a death also ends an attempt with a small timer
         if whole and self.att_vals and k in self.arms:
             if self.sign > 0:
                 val = max(v for _, v in self.att_vals)
@@ -89,6 +92,12 @@ class Judge:
         odd = med is None or abs(v) > 5 * max(abs(med), 2.0) or (abs(med) > 10 and abs(v) < 0.2 * abs(med))
         if odd:
             p = self.pending
+            rising = (self.fix and self.sign > 0 and p is not None and med is not None
+                      and v >= p[1] > max(med, 0.0) and v <= 20.0 * p[1])   # N2: a score growing fast, not a misread
+            if rising:
+                self.pending = None
+                self._take(*p)
+                return self._take(t, v)
             if p is None or not _close(v, p[1]):
                 self.pending = (t, v)
                 return False
@@ -161,6 +170,8 @@ class Judge:
             if not vals:
                 return None
             vals = vals[-6:]
+            if self.fix:                                # N3: the harness keeps the best reading: rank by the top two
+                vals = sorted(vals)[-2:]
             return sum(vals) / len(vals)
         if a["n"] < 2:
             return None
@@ -182,6 +193,10 @@ class Judge:
             n = min(len(an), len(ao))
             if n == 0:
                 return False
+            if self.fix:
+                top = lambda xs: sorted(xs[-n:])[-min(2, n):]   # noqa: E731
+                tn, to = top(an), top(ao)
+                return self.worse(sum(tn) / len(tn), sum(to) / len(to), keep)
             return self.worse(sum(an[-n:]) / n, sum(ao[-n:]) / n, keep)
         return self.worse(self.mark(new_key, t), self.mark(old_key, t), keep)
 

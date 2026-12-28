@@ -40,7 +40,7 @@ def _src(c: dict) -> str:
 
 
 def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
-          samples: str | None = None) -> None:
+          samples: str | None = None, jam: str | None = None) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -87,10 +87,13 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "print('lab tools written; agents:', AGENTS, 'settings:', SETS)\n"),
         _cell("code", "import sys, subprocess\nsys.path.insert(0, str(LAB))\nimport pool\n"
                       "POOL = Path('/kaggle/working/pool')\n"
+                      f"WANT = {([] if games == 'none' else games.split(',') if games else None)!r}\n"
                       "# the games come from an attached dataset (gga_pool_src.zip uploaded to Kaggle); else from GitHub\n"
                       "marks = sorted(Path('/kaggle/input').rglob('POOL_SRC.txt'))\n"
                       "zips = sorted(Path('/kaggle/input').rglob('gga_pool_src*.zip'))\n"
-                      "if marks:\n"
+                      "if WANT == []:\n"
+                      "    POOL_SRC = Path('/kaggle/working/pool_src_none')    # sample games only: no pool dataset needed\n"
+                      "elif marks:\n"
                       "    POOL_SRC = marks[0].parent\n"
                       "elif zips:\n"
                       "    import zipfile\n"
@@ -101,7 +104,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    raise RuntimeError('No pool games found under /kaggle/input. Add Input -> the gga-pool-games dataset '\n"
                       "                       '(the one used for lab 4/5, with POOL_SRC.txt or gga_pool_src.zip), then run again.')\n"
                       "print('pool sources:', POOL_SRC)\n"
-                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, {(games.split(',') if games else None)!r}, "
+                      f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, WANT, "
                       f"samples={(samples.split(',') if samples else [])!r})\n"
                       "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
         _cell("code", "import time\nt0 = time.time()\n"
@@ -168,6 +171,38 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "           '--turn', 'blarglike', '--survival', 'off_line'] + (['--v14', str(ref)] if ref.is_file() else [])\n"
                       "    subprocess.run(cmd, check=False)\n"),
     ]
+    if jam:
+        lab.append(_cell("code", (
+            "# JAM: js13k jam games from the public test set (Kaggle dataset alexchilton/gga-open-jam-games-test-set), played\n"
+            "# by each arm through the dataset's own runner and score readers. Scale = that dataset's (idle..weak reference).\n"
+            f"JAM = {jam.split(',')!r}\n"
+            "import shutil\n"
+            "roots = sorted(Path('/kaggle/input').rglob('games_extra.json'))\n"
+            "if not roots:\n"
+            "    print('JAM SKIPPED: Add Input -> alexchilton/gga-open-jam-games-test-set')\n"
+            "else:\n"
+            "    jroot = roots[0].parents[2]\n"
+            "    G = Path('/kaggle/working/gga_games')\n"
+            "    for d in ('tools', 'baselines', 'data/extra_games'):\n"
+            "        if (jroot / d).exists() and not (G / d).exists():\n"
+            "            shutil.copytree(jroot / d, G / d)\n"
+            "    raw = G / 'data' / 'raw'\n"
+            "    raw.mkdir(parents=True, exist_ok=True)\n"
+            "    if not (raw / 'gga').exists():\n"
+            "        shutil.copytree(Path(harness) / 'gga', raw / 'gga')\n"
+            "    shutil.copy(Path(harness) / 'games.json', raw / 'games.json')\n"
+            "    (raw / '__init__.py').touch()\n"
+            "    for tag in AGENTS:\n"
+            "        log = Path('/kaggle/working/lab_runs') / f'{tag}_jam' / 'agent.log'\n"
+            "        log.parent.mkdir(parents=True, exist_ok=True)\n"
+            "        setv = ','.join(x for x in (SETS.get(tag, ''), f'log_path={log}') if x)\n"
+            "        cmd = [sys.executable, 'tools/extra_games_score.py', '--agent', AGENTS[tag], '--jobs', '1',\n"
+            "               '--games', ','.join(JAM), '--minutes', str(MINUTES), '--env', f'KESTREL_SET={setv}']\n"
+            "        print('===== JAM', tag, flush=True)\n"
+            "        subprocess.run(cmd, cwd=G, env=env, check=False)\n"
+            "        if log.is_file():\n"
+            "            subprocess.run([sys.executable, str(LAB / 'lab7_readout.py'), str(log), '--games', ','.join(JAM),\n"
+            "                            '--turn', '', '--survival', ''], check=False)\n")))
     nb["cells"] = cells + lab
     # the metadata of the notebooks that import with the accelerator intact (Kaggle drops it otherwise)
     nb["metadata"] = KAGGLE_METADATA
@@ -184,8 +219,9 @@ def main() -> None:
     ap.add_argument("--also", action="append", default=[], help="tag=other_notebook.ipynb (agent only; same server)")
     ap.add_argument("--variant", action="append", default=[], help="tag=key=value,key=value (base agent, KESTREL_SET)")
     ap.add_argument("--samples", default=None, help="sample games to play blind too, e.g. asteroid_capitalist,blarglike,off_line")
+    ap.add_argument("--jam", default=None, help="jam games of the open-jam test set dataset to play too (slugs)")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam)
 
 
 if __name__ == "__main__":
