@@ -5,12 +5,14 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "handoff" / "gga_handoff_v15.zip"
+OUT = ROOT / "handoff" / "gga_handoff_v15b.zip"
 SKIP_DIRS = {"__pycache__", "_nobrowsers", ".git"}
 SECRET = re.compile(rb"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|KAGGLE_KEY\s*=\s*\S{8,}")
 
 ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file)
-    ("handoff/REVIEW_PROMPT_v15.md", "REVIEW_PROMPT_v15.md", None),
+    ("handoff/AUDIT_PROMPT_v15b.md", "AUDIT_PROMPT_v15b.md", None),
+    ("handoff/v15_review.md", "handoff/v15_review.md", None),
+    ("handoff/REVIEW_PROMPT_v15.md", "handoff/REVIEW_PROMPT_v15.md", None),
     ("README.md", "README.md", None),
     ("TO_AGENT.md", "TO_AGENT.md", None),
     ("v14_design.md", "v14_design.md", None),
@@ -23,6 +25,7 @@ ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file)
     ("kestrel/build_notebook.py", "agent_src/kestrel/build_notebook.py", None),
     ("generalist-gaming-agent/gga", "harness/gga", "**/*"),
     ("generalist-gaming-agent/games.json", "harness/games.json", None),
+    ("kestrel/runs/v14_smoke", "agent_src/kestrel/runs/v14_smoke", "agent.log"),
     ("experiments/v15-architecture.ipynb", "notebooks/v15-architecture.ipynb", None),
     ("experiments/lab7-v15.ipynb", "notebooks/lab7-v15.ipynb", None),
     ("submissions/kestrel-v14-0.356.ipynb", "notebooks/kestrel-v14-0.356.ipynb", None),
