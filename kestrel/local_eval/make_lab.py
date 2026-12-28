@@ -70,7 +70,10 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
         _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
                           f"Base agent: `{base.name}`" + (f"; also: {', '.join(others)}" if others else "") +
                           (f"; variants: {', '.join(f'{k} ({v})' for k, v in sets.items())}" if sets else "") +
-                          f". {minutes:g} game minutes per game. Attach the gga-pool-games dataset. Do not submit this notebook."),
+                          f". {minutes:g} game minutes per game. "
+                          + ("" if games == "none" else "Attach the gga-pool-games dataset. ")
+                          + ("Attach alexchilton/gga-open-jam-games-test-set. " if jam else "")
+                          + "Do not submit this notebook."),
         _cell("code", "import json, os\nfrom pathlib import Path\nLAB = Path('/kaggle/working/lab'); LAB.mkdir(parents=True, exist_ok=True)\n"
                       f"for name, text in json.loads({json.dumps(json.dumps(tools))}).items():\n"
                       "    (LAB / name).write_text(text)\n"
