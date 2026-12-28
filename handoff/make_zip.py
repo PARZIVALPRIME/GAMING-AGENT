@@ -5,12 +5,14 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "handoff" / "gga_handoff_v15b.zip"
+OUT = ROOT / "handoff" / "gga_handoff_v15_1.zip"
 SKIP_DIRS = {"__pycache__", "_nobrowsers", ".git"}
 SECRET = re.compile(rb"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|KAGGLE_KEY\s*=\s*\S{8,}")
 
 ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file)
-    ("handoff/AUDIT_PROMPT_v15b.md", "AUDIT_PROMPT_v15b.md", None),
+    ("handoff/REVIEW_PROMPT_v15_1.md", "REVIEW_PROMPT_v15_1.md", None),
+    ("handoff/v15b_audit.md", "handoff/v15b_audit.md", None),
+    ("handoff/AUDIT_PROMPT_v15b.md", "handoff/AUDIT_PROMPT_v15b.md", None),
     ("handoff/v15_review.md", "handoff/v15_review.md", None),
     ("handoff/REVIEW_PROMPT_v15.md", "handoff/REVIEW_PROMPT_v15.md", None),
     ("README.md", "README.md", None),

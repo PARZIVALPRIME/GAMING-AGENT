@@ -1,0 +1,40 @@
+lab7-v15 (stopped by hand after ~52 min; 3 sample games played blind, 5 game minutes each, 1 run per arm)
+Notebook: experiments/lab7-v15.ipynb at commit 0ad0860 (BEFORE the v15.1 tracker fix b866358).
+Real model: Qwen3.8-Flash-Next W4A16 on SGLang, 3 slots, RTX Pro 6000. Model healthy after 556 s.
+Jam dataset not attached (jam cell never reached). Per-arm agent.log files were lost when the run was stopped.
+
+CONFIG (base arm): use_card, use_looks, use_skills, use_code_gate, use_judge, use_judge_fix2, use_move_queue,
+use_score_sensor all true; epoch_bandit false; tournament, attempt_tournament, solvers (off when blind) true.
+Arms: base = v15; v14 = base with use_card/looks/skills/code_gate/judge/judge_fix2/move_queue/score_sensor=false;
+v15b = base again (use_card=true is a no-op); v14b = v14 again (not reached).
+
+===== base (v15)
+asteroid_capitalist r0 score= 0.160 raw=920 steps=1383 refused=0 on_time=92% p50=65ms p95=150ms speed=1.0 ok
+blarglike           r0 score= 0.006 raw=6   steps=1499 refused=0 on_time=100% p50=18ms p95=27ms speed=1.0 ok
+off_line            r0 score= 0.114 raw=89  steps=1499 refused=0 on_time=100% p50=14ms p95=26ms speed=1.0 ok
+mean over the 3 scored games: 0.0931
+
+===== v14
+asteroid_capitalist r0 score= 0.363 raw=2090 steps=1499 refused=0 on_time=100% p50=18ms p95=24ms speed=1.0 ok
+blarglike           r0 score= 0.003 raw=4    steps=1499 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok
+off_line            r0 score= 0.222 raw=173  steps=1499 refused=0 on_time=100% p50=10ms p95=13ms speed=1.0 ok
+mean over the 3 scored games: 0.1959
+
+===== v15b (v15 again)
+asteroid_capitalist r0 score= 0.269 raw=1550 steps=1474 refused=0 on_time=98% p50=33ms p95=109ms speed=1.0 ok
+blarglike           r0 score= 0.001 raw=2    steps=1499 refused=0 on_time=100% p50=18ms p95=27ms speed=1.0 ok
+(stopped here)
+
+Follow-up on CPU (commit b866358, v15.1):
+- Cause of the late decisions: looks._template_search (python loop over patches) for "weak" kinds (no colour of
+  their own) cost ~130 ms per kind per step. runs/bench_looks.py: weak kinds 107-131 ms/step each.
+- Fix: vectorised search (same answer as the old one on 40/40 random cases), warm() budget 12 ms per step
+  (kinds past the budget keep last step's matches moved by their velocity), template search when a kind's colour
+  covers >25% of the frame.
+- runs/prof_step.py (whole agent step, no model, 6 taught kinds, 1600x1000 JPEG, local CPU without OpenCV):
+  old v15 p50 281 ms p95 457 ms; v15.1 p50 66 ms p95 85 ms; v14 p50 54-78 ms p95 63-87 ms.
+- Local browser smoke (stand-in model, 1 min, slow machine speed ~0.55): asteroid_capitalist v15.1 p50 71 ms
+  p95 101 ms vs v14 p50 62 ms p95 96 ms.
+- NOT explained by latency: off_line v15 0.114 vs v14 0.222 with 100% on time in both.
+- runs/check_v15b_audit.py N5 still CONFIRMED: in a simulated 10-min game the coach offers 30 controllers and only
+  8 ever play (the judge makes new ones wait for trials / the winner's turn; a newer one replaces a waiting one).
