@@ -20,20 +20,30 @@ from . import vis
 
 MAX_NAMES = 8
 _TEMPLATE = 12
-_NAME_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_\- ]{0,24}?)\s*[:=]?\s*\(?\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})")
+_PLAYER_WORDS = ("player", "me", "you", "hero", "avatar", "character", "ship", "car", "paddle")
+# one object per ';' / newline / '|' segment: a name, an optional index ("enemy 1:"), then four numbers in any
+# punctuation ("590 640 650 700", "[590,640,650,700]", "x0=590 y0=640 ...", "at 590,640 to 650,700")
+_SEG_RE = re.compile(r"^\s*(?:the |a |an )?([A-Za-z][A-Za-z_\- ]{0,24}?)\s*(?:#?\d{1,2}\s*(?=[:=(\[]))?[:=(\[]*\s*(?:at\s+)?"
+                     r"(\d{1,4})\D{1,12}?(\d{1,4})\D{1,12}?(\d{1,4})\D{1,12}?(\d{1,4})", re.I)
 
 
 def parse_objects(text) -> list[tuple[str, tuple[int, int, int, int]]]:
-    """'player 590 640 650 700; enemy 300 180 340 230' -> [(name, box)], boxes on the 0..999 grid."""
+    """'player 590 640 650 700; enemy 300 180 340 230' -> [(name, box)], boxes on the 0..999 grid.
+    A box whose second pair is not right of and below the first is read as x y w h."""
     out, seen = [], set()
-    for m in _NAME_RE.finditer(str(text or "")):
-        name = re.sub(r"[^a-z0-9_]+", "_", m.group(1).strip().lower()).strip("_")
-        if not name or name in ("none", "x", "box"):
+    for seg in re.split(r"[;\n|]+|,\s*(?=(?:the |a |an )?[A-Za-z]{2,}\b(?!\s*=))", str(text or "")):
+        seg = re.sub(r"\b[xy][01]\s*=\s*", "", seg)
+        m = _SEG_RE.search(seg)
+        if not m:
             continue
-        x0, y0, x1, y1 = (min(999, int(v)) for v in m.groups()[1:])
-        x0, x1 = min(x0, x1), max(x0, x1)
-        y0, y1 = min(y0, y1), max(y0, y1)
-        if x1 - x0 < 3 or y1 - y0 < 3 or (x1 - x0) * (y1 - y0) > 0.4 * 1e6:
+        name = re.sub(r"[^a-z0-9_]+", "_", m.group(1).strip().lower()).strip("_")
+        if not name or name in ("none", "x", "box", "keep"):
+            continue
+        a, b, c, d = (int(v) for v in m.groups()[1:])
+        if c <= a or d <= b:
+            c, d = a + c, b + d                          # x y w h
+        x0, y0, x1, y1 = (min(999, v) for v in (a, b, c, d))
+        if x1 - x0 < 3 or y1 - y0 < 3 or (x1 - x0) * (y1 - y0) > 0.25 * 1e6:
             continue
         if name in seen:
             continue
@@ -66,6 +76,42 @@ def _grey_patch(view: np.ndarray, x0: int, y0: int, x1: int, y1: int) -> np.ndar
     p = p - p.mean()
     n = float(np.sqrt((p * p).sum()))
     return p / n if n > 1e-3 else None
+
+
+def snap(view: np.ndarray, box: tuple) -> tuple:
+    """A model's box on a small sprite is often off by about a sprite width. Look in the box grown 1.5x for the
+    largest blob that differs from the local background (the colour of the grown box's rim) and use its box when its
+    size is plausible; else the box as given."""
+    h, w = view.shape[:2]
+    x0, y0, x1, y1 = box
+    bw, bh = x1 - x0, y1 - y0
+    gx0, gy0 = max(0, x0 - bw // 2), max(0, y0 - bh // 2)
+    gx1, gy1 = min(999, x1 + bw // 2), min(999, y1 + bh // 2)
+    px0, py0 = int(gx0 * w / 1000), int(gy0 * h / 1000)
+    px1, py1 = max(px0 + 3, int(math.ceil(gx1 * w / 1000))), max(py0 + 3, int(math.ceil(gy1 * h / 1000)))
+    sub = view[py0:py1, px0:px1].astype(np.int16)
+    if sub.shape[0] < 3 or sub.shape[1] < 3:
+        return box
+    rim = np.concatenate([sub[0], sub[-1], sub[:, 0], sub[:, -1]])
+    bg = np.median(rim, axis=0)
+    mask = np.abs(sub - bg).max(-1) > 40
+    if not mask.any():
+        return box
+    ix0, iy0 = int(x0 * w / 1000) - px0, int(y0 * h / 1000) - py0
+    ix1, iy1 = int(math.ceil(x1 * w / 1000)) - px0, int(math.ceil(y1 * h / 1000)) - py0
+    inner = mask[max(0, iy0):max(iy0 + 1, iy1), max(0, ix0):max(ix0 + 1, ix1)]
+    if inner.size and inner.mean() >= 0.3:
+        return box                                      # the box holds its sprite: leave a good box alone
+    found = vis.blobs(mask, None, limit=6, min_px=2)
+    if not found:
+        return box
+    b = found[0]
+    gw, gh = gx1 - gx0, gy1 - gy0
+    cx, cy = gx0 + b.x * gw / 1000.0, gy0 + b.y * gh / 1000.0
+    nw, nh = b.w * gw / 1000.0, b.h * gh / 1000.0
+    if not (0.25 * bw <= nw <= 1.5 * bw + 4 and 0.25 * bh <= nh <= 1.5 * bh + 4):
+        return box
+    return (int(cx - nw / 2), int(cy - nh / 2), int(math.ceil(cx + nw / 2)), int(math.ceil(cy + nh / 2)))
 
 
 class Look:
@@ -119,6 +165,7 @@ class Looks:
 
     def __init__(self):
         self.kinds: dict[str, Look] = {}
+        self.player_hint = None                   # the game card's first object (cards list the player first)
         self.view = None
         self.t = 0.0
         self._q = None
@@ -129,6 +176,7 @@ class Looks:
         """Learn a kind from a box on `view`, the frame the coach saw at `t_view`. Returns what was done."""
         if view is None or view.ndim != 3:
             return "no frame"
+        box = snap(view, box)
         q = _quant(view)
         look = self.kinds.get(name)
         if look is None:
@@ -163,11 +211,46 @@ class Looks:
     def names(self) -> list[str]:
         return list(self.kinds)
 
+    def warm(self) -> None:
+        """Locate every kind now (called outside the controller sandbox, whose tracer slows Python ~10x)."""
+        for k in list(self.kinds):
+            self._run(k)
+
+    def player_name(self):
+        """The kind that is the player: 'player' or a usual synonym, else the card's first object if it was named."""
+        for w in _PLAYER_WORDS:
+            if w in self.kinds:
+                return w
+        return self.player_hint if self.player_hint in self.kinds else None
+
+    def _template_search(self, look: Look, view, expect) -> list:
+        """A kind with no colour of its own: the best template match in a window around where it should be."""
+        if look.tpl is None or expect is None:
+            return []
+        h, w = view.shape[:2]
+        pw, ph = max(3, int(look.wh[0] * w / 1000)), max(3, int(look.wh[1] * h / 1000))
+        cx, cy = int(expect[0] * w / 1000), int(expect[1] * h / 1000)
+        r = max(pw, ph) * 2
+        best, at = 0.5, None
+        step = max(1, min(pw, ph) // 4)
+        for y in range(max(0, cy - r - ph // 2), min(h - ph, cy + r - ph // 2) + 1, step):
+            for x in range(max(0, cx - r - pw // 2), min(w - pw, cx + r - pw // 2) + 1, step):
+                p = _grey_patch(view, x, y, x + pw, y + ph)
+                if p is not None:
+                    s = float((p * look.tpl).sum())
+                    if s > best:
+                        best, at = s, (x, y)
+        if at is None:
+            return []
+        x, y = at
+        return [vis.Blob(int((x + pw / 2) * 1000 / w), int((y + ph / 2) * 1000 / h), int(look.wh[0]), int(look.wh[1]),
+                         int(look.n0))]
+
     def _locate(self, look: Look, view, q, expect) -> list:
         """Candidates for one kind on one frame, best first (vis.Blob, grid units)."""
         h, w = q.shape
         if look.weak:
-            return []
+            return self._template_search(look, view, expect if expect is not None else look.xy)
         mask = look.lut[q] > 0
         if not mask.any():
             return []

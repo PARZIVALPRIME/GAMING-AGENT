@@ -115,10 +115,32 @@ j.play(0, "A")
 for t, v in enumerate([0, 10, 20, 35, 50]):
     j.reading(t, v)
 j.attempt_over(5)
+assert j.mode() == "rate", "one game-over screen does not decide the mode"
 j.play(6, "B")
 for t, v in zip(range(6, 12), [0, 30, 60, 90, 120, 130]):
     j.reading(t, v)
+j.attempt_over(12)
 assert j.mode() == "attempt" and j.mark("B", 12) == 130 and j.mark("A", 12) == 50 and j.best(12) == "B"
+# equal-count verdicts: a 1.5x better challenger with 2 attempts against an incumbent with 5
+import random  # noqa: E402
+rng = random.Random(1)
+kept = {1.5: 0, 0.67: 0}
+for ratio in kept:
+    for _ in range(2000):
+        jj = Judge(per_attempt=True)
+        tt = 0.0
+        for key, n, mean in (("A", 5, 100.0), ("B", 2, 100.0 * ratio)):
+            jj.play(tt, key)
+            for _a in range(n):
+                peak = rng.expovariate(1 / mean)
+                for frac in (0.5, 1.0):
+                    tt += 1.0
+                    jj.reading(tt, max(1.0, peak * frac))
+                tt += 1.0
+                jj.attempt_over(tt)
+        kept[ratio] += not jj.worse_arm("B", "A", tt, 0.9)
+print(f"   judge verdicts: 1.5x better challenger kept {kept[1.5] / 2000:.0%}, 0.67x one kept {kept[0.67] / 2000:.0%}")
+assert kept[1.5] / 2000 >= 0.55 and kept[0.67] / 2000 <= 0.5
 jt = Judge()
 jt.play(0, "kernel")
 for t, v in enumerate([14, 35, 205, 13500054, 54, 65, 35, 14, 37, 205, 35]):
@@ -131,7 +153,10 @@ for t in range(0, 31, 2):
 assert abs(jr.mark("A", 30) - 600.0) < 50, jr.mark("A", 30)
 jrr = Judge(per_attempt=True)
 jrr.play(0, "A")
-for t, v in enumerate([10, 20, 30]):
+for t, v in enumerate([5, 10, 15]):
+    jrr.reading(t, v)
+jrr.attempt_over(3)
+for t, v in zip(range(4, 8), [5, 10, 20, 30]):
     jrr.reading(t, v)
 assert jrr.record_run()
 print(f"2. judge: attempt marks A 50 / B 130; misread 13500054 held back (best {jt.arms['kernel']['best']:g}); "
@@ -196,6 +221,7 @@ class OneReply:
 
 
 g.t += 5.0
+g.ctl_log = ["hold ArrowLeft"] * 6              # it has been playing (an idle one would not be protected)
 ag.coach = OneReply({"STATE": "playing", "MODE": "live", "CODE": "def control(s):\n    return 'hold ArrowRight'"})
 ag._poll_coach(o)
 assert g.ctl is ok and "gets 30 s" in g.hold_note
@@ -218,10 +244,36 @@ assert s.steer((900, 500), [(450, 400)], 300) == "hold s" and s.steer((900, 500)
 assert s.aim((875, 180)) == "hold Mouse 875 180"
 both = s.both(s.toward((900, 500)), s.aim((875, 180)))
 assert both == "hold d+Mouse 875 180" and act.parse(both), both
+assert S.both("hold ArrowLeft", "hold ArrowRight+Space", "tap Space") == "hold ArrowLeft+Space; tap Space"
 for cmd in (both, s.toward((100, 100), extra="Space")):
     steps, _ = act.compile_ops(act.parse(cmd), act.Mapper(240, 160))
-    assert steps
-print("5. skills:", s.toward((100, 100)), "|", s.away([(450, 400)], radius=300), "|", both)
+    assert steps, cmd
+sm = S()
+sm.mouse, sm.looks = True, lk
+sm.update(v, None, 3, 0.0, [], (0.0, 0.0), 0)
+assert sm.toward((900, 500)) == "move 900 500" and S().toward((900, 500)) == ""
+print("5. skills:", s.toward((100, 100)), "|", s.away([(450, 400)], radius=300), "|", both, "| mouse game:",
+      sm.toward((900, 500)))
+
+# ------------------------------------------------------------------ 5b. card turn-based needs the screen to agree
+for moving in (True, False):
+    ag = agent(use_card=True)
+    o = obs_for(img0, 0.0, info)
+    ag._new_game(o, [])
+    ag.carder = StubCard('{"family":"puzzle","turn_based":true,"score":{"direction":"max"}}')
+    for k in range(150):
+        frame = img0.copy()
+        if moving:
+            frame[(k * 3) % 150:(k * 3) % 150 + 8, 100:110] = (200, 200, 60)   # something falls all the time
+        o = obs_for(frame, 0.2 * k, info, frame=4 * k)
+        ag._step(o, [], 0)
+        g = ag.g
+        g.phase = "play"
+    if moving:
+        assert not g.brief.turn_based, "a real-time game must not be switched to turns by the card"
+    else:
+        assert g.brief.turn_based, "a still game: the card's turn-based is confirmed"
+print("5b. card turn-based: not taken for a moving game; confirmed for a still one")
 
 # ------------------------------------------------------------------ 6. prompt
 base = C.build_system(dict(DEFAULTS))

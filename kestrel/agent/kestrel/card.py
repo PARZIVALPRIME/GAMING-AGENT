@@ -21,7 +21,7 @@ FAMILIES = ("shooter", "platformer", "runner", "flappy", "racing", "dodge", "puz
 
 CARD_SYSTEM = f"""You read the brief of a browser game an AI will play from screenshots, and fill in a JSON card. Reply with the JSON object only.
 {{"family": one of {list(FAMILIES)},
- "turn_based": true if nothing happens until the player acts (puzzles, board/card games, roguelikes stepping one tile per press), else false,
+ "turn_based": true ONLY if nothing on screen moves or counts down while the player does nothing (board/card games, roguelikes stepping one tile per press); real-time puzzles (timers, falling pieces) are false,
  "score": {{"what": "the quantity the brief calls the score, in a few words",
             "direction": "max" or "min" (min only if a smaller value is better, like a finishing time),
             "per_attempt": true if it starts again from zero after a game over, false if it keeps adding up,
@@ -32,7 +32,7 @@ CARD_SYSTEM = f"""You read the brief of a browser game an AI will play from scre
  "objects": [one-word names of the kinds of things to track on screen, the player first, at most 6],
  "avoid": [names of things that hurt], "collect": [names of things to get],
  "tactic": "one sentence: how a good player scores"}}
-Commands: tap KEY | click X Y (0-999 grid) | @button (click the start/play button). KEY: ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Escape Shift or one character."""
+Commands: tap KEY | @button (click the start/play button). KEY: ArrowLeft ArrowRight ArrowUp ArrowDown Space Enter Escape Shift or one character."""
 
 _DEFAULT = {"family": "other", "turn_based": False,
             "score": {"what": "", "direction": "max", "per_attempt": None, "survival": False},
@@ -44,6 +44,8 @@ def _cmds(v) -> list[str]:
     out = []
     for c in (v if isinstance(v, list) else [v] if isinstance(v, str) else []):
         c = str(c).strip()
+        if re.match(r"(click|clicks|rclick|move|drag)\b", c, re.I):
+            continue                                    # the card sees no screen: its coordinates would be invented
         if c == "@button" or (c and act.parse(c)):
             out.append(c[:40])
     return out[:4]

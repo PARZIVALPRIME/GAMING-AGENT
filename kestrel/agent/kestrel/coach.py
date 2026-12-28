@@ -133,7 +133,8 @@ _FIELD_RE = re.compile(r"^\s*[*#\-\s]*(" + "|".join(FIELDS) + r")\s*\**\s*:\s*\*
 # cfg use_looks: the coach names the things that matter with boxes; looks.py tracks them every step for controllers
 _OBJECTS = ("OBJECTS: name x0 y0 x1 y1; name x0 y0 x1 y1 ... a tight box (0-999 grid, on the LAST screenshot) around ONE "
             "example of each kind of thing that matters: always the player, then enemies/hazards, pickups, goal, ball ... "
-            "(one-word names), or keep if the earlier boxes are still right")
+            "(one-word names), or keep if the earlier boxes are still right. Exactly like: "
+            "OBJECTS: player 480 700 520 760; enemy 300 120 340 160; coin 610 400 630 420")
 _LOOKS_API = ("\n  s.see(name) -> the thing you named in OBJECTS, found now by its looks (blob, with vx vy) or None; "
               "s.all(name) -> every thing that looks like it. Prefer these to colours: s.see('player'), s.all('enemy').")
 # cfg use_skills: tested building blocks that return command lines, so a controller is a few lines of decisions
@@ -141,7 +142,8 @@ _SKILLS_API = ("  SKILLS (each returns a command line, '' when it does not apply
                "  s.toward(target, extra='') hold the keys that move the player to target (blob or (x,y)); "
                "s.away(threats, radius=200) move away from the threats within radius (predicted); "
                "s.steer(target, avoid, radius=180) dodge first, else go to target; s.aim(target, fire=True) hold the mouse "
-               "button on where target will be; s.both(a, b) hold two commands together. Example: "
+               "button on where target will be; s.both(a, b, ...) one command from several (first wins on opposite keys). "
+               "'' means nothing applies (and keeps the current input), so always add a fallback with or. Example: "
                "return s.both(s.steer(s.see('coin'), s.all('enemy')), s.aim(s.see('enemy')))")
 
 # v13 (cfg use_score_fix): the score the brief defines, never a speedometer (lab 5: "SCORE=? (... mph 40)" became 40)

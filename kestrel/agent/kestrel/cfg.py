@@ -119,6 +119,7 @@ DEFAULTS = {
     "use_code_gate": False,       # new CODE is dry-run on the last ~3 s of frames (2 crashes = rejected), and a young
                                   # error-free coach controller is not replaced within code_min_gap_s
     "code_min_gap_s": 30.0,
+    "code_gate_ms": 150,          # the dry run stops after this long on the step path and accepts (slow is not wrong)
     "use_skills": False,          # the coach is told about s.toward / s.away / s.steer / s.aim / s.both (always there)
     # --- v14 (False = the partner's v13) ---
     "use_menu_code": True,  # a controller written while a menu or game-over screen was showing is installed (v12 dropped it silently)

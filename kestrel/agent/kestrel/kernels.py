@@ -33,6 +33,9 @@ except Exception:  # noqa: BLE001 - JumpKernel2 needs it; without it JumpKernel 
 from .merge import MergeKernel
 
 DIRS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+SKILL_MS = 0                      # 0 = open holds; timed holds (300-1000 ms) scored 1 coin vs 3 in check_v15's dodge game
+_OPPOSITE = {"arrowleft": "arrowright", "arrowright": "arrowleft", "arrowup": "arrowdown", "arrowdown": "arrowup",
+             "a": "d", "d": "a", "w": "s", "s": "w"}
 
 # Switches for what changed after v7.1 (each one False restores the v7.1 behaviour); set from the agent's
 # configuration by configure(). Module-level because S and the sandbox are built without a config.
@@ -75,6 +78,7 @@ class S:
         self.me_hint = (0.0, 0.0)         # displacement a controller expects before the next look
         self.looks = None                 # looks.Looks when cfg use_looks: things the coach named, by their looks
         self.keys: dict = {}              # the brief's (or card's) movement keys, for the skills
+        self.mouse = False                # the player is moved by the pointer (no movement keys): skills move it
 
     # -- per step ---------------------------------------------------------------
     def update(self, view, first, span, t, held, eff_dir, lead_frames, cur_dir=(0.0, 0.0), cur_frames=None):
@@ -213,8 +217,8 @@ class S:
                                    int(self._me_n))
                     out.name = "ghost"
         self.me_hint = (0.0, 0.0)
-        if out is None and self.looks is not None:
-            out = self.looks.see("player")           # the coach's box of the player, before agency has found it
+        if out is None and self.looks is not None and self.looks.player_name() is not None:
+            out = self.looks.see(self.looks.player_name())   # the coach's box of the player, before agency finds it
             if out is not None:
                 self.seed_me(out)
         self._cache["me"] = out
@@ -240,7 +244,10 @@ class S:
             return None
 
     def _hold_dir(self, dx, dy, dead=12.0, extra=""):
-        k = self.keys or {"left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "down": "ArrowDown"}
+        # skills return '' when nothing applies: the coach's code gives the fallback ("... or 'hold ArrowLeft'")
+        k = self.keys
+        if not k:
+            return ""
         keys = []
         if dx < -dead and k.get("left"):
             keys.append(k["left"])
@@ -252,19 +259,28 @@ class S:
             keys.append(k["down"])
         if extra:
             keys.append(extra)
-        return ("hold " + "+".join(keys)) if keys else ""
+        return ("hold " + "+".join(keys) + (f" {SKILL_MS}" if SKILL_MS else "")) if keys else ""
+
+    def _point(self, x, y):
+        return f"move {int(min(999, max(0, x)))} {int(min(999, max(0, y)))}"
 
     def toward(self, target, dead=12, extra=""):
-        """Hold the movement keys that take the player toward target (a blob or (x, y)); '' if either is unknown.
+        """Hold the movement keys that take the player toward target (a blob or (x, y)); in a game moved by the
+        mouse (no movement keys) put the pointer on it. '' if the player or target is unknown.
         extra: one more key or 'Mouse X Y' to hold at the same time (e.g. 'Space' to fire while moving)."""
-        p, q = self.me(), self._pos(target)
-        if p is None or q is None:
+        q = self._pos(target)
+        if q is None:
+            return ""
+        if not self.keys and self.mouse:
+            return self._point(*q)
+        p = self.me()
+        if p is None:
             return ""
         return self._hold_dir(q[0] - p.x, q[1] - p.y, dead, extra)
 
     def away(self, threats, radius=200, extra=""):
-        """Hold the keys that take the player away from the threats within radius (their predicted places);
-        '' when none is that close."""
+        """Hold the keys (or move the pointer) that take the player away from the threats within radius (their
+        predicted places); '' when none is that close."""
         p = self.me()
         if p is None:
             return ""
@@ -281,6 +297,8 @@ class S:
         if fx == 0.0 and fy == 0.0:
             return ""
         n = math.hypot(fx, fy)
+        if not self.keys and self.mouse:
+            return self._point(p.x + fx / n * 120.0, p.y + fy / n * 120.0)
         return self._hold_dir(fx / n * 100.0, fy / n * 100.0, 30.0, extra)
 
     def steer(self, target=None, avoid=(), radius=180, extra=""):
@@ -293,25 +311,38 @@ class S:
         if q is None:
             return ""
         x, y = int(min(999, max(0, q[0]))), int(min(999, max(0, q[1])))
-        return f"hold Mouse {x} {y}" if fire else f"move {x} {y}"
+        return f"hold Mouse {x} {y}" + (f" {SKILL_MS}" if SKILL_MS else "") if fire else f"move {x} {y}"
 
     @staticmethod
     def both(*cmds):
-        """Join hold commands into one (keys and one mouse part held together): both(toward(c), aim(e))."""
-        keys, mouse = [], ""
+        """Join commands into one: the keys of the holds held together (for opposite keys the first command
+        wins), one mouse part, and taps after it: both(steer(c, e), aim(e), 'tap Space')."""
+        keys, mouse, taps, ms = [], "", [], 0
         for c in cmds:
             c = str(c or "").strip()
+            if c.startswith("tap "):
+                taps.append(c)
+                continue
             if not c.startswith("hold "):
                 continue
             for part in c[5:].split("+"):
-                part = part.strip()
-                if part.lower().startswith(("mouse ", "rmouse ")):
-                    mouse = mouse or part
-                elif part and part not in keys:
-                    keys.append(part)
+                tok = part.split()
+                if not tok:
+                    continue
+                if tok[0].lower() in ("mouse", "rmouse") and len(tok) >= 3:
+                    mouse = mouse or " ".join(tok[:3])
+                    rest = tok[3:]
+                else:
+                    if tok[0] not in keys and _OPPOSITE.get(tok[0].lower()) not in {k.lower() for k in keys}:
+                        keys.append(tok[0])
+                    rest = tok[1:]
+                if rest and rest[-1].isdigit():
+                    ms = max(ms, int(rest[-1]))
         if mouse:
             keys.append(mouse)
-        return ("hold " + "+".join(keys)) if keys else next((str(c) for c in cmds if c), "")
+        out = ("hold " + "+".join(keys) + (f" {ms}" if ms else "")) if keys else ""
+        out = "; ".join([out] + taps) if out and taps else (out or "; ".join(taps))
+        return out or next((str(c) for c in cmds if c), "")
 
     def _mine(self, b) -> bool:
         """The blob has one of the player's colours (any colour while none is known)."""

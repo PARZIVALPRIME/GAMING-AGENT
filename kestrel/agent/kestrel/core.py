@@ -59,14 +59,24 @@ class Game:
         self.looks = Looks() if cfg.get("use_looks") else None
         self.s.looks = self.looks
         self.s.keys = dict(self.brief.move_keys)
+        self.s.mouse = bool(self.brief.pointer and not self.brief.move_keys)
         self.card = None                      # cfg use_card: the game card (card.py), once the model has filled it
-        self.card_asked = False
+        self.card_asked = 0
+        self.card_retry_t = 0.0
+        self.card_turns = False               # the card says turn-based; believed once the screen confirms it
+        self.card_survival = False            # the card says the score is time survived (survival tournament only)
+        self.turns_votes: list[bool] = []
+        self.turns_play_s = 0.0
         self.judge = Judge() if cfg.get("use_judge") else None
-        self.judge_t = -1e9                   # time of the last score reading handed to the judge
-        self.judge_trial = None               # (incumbent key, controller, origin, t0, attempts0) during a trial
+        self.judge_done: set = set()          # score readings already handed to the judge
+        self.judge_rest_until = -1e9          # no new challenger before this: the last winner plays
+        self.judge_trial = None               # (incumbent key, controller, origin, t0, _) during a trial
         self.judge_ctls: dict[str, tuple] = {}   # arm key -> (controller, origin), to bring the best one back
         self.rec: list[tuple] = []            # cfg use_code_gate: recent perception states for dry runs
-        self.code_t = -1e9                    # when the last coach CODE was installed
+        self.code_t = -1e9                    # when the last new coach CODE was installed
+        self.looks_n = 0                      # playing looks since the last found-rate line
+        self.looks_hits: dict[str, int] = {}
+        self.looks_log_t = 0.0
         self.view = self.prev_view = None
         self.sig = None
         self.t = 0.0
@@ -413,6 +423,14 @@ class KestrelAgent:
         cur, cur_frames = g.dir_log[-1]
         if g.looks is not None:
             g.looks.frame(view, g.t)
+            g.looks.warm()                               # outside the controller sandbox's tracer: cache hits inside it
+            if g.phase == "play" and g.looks.kinds:
+                g.looks_n += 1
+                for k in g.looks.kinds:
+                    g.looks_hits[k] = g.looks_hits.get(k, 0) + bool(g.looks.all(k))
+                if g.t - g.looks_log_t >= 30.0 and g.looks_n >= 20:
+                    self.log("looks: found " + " ".join(f"{k} {100 * n // g.looks_n}%" for k, n in g.looks_hits.items()))
+                    g.looks_n, g.looks_hits, g.looks_log_t = 0, {}, g.t
         g.s.update(view, first, span, g.t - g.ctl_since, list((obs.held or {}).get("keys") or []), eff, lead,
                    cur, cur_frames)
         if self.cfg.get("use_code_gate") and g.steps % 2 == 0:
@@ -678,7 +696,7 @@ class KestrelAgent:
         if not self.cfg.get("use_attempt_tournament"):
             return False
         g = self.g
-        if not (g.brief.survival or not self.cfg.get("att_require_brief", True)):
+        if not (g.brief.survival or g.card_survival or not self.cfg.get("att_require_brief", True)):
             return False
         # ... and attempts are short here. Judged once, on the first three attempts: where an attempt is a
         # long battle (real-model run of Cavebots: 95 s), waiting for "the next restart" would hold the coach's
@@ -1220,6 +1238,8 @@ class KestrelAgent:
             return
         why = None
         if not g.coach_asked:
+            if self.carder is not None and g.card is None and g.card_asked and g.t < 4.0:
+                return                                  # the card is on its way (1-3 s): the first look gets it
             if g.t >= self.cfg["coach_first_s"] and (g.phase == "play" or g.t > 2.0):
                 why = "first look"
         elif g.mode == "turns" and (g.mq is not None or g.mq_ready):
@@ -1389,6 +1409,9 @@ class KestrelAgent:
                  " | ".join(c or "(keep)" for c in g.ctl_log[-6:])
             if isinstance(g.ctl, CodeController) and g.ctl.last_error:
                 st += f"\n  last error: {g.ctl.last_error}"
+            if isinstance(g.ctl, CodeController) and g.ctl.slow >= 5:
+                st += (f"\n  it was slow (over 60 ms) on {g.ctl.slow} calls: the game moves on meanwhile. Simplify it "
+                       "(no loops over pixels or over many blobs).")
             parts.append(st)
         if self.cfg.get("use_show_source"):
             src = getattr(g.ctl, "source", "") if g.ctl is not None else ""
@@ -1572,7 +1595,8 @@ class KestrelAgent:
             is_code = isinstance(code, str) and (("def control" in code) if self.cfg.get("use_lenient_code", True)
                                                  else code.startswith("def"))
             young = (self.cfg.get("use_code_gate") and isinstance(g.ctl, CodeController) and g.ctl_origin == "coach"
-                     and g.ctl.errors == 0 and g.t - g.code_t < float(self.cfg.get("code_min_gap_s", 30.0)))
+                     and g.ctl.errors == 0 and g.t - g.code_t < float(self.cfg.get("code_min_gap_s", 30.0))
+                     and len(g.ctl_log) >= 5 and sum(bool(c) for c in g.ctl_log) >= 0.5 * len(g.ctl_log))
             if self.cfg["use_code"] and is_code and young:
                 g.hold_note = (f"Your controller in play has run only {g.t - g.code_t:.0f} s without an error; it gets "
                                f"{self.cfg.get('code_min_gap_s', 30.0):g} s before a new one replaces it. Reply CODE: keep, "
@@ -1755,6 +1779,7 @@ class KestrelAgent:
             if isinstance(ctl, CodeController):
                 if self.cfg.get("use_code_gate") and len(g.rec) >= 3:
                     self._dry_run(ctl)
+                    ctl = CodeController(ctl.source)     # fresh: nothing the dry run left in its state plays
                 ctl.errors = 0
             return ctl
         except Exception as e:  # noqa: BLE001
@@ -1763,20 +1788,26 @@ class KestrelAgent:
             return None
 
     def _dry_run(self, ctl):
-        """cfg use_code_gate: play a new controller on the last few seconds of frames before it plays the game.
-        Two crashes, or command lines the harness would refuse, reject it (the coach is told the error)."""
+        """cfg use_code_gate: play a new controller on the 4 newest recorded frames before it plays the game. Two
+        crashes, or command lines the harness would refuse, reject it (the coach is told the error). It runs on the
+        step path, so it stops after code_gate_ms and then accepts: slow is not wrong."""
         import copy
         g = self.g
+        t_start = time.perf_counter()
         probe = S()
-        probe.keys = dict(g.s.keys)
+        probe.keys, probe.mouse = dict(g.s.keys), g.s.mouse
         probe.looks = copy.deepcopy(g.looks) if g.looks is not None else None
-        crashes, err = 0, ""
-        for t, view, first, span, held, eff, lead, cur, cur_frames in g.rec:
+        crashes, err, n = 0, "", 0
+        for t, view, first, span, held, eff, lead, cur, cur_frames in g.rec[-4:]:
+            if (time.perf_counter() - t_start) * 1000 > float(self.cfg.get("code_gate_ms", 150)):
+                break
             if probe.looks is not None:
                 probe.looks.frame(view, t)
+                probe.looks.warm()
             probe.update(view, first, span, 0.0, held, eff, lead, cur, cur_frames)
             before = ctl.errors
             out = ctl.step(probe)
+            n += 1
             if ctl.errors > before:
                 crashes += 1
                 err = ctl.last_error
@@ -1785,36 +1816,44 @@ class KestrelAgent:
                 if not steps or not act.checked(steps, g.mapper):
                     raise ValueError(f"on a frame from {g.t - t:.1f} s ago it returned {out[:80]!r}, not a command line")
         if crashes >= 2:
-            raise ValueError(f"crashed on {crashes} of the last {len(g.rec)} frames (dry run): {err}")
+            raise ValueError(f"crashed on {crashes} of the last {n} frames (dry run): {err}")
 
     # ------------------------------------------------------------------------ game card (cfg use_card)
     def _card_tick(self, obs):
         g, c = self.g, self.carder
-        if g.card is None and not g.card_asked and not c.busy and c.available():
+        if g.card is None and g.card_asked < 2 and not c.busy and c.available() and g.t >= g.card_retry_t:
             info = obs.info or {}
             if c.ask([], f"BRIEF: {info.get('description') or ''}\nCONTROLS: {info.get('controls') or ''}",
                      {"t": g.t, "game": self.games}):
-                g.card_asked = True
+                g.card_asked += 1
+        if g.card is not None:
+            self._turns_check()
         r = c.poll()
         if r is None or r["meta"].get("game") != self.games:
             return
         card = r["fields"].get("CARD")
         if card is None:
             self.log(f"card: none ({r['error'] or r['raw'][:120]!r})")
+            g.card_retry_t = g.t + 3.0                   # one more try (a timeout or a 503 while the server warms up)
             return
         g.card = card
         b = g.brief
-        if card["turn_based"] and not card["score"]["survival"]:
-            b.turn_based = True
-        if card["score"]["survival"]:
-            b.survival = True
+        # turn-based is a claim about the pixels: a hint until the screen is seen to wait for input (_turns_check)
+        g.card_turns, card["turn_based"] = bool(card["turn_based"] and not card["score"]["survival"]), False
+        g.card_survival = bool(card["score"]["survival"])
         if card["move"] and not b.move_keys:
             b.move_keys = dict(card["move"])
             g.s.keys = dict(card["move"])
-        if card["start"] and g.phase == "start":        # the card's start inputs are tried next
-            rest = [s for s in g.start_list[g.start_i:] if s not in card["start"]]
-            g.start_list[g.start_i:] = list(card["start"]) + rest
-        b.restart = [s for s in card["restart"] if s not in b.restart] + list(b.restart)
+        if card["mouse"] in ("aim", "click", "drag") and not g.s.keys:
+            g.s.mouse = True
+        if g.looks is not None and card["objects"]:
+            g.looks.player_hint = card["objects"][0]
+        if card["start"] and g.phase == "start":        # after the brief's own start inputs, before the generic ones
+            i = g.start_i
+            while i < len(g.start_list) and g.start_list[i] in b.start:
+                i += 1
+            g.start_list[i:i] = [s for s in card["start"] if s not in b.start]
+        b.restart = list(b.restart) + [s for s in card["restart"] if s not in b.restart]
         if g.judge is not None:
             g.judge.sign = -1.0 if card["score"]["direction"] == "min" else 1.0
             g.judge.per_attempt = card["score"]["per_attempt"]
@@ -1822,54 +1861,78 @@ class KestrelAgent:
             words = card_mod.gate_words(card)
             if words:
                 self.coach.system = build_system(self.cfg, f"{b.description} {b.controls} {words}")
-        self.log(f"card ({r['took_s']:.1f}s): {card_mod.summary(card)[:300]}")
+        self.log(f"card ({r['took_s']:.1f}s): {card_mod.summary(card)[:300]}"
+                 + (" (turn-based: to be confirmed by the screen)" if g.card_turns else ""))
+
+    def _turns_check(self):
+        """The card said turn-based: believe it once the screen is seen to hold still most of the time while playing
+        (15 of the last 25 looks without a visible change: a game that waits settles between inputs; a real-time one
+        keeps moving); give up after 20 s of play without that. Until then nothing changes (v14 behaviour)."""
+        g = self.g
+        if not g.card_turns or g.brief.turn_based or g.phase != "play":
+            return
+        g.turns_votes = (g.turns_votes + [g.delta < 0.0015])[-25:]
+        g.turns_play_s += 0.2
+        if len(g.turns_votes) >= 25 and sum(g.turns_votes) >= 15:
+            g.brief.turn_based = True
+            g.card["turn_based"] = True
+            g.card_turns = False
+            self.log("card: turn-based confirmed (the screen waits while nothing is sent)")
+        elif g.turns_play_s >= 20.0:
+            g.card_turns = False
+            self.log("card: turn-based NOT confirmed by the screen; playing as real-time")
 
     # ------------------------------------------------------------------------ judge (cfg use_judge)
     def _judge_tick(self):
         g = self.g
         j = g.judge
         j.play(g.t, g.ctl_key or self._key_of(g.ctl))
-        for t, v in g.scores:
-            if t > g.judge_t:
-                j.reading(t, v)
-                g.judge_t = t
+        for item in g.scores[-60:]:
+            if item not in g.judge_done:              # readings may arrive out of time order (coach vs sensor)
+                j.reading(*item)
+                g.judge_done.add(item)
+        if len(g.judge_done) > 2000:
+            g.judge_done = set(g.scores[-60:])
+        if self._att_on():
+            return                                      # survival games: the attempt tournament seats controllers
         tr = g.judge_trial
+        trial_s = float(self.cfg.get("judge_trial_s", 40.0))
         if tr is not None:
-            key0, ctl0, origin0, t0, att0 = tr
+            key0, ctl0, origin0, t0, _ = tr
             new = g.ctl_key
             played = j.secs(new, g.t)
-            done = played >= float(self.cfg.get("judge_trial_s", 40.0)) or (
-                j.mode() == "attempt" and j.arms.get(new, {}).get("attempts", 0) > att0) or new == key0
+            # a verdict needs evidence (readings or whole attempts); without it the trial runs on, to twice as long
+            done = new == key0 or (played >= trial_s and j.enough(new, g.t)) or played >= 2 * trial_s
             if done:
                 g.judge_trial = None
+                g.judge_rest_until = g.t + trial_s       # the winner plays before the next challenger
                 m_new, m_old = j.mark(new, g.t), j.mark(key0, g.t)
-                keep = float(self.cfg.get("judge_keep", 0.9))
-                worse = m_old is not None and m_old > 0 and (m_new is None or m_new < keep * m_old)
-                if worse and new != key0:
-                    self.log(f"judge: the new controller reached {m_new}, the one before {m_old:g}: back to it")
+                if new != key0 and j.worse_arm(new, key0, g.t, float(self.cfg.get("judge_keep", 0.9))):
+                    self.log(f"judge: back to it, the one before did better ({m_new} vs {m_old})")
                     g.hold_note = ("Your new controller did worse than the one before it (measured), so the earlier one "
                                    "plays again. Improve the best one (see MEASURED RESULTS), do not start over.")
                     self._install(ctl0, origin0)
                 else:
                     self.log(f"judge: the new controller stays ({m_new} vs {m_old})")
-        if g.judge_trial is None and g.ctl_next is not None and not (j.record_run() and g.t - g.ctl_next[1] < 45.0):
+        if g.judge_trial is None and g.ctl_next is not None and g.t >= g.judge_rest_until \
+                and not (j.record_run() and g.t - g.ctl_next[1] < 45.0):
             ctl, g.ctl_next = g.ctl_next[0], None
             self._judge_offer(ctl)
 
     def _judge_offer(self, ctl):
-        """A new coach controller: a trial now, unless a trial runs or the attempt in play is a record still
-        climbing (then it waits, at most 45 s)."""
+        """A new coach controller: a trial now, unless a trial runs, the last winner is having its turn, or the
+        attempt in play is a record still climbing (then it waits; a newer one replaces the waiting one)."""
         g = self.g
-        if g.judge_trial is not None or (g.ctl is not None and g.judge.record_run()):
+        if g.judge_trial is not None or g.t < g.judge_rest_until or (g.ctl is not None and g.judge.record_run()):
             if g.ctl_next is None:
-                self.log("judge: the new controller waits (trial or record run in play)")
+                self.log("judge: the new controller waits (trial, winner's turn or record run)")
             g.ctl_next = (ctl, g.ctl_next[1] if g.ctl_next is not None else g.t)
             return
         g.ctl_next = None
         prev = (g.ctl_key, g.ctl, g.ctl_origin)
         self._install(ctl, "coach")
         if prev[1] is not None or prev[0] == "brief":
-            g.judge_trial = (prev[0], prev[1], prev[2], g.t, g.judge.arms.get(g.ctl_key, {}).get("attempts", 0))
+            g.judge_trial = (prev[0], prev[1], prev[2], g.t, 0)
 
     def _install(self, ctl, origin):
         g = self.g
@@ -1882,11 +1945,15 @@ class KestrelAgent:
         g.ctl_score0 = None if self.cfg.get("use_v6_scoring") else (g.scores[-1] if g.scores else None)
         g.s.mem = {}
         g.held_key = None
+        fresh_code = isinstance(ctl, CodeController) and origin == "coach" and self._key_of(ctl) not in g.judge_ctls
         if g.judge is not None:
             g.judge_ctls[g.ctl_key] = (ctl, origin)
             g.judge.play(g.t, g.ctl_key)
-        if isinstance(ctl, CodeController) and origin == "coach":
-            g.code_t = g.t
+        if fresh_code:
+            g.code_t = g.t                              # a revert to an older one does not make it young again
+        if isinstance(ctl, CodeController) and (g.looks is not None or self.cfg.get("use_skills")):
+            used = sorted(set(re.findall(r"\bs\.(toward|away|steer|aim|both|see|all|me|find)\(", ctl.source)))
+            self.log("controller: code uses", ",".join("s." + u for u in used) or "nothing of s")
         self.log("controller:", ctl.describe()[:200] if ctl is not None else "none")
 
     def _tournament(self):

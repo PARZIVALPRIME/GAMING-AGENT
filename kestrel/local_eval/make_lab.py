@@ -63,7 +63,8 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
         others[tag] = {str(p.relative_to(tmp)).replace("\\", "/"): p.read_text(encoding="utf-8")
                        for p in tmp.rglob("*") if p.is_file()}
 
-    tools = {name: (HERE / name).read_text(encoding="utf-8") for name in ("pool.py", "readers_local.py", "run_eval.py")}
+    tools = {name: (HERE / name).read_text(encoding="utf-8") for name in ("pool.py", "readers_local.py", "run_eval.py",
+                                                                         "lab7_readout.py")}
     sets = dict(v.split("=", 1) for v in variants)        # tag -> KESTREL_SET for the base agent
     lab = [
         _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
@@ -156,6 +157,16 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "            n_code += 'CODE=yes' in l\n"
                       "        if any(k in l for k in KEYS):\n"
                       "            keep.append(l)\n"),
+        _cell("code", "# v15 mechanism checks (lab7_readout.py): did each new part work with the real model?\n"
+                      "ref = Path('/kaggle/working/lab_runs/v14/agent.log')\n"
+                      "for tag in AGENTS:\n"
+                      "    log = Path('/kaggle/working/lab_runs') / tag / 'agent.log'\n"
+                      "    if tag == 'v14' or not log.is_file():\n"
+                      "        continue\n"
+                      "    print('=====', tag, 'read-out')\n"
+                      "    cmd = [sys.executable, str(LAB / 'lab7_readout.py'), str(log), '--games', ','.join(POOL_GAMES),\n"
+                      "           '--turn', 'blarglike', '--survival', 'off_line'] + (['--v14', str(ref)] if ref.is_file() else [])\n"
+                      "    subprocess.run(cmd, check=False)\n"),
     ]
     nb["cells"] = cells + lab
     # the metadata of the notebooks that import with the accelerator intact (Kaggle drops it otherwise)
