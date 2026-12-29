@@ -126,6 +126,7 @@ DEFAULTS = {
                                   # mean of the best two (the harness keeps the best reading); a stopped controller
                                   # is never brought back as 'best'. False = v15b.
     "code_gate_ms": 150,          # the dry run stops after this long on the step path and accepts (slow is not wrong)
+    "use_metric_lock": False,     # v16 metric.py: CPU HUD search + one Set-of-Mark pick call + glyphs learnt from the model's copy -> the score read on CPU every 2nd step; behaviour vetoes (speed, timer, high score). runs/check_metric.py
     "use_skills": False,          # the coach is told about s.toward / s.away / s.steer / s.aim / s.both (always there)
     # --- v14 (False = the partner's v13) ---
     "use_menu_code": True,  # a controller written while a menu or game-over screen was showing is installed (v12 dropped it silently)
