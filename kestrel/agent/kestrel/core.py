@@ -44,6 +44,7 @@ from .looks import Looks, parse_objects
 from .merge import MergeKernel
 
 GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
+_CLICK_RE = re.compile(r"\b(?:click|clicks|rclick|dclick)\s+(\d+)\s+(\d+)")
 BUTTON_POINTS = [(500, 620), (500, 500), (500, 750), (500, 400), (500, 880)]
 
 
@@ -177,6 +178,8 @@ class Game:
         self.last_review_at = -1
         self.turn_pending = False             # turns mode: a move was made, waiting for the screen to settle
         self.turn_still = 0.0
+        self.clicks_sent: list[tuple[float, int, int]] = []   # (t, x, y) grid clicks recently sent
+        self.banned: list[tuple[int, int]] = []               # spots whose click navigated off the game (links)
         self.snaps: list[tuple[float, bytes]] = []        # a few full frames for the coach (t, jpeg)
         self.event = ""                       # why the coach should be asked now
         self.explore_i = 0
@@ -369,6 +372,16 @@ class KestrelAgent:
                 g.lag = 0.7 * g.lag + 0.3 * lag
         for d in la.get("dropped") or []:
             g.held_key = None
+            if d.get("code") == "reload" and self.cfg.get("use_link_ban", True):
+                spots = [(x, y) for t, x, y in g.clicks_sent][-2:]   # the drop is reported ~5 s of load later
+                g.clicks_sent = []
+                for s in spots:
+                    if s not in g.banned:
+                        g.banned.append(s)
+                if spots:
+                    self.log(f"link ban: a click left the game page; never clicking near {spots[-3:]} again")
+                else:
+                    self.log(f"page left the game; recent inputs {[c for _, c, _ in g.inputs[-3:]]}")
             if d.get("code") in ("reload", "relaunch") and g.t - g.last_restart_t > 3.0 and g.restarts < 4:
                 g.restarts += 1
                 g.last_restart_t = g.t
@@ -1152,6 +1165,7 @@ class KestrelAgent:
             if len(best) >= 3 or (len(best) == 2 and len(col) == 2):
                 cands = best + [b for b in cands if b not in best]
         pts = [(b.x, b.y) for b in cands[:3]] + BUTTON_POINTS
+        pts = [p for p in pts if not self._banned(*p)] or [(500, 500)]
         x, y = pts[g.button_i % len(pts)]
         g.button_i += 1
         return f"click {x} {y}"
@@ -2011,6 +2025,12 @@ class KestrelAgent:
         if not steps or not act.checked(steps, g.mapper):
             self._note_dir(*self._carry())
             return act.skip({"why": "unusable", "cmd": cmd[:60]})
+        clicks = [(int(x), int(y)) for x, y in _CLICK_RE.findall(cmd)]
+        if g.banned and any(self._banned(x, y) for x, y in clicks):
+            self._note_dir(*self._carry())
+            return act.skip({"why": "banned link", "cmd": cmd[:60]})
+        if clicks:
+            g.clicks_sent = (g.clicks_sent + [(g.t, x, y) for x, y in clicks])[-12:]
         frames = act.frames_of(steps)
         key = act.state_key(steps)
         if open_hold and frames == 0 and key == g.held_key and g.t - g.held_t < self.cfg["hold_refresh_s"]:
@@ -2044,6 +2064,9 @@ class KestrelAgent:
                 g.turn_trace.append((direction, g.turn_score))
                 del g.turn_trace[:-4]
         return act.sequence(steps, {"why": why, "cmd": cmd[:80], "ms": round((time.perf_counter() - t0) * 1000, 1)})
+
+    def _banned(self, x, y) -> bool:
+        return any(abs(x - bx) <= 30 and abs(y - by) <= 20 for bx, by in self.g.banned)
 
     def _carry(self):
         """The movement in force when a reply changes nothing: an open hold goes on, a timed move runs out."""
