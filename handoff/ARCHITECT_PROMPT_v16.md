@@ -156,6 +156,28 @@ You are the chief architect of a Kaggle team. Your job: **design the agent that 
 
 Those total about +0.08 h → public about 0.44. **That isn't enough. We need about +0.27 h.** This is why we're asking you.
 
+## 5b. The central choice: which lever carries the score
+
+Our agent has three ways to turn a model's understanding into points. Every gain so far came from one of them, and each has a known ceiling.
+
+| Lever | What it is in our code | Evidence |
+|---|---|---|
+| **1. Coverage:** a specialised player per game class | `kernels.py`: field/dodge, jump, blocks (Tetris), merge (2048), paddle; the coach binds one by name | Huge where it fits: Tetris 0.03 → 0.86, 2048 0.42 → 0.71, T-Rex up. Zero where nothing fits. Binding is unreliable: the coach never binds jump on T-Rex, and drops flap on Flappy after 12 s. |
+| **2. A stronger generic robot:** CPU players that work on any game | Agency tracker + field planner (`kernels.FieldKernel`), explorer, starter, attempt tournament, replay | Off Line: the planner survives 15–18 s, coach code 4 s. But on the 8 pool games with no fitting kernel, every version scores about 0.13. |
+| **3. A better coach programmer:** the model writes a dynamic controller per game | `coach.py` CODE → `kernels.CodeController` sandbox | It helps (no code: 0.119 vs 0.185), but the code is weak: it dies in 4 s, is rewritten in 59% of replies, and every attempt to select or test it better gained nothing. |
+
+**Decide how much of the design each lever carries, per game class, and why.** A middle path is allowed too: for example, the model picks and configures parametric robots (a few numbers) instead of writing code. Whatever you choose, the agent must play **any** game the hidden set can contain, not just our test games:
+
+- **Coverage map.** Build a taxonomy of games along the axes that decide how they must be played:
+  - input: keys, mouse aim, click, drag, text;
+  - time: waits for input, slow real time, fast reflex;
+  - objective: points, money, distance, survival time, levels, a timer to minimise;
+  - view: single screen, scrolling, grid, menu.
+
+  The 32 games span 10 genres (platformer, shooter, puzzle, racing, …; see the overview). For each cell, say which lever plays it, the expected score, and which of our 4 samples, 12 pool games and 33 jam games test it. Name the cells nobody covers.
+- **Generalisation test.** Split the open games into a development set and a held-out set that you never tune on. The keep rule for any component is its score on the held-out games, not on the games it was built against. Say how to get more held-out variety cheaply: more open-source browser games, jam games, games made from templates.
+- **No overfitting to the samples.** The private board has no sample games. A component that helps only the 4 samples is worth 0 on the private board.
+
 ## 6. What to read (in the zip)
 
 1. This prompt; then `handoff/v151_review.md` and `handoff/v15b_audit.md` (the two latest reviews: what's broken, where the points are)
@@ -176,7 +198,9 @@ Those total about +0.08 h → public about 0.44. **That isn't enough. We need ab
   - how it decides the game class and switches strategy;
   - how it uses the 10 minutes (explore, then exploit?);
   - how it uses `sequence`, restarts and the "best value is kept" rule.
-- Per game class (turn-based/puzzle, idle/clicker, menu/management, platformer, shooter, racing, rhythm/reflex, physics, …): the expected score with your design, and why. The arithmetic must reach about 0.45, or tell us honestly where it falls short.
+- **Your answer to section 5b first:** how much each lever carries (coverage / generic robot / coach programs / a mix), with numbers, and the coverage map, including the cells nobody covers yet.
+- Per game class (turn-based/puzzle, idle/clicker, menu/management, platformer, shooter, racing, rhythm/reflex, physics, …): the expected score with your design, and why. Weight each class by how often it is likely to appear in 16 hidden games. The arithmetic must reach about 0.45, or tell us honestly where it falls short.
+- If coach programs stay a lever: how to make a 125B model write controllers that survive. That means what the model must see, what library it calls, how the code is tested before and during play, and how it improves across attempts. If you think the model can't, say so and move the weight to the other levers.
 - Consider bold options and judge each in numbers:
   - a different or extra model (smaller VLM, fine-tuned policy);
   - training on many open-source browser games offline (BC/RL with the 96 GB GPU at home, weights shipped as a dataset);
@@ -213,5 +237,6 @@ Also write the exact prompts your design sends to the model.
 
 - Tag claims MEASURED / GUESS / NOT TESTED. Cite file:function when you talk about our code.
 - No code specific to the hidden games (we can't see them). Sample-game solvers stay.
+- Every component must name the game classes it serves and the held-out games that test it. "It worked on game X" is not evidence for unseen games.
 - Numbers over adjectives. Depth on the few ideas that can move h by +0.05 or more; skip the small ones.
 - If you conclude 0.588 is out of reach for any design within the rules and the time, say so, give the highest reachable target, and design for that instead.
