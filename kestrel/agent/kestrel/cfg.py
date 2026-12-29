@@ -119,6 +119,8 @@ DEFAULTS = {
     "use_code_gate": False,       # new CODE is dry-run on the last ~3 s of frames (2 crashes = rejected), and a young
                                   # error-free coach controller is not replaced within code_min_gap_s
     "code_min_gap_s": 30.0,
+    "use_looks_seed_guard": False,  # v15.1 review L1: the coach's player box answers s.me() for one look but seeds
+                                  # the tracker only once it moves with the keys (a wrong box no longer blocks agency)
     "use_judge_fix2": False,      # v15b audit N1-N4: minimize games are not judged by attempts (a death also ends
                                   # one with a small timer); a fast-rising score is believed; attempt marks are the
                                   # mean of the best two (the harness keeps the best reading); a stopped controller

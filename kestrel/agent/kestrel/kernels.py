@@ -41,7 +41,8 @@ _OPPOSITE = {"arrowleft": "arrowright", "arrowright": "arrowleft", "arrowup": "a
 # configuration by configure(). Module-level because S and the sandbox are built without a config.
 # Module-wide switches, set from the configuration by configure(). The defaults here are cfg.py's.
 OPTIONS = {"use_soft_sandbox": True, "use_tracker_fixes": True, "use_path_guard": True,
-           "use_compound_agency": False, "use_probe_pulses": False, "use_colour_lock": False, "use_error_decay": True}
+           "use_compound_agency": False, "use_probe_pulses": False, "use_colour_lock": False, "use_error_decay": True,
+           "use_looks_seed_guard": False}
 
 
 def configure(cfg: dict) -> None:
@@ -219,6 +220,10 @@ class S:
         self.me_hint = (0.0, 0.0)
         if out is None and self.looks is not None and self.looks.player_name() is not None:
             out = self.looks.see(self.looks.player_name())   # the coach's box of the player, before agency finds it
+            if out is not None and OPTIONS["use_looks_seed_guard"] and not self._moves_with_keys(out):
+                out = None                                # v14's answer: no player until agency (or a seed) finds it.
+                # Seeding from an unconfirmed box sets _me_xy, and _learn_agency (which runs only while _me_xy is
+                # None) stops looking; the brief-bound planner then steers by the box (check_v151_offline.py).
             if out is not None:
                 self.seed_me(out)
         self._cache["me"] = out
@@ -343,6 +348,12 @@ class S:
         out = ("hold " + "+".join(keys) + (f" {ms}" if ms else "")) if keys else ""
         out = "; ".join([out] + taps) if out and taps else (out or "; ".join(taps))
         return out or next((str(c) for c in cmds if c), "")
+
+    def _moves_with_keys(self, b) -> bool:
+        """cfg use_looks_seed_guard: the blob moved the way the keys in force said (the agency test, on one blob)."""
+        ux, uy = self.eff_dir
+        sp = math.hypot(getattr(b, "vx", 0.0), getattr(b, "vy", 0.0))
+        return (ux, uy) != (0.0, 0.0) and sp >= 0.8 and (b.vx * ux + b.vy * uy) / sp > 0.85
 
     def _mine(self, b) -> bool:
         """The blob has one of the player's colours (any colour while none is known)."""

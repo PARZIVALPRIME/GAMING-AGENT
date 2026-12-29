@@ -39,8 +39,53 @@ def _src(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
+# --interleave (v15.1 review): game by game, arms in ABBA order, one run_eval call per (arm, game). A run stopped by
+# hand keeps every finished pair; each run's log digest is printed at once (cell output survives a stop) and the
+# scores go to paired.jsonl as they come. RESULTS and lab_runs/<tag>/agent.log keep the layout the later cells read.
+INTERLEAVED = r"""MINUTES = @MINUTES@
+RESULTS = {}
+import statistics
+env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/tmp/browsers', PYTHONUNBUFFERED='1')
+RUNS = Path('/kaggle/working/lab_runs'); RUNS.mkdir(parents=True, exist_ok=True)
+PAIRED = RUNS / 'paired.jsonl'
+DIGEST = ('controller:', 'judge:', 'card', 'looks:', 'code gate', 'tournament:', 'rejected', 'stopped', 'queue:',
+          'step error', 'sensor:')
+tags = list(AGENTS)
+for gi, game in enumerate(POOL_GAMES):
+    order = tags if gi % 2 == 0 else tags[::-1]
+    for tag in order:
+        out = RUNS / tag / game
+        cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(POOL), '--extra-readers',
+               str(POOL / 'extra_readers.json'), '--agent', AGENTS[tag], '--games', game,
+               '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]
+        subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)
+        try:
+            r = json.loads((out / 'results.json').read_text())
+        except Exception as e:
+            print('NO RESULT', tag, game, e, flush=True)
+            continue
+        R = RESULTS.setdefault(tag, {'summary': {}, 'episodes': [], 'mean_scored': None})
+        R['summary'].update(r['summary']); R['episodes'] += r['episodes']
+        ms = [v['mean'] for v in R['summary'].values() if v.get('mean') is not None]
+        R['mean_scored'] = sum(ms) / len(ms) if ms else None
+        log = out / 'agent.log'
+        lines = log.read_text(errors='replace').splitlines() if log.is_file() else []
+        with open(RUNS / tag / 'agent.log', 'a') as f:
+            f.write('\n'.join(lines) + '\n')
+        took = [float(l.split('coach (')[1].split('s,')[0]) for l in lines if 'coach (' in l and 's, age' in l]
+        sc = r['summary'].get(game, {}).get('mean')
+        with open(PAIRED, 'a') as f:
+            f.write(json.dumps({'game': game, 'tag': tag, 'score': sc, 'coach_n': len(took),
+                                'coach_p50': statistics.median(took) if took else None}) + '\n')
+        print(f'===== {game} {tag}: score {sc} | coach replies {len(took)}, p50 '
+              f'{statistics.median(took) if took else float("nan"):.1f}s', flush=True)
+        for l in [l for l in lines if any(k in l for k in DIGEST)][:30]:
+            print('   ', l[:180])
+"""
+
+
 def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
-          samples: str | None = None, jam: str | None = None) -> None:
+          samples: str | None = None, jam: str | None = None, interleave: bool = False) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -115,6 +160,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "    time.sleep(10)\n"
                       "print('model healthy' if _flash_healthy() else 'MODEL NOT UP: results will be reflex-only',\n"
                       "      f'after {time.time() - NOTEBOOK_START_TIME:.0f}s from notebook start')\n"),
+        (_cell("code", INTERLEAVED.replace("@MINUTES@", repr(minutes))) if interleave else
         _cell("code", f"MINUTES = {minutes}\nRESULTS = {{}}\n"
                       "env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/tmp/browsers', PYTHONUNBUFFERED='1')\n"
                       "for tag, agent_path in AGENTS.items():\n"
@@ -124,7 +170,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "           '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]\n"
                       "    print('=====', tag, SETS.get(tag, ''), flush=True)\n"
                       "    subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)\n"
-                      "    RESULTS[tag] = json.loads((out / 'results.json').read_text())\n"),
+                      "    RESULTS[tag] = json.loads((out / 'results.json').read_text())\n")),
         _cell("code", "rows = sorted({g for r in RESULTS.values() for g in r['summary']})\n"
                       "tags = list(RESULTS)\n"
                       "raw = {t: {e['game']: e['raw_best'] for e in RESULTS[t]['episodes']} for t in tags}\n"
@@ -223,8 +269,9 @@ def main() -> None:
     ap.add_argument("--variant", action="append", default=[], help="tag=key=value,key=value (base agent, KESTREL_SET)")
     ap.add_argument("--samples", default=None, help="sample games to play blind too, e.g. asteroid_capitalist,blarglike,off_line")
     ap.add_argument("--jam", default=None, help="jam games of the open-jam test set dataset to play too (slugs)")
+    ap.add_argument("--interleave", action="store_true", help="game by game, arms in ABBA order; digest per run")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave)
 
 
 if __name__ == "__main__":
