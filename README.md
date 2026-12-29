@@ -13,6 +13,7 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | `docs/` | Competition rules and scoring |
 | `kestrel/` | Agent source (`agent/`), notebook builder, local evaluation tools (`local_eval/`) |
 | `ref_workbooks/` | Public reference notebooks |
+| `raju_claude/` | Daily updates of the v14/v16 line (one file per day) |
 
 ## Scores
 
@@ -32,6 +33,7 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | v13 sensor + contest | lab only (experiments/v13-sensor-contest.ipynb) | score fix, brief-gated tactics, 45 s kernel trial, score sensor (coach marks SCORE_BOX, fast lane reads it, trusted only after agreeing with the coach), 45 s controller contest on confirmed gain; server 3 slots |
 | v13 (= v13-safe) | 0.374 | v13 with sensor and contest off, 2 server slots: score fix, tactic gate, kernel trial |
 | v14 (teammate) | 0.356 | v13-safe + 10 fixes (menu/late code, error decay, show source, brief words, quick restart, calm guard, units fix, wide gate) |
+| v16 (teammate) | 0.352 | v14 + coach memory, table of tried programs, cut-off guard, honest eyes (player named only with evidence). Not the v16 of `handoff/`. See `raju_claude/` |
 | v15 architecture | candidate (experiments/v15-architecture.ipynb) | game card, named-object tracker (looks), skills, code gate (dry run), judge (measured trials), move queue, score sensor; 3 slots. Lab 7 first |
 
 All 10 Kestrel scores: mean 0.352, sd 0.025. A public study of the same design family (63 submissions) found mean 0.360, sd 0.019 and no version measurably better: one submission cannot rank changes smaller than ~0.05.
