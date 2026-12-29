@@ -262,6 +262,40 @@ def build(src: Path, harness: Path, out: Path, games: list[str] | None = None,
     return built
 
 
+def add_gym(gym: Path, out: Path, games: list[str] | None = None) -> list[str]:
+    """Add the games of the abishek9324/gga-game-gym dataset (games/, games_gym.json, readers.json) to a pool
+    harness built by build(): assets, pins, hidden registry rows and readers. Returns the games added."""
+    registry = json.loads((out / "games.json").read_text(encoding="utf-8"))
+    pins = (out / "assets.sha256").read_text(encoding="utf-8").rstrip("\n").splitlines()
+    readers = json.loads((out / "extra_readers.json").read_text(encoding="utf-8"))
+    rows = json.loads((gym / "games_gym.json").read_text(encoding="utf-8"))["games"]
+    defs = json.loads((gym / "readers.json").read_text(encoding="utf-8"))
+    added = []
+    for game in (list(rows) if games is None else games):
+        row, r = rows.get(game), defs.get(game)
+        if row is None or r is None:
+            print(f"{game}: not in the gym, skipped", flush=True)
+            continue
+        top = Path(*Path(row["entry"]).parts[:2])
+        dest = out / "assets" / top
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(gym / "games" / top, dest)
+        sha = hashlib.sha256((out / "assets" / r["path"]).read_bytes()).hexdigest()
+        if sha != r["sha256"]:
+            print(f"{game}: reader file changed (sha mismatch), skipped", flush=True)
+            continue
+        pins.append(f"{sha}  {r['path']}")
+        readers[game] = {"path": r["path"], "gym_js": r["js"]}
+        registry["games"][game] = {**row, "published": False, "split": "gym"}
+        added.append(game)
+    (out / "games.json").write_text(json.dumps(registry, indent=1), encoding="utf-8")
+    (out / "assets.sha256").write_text("\n".join(pins) + "\n", encoding="utf-8")
+    (out / "extra_readers.json").write_text(json.dumps(readers, indent=1), encoding="utf-8")
+    print(f"gym games added: {', '.join(added)}", flush=True)
+    return added
+
+
 def pack(src: Path, out: Path) -> None:
     """Zip the fetched games (no .git) with a POOL_SRC.txt marker, for upload as a Kaggle dataset."""
     import zipfile

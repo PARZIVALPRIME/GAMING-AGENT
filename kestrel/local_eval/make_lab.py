@@ -85,7 +85,7 @@ for gi, (game, hroot, hargs) in enumerate(JOBS):
 
 def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
           samples: str | None = None, jam: str | None = None, interleave: bool = False,
-          practice: str | None = None) -> None:
+          practice: str | None = None, gym: str | None = None) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -155,7 +155,7 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, WANT, "
                       f"samples={(samples.split(',') if samples else [])!r})\n"
                       "JOBS = [(g, POOL, ['--extra-readers', str(POOL / 'extra_readers.json')]) for g in POOL_GAMES]\n"
-                      + ("" if practice else "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n")),
+                      + ("" if practice or gym else "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n")),
     ]
     if practice:
         lab.append(_cell("code", (
@@ -173,6 +173,15 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
             "names = list(json.loads((PACK / 'games.json').read_text())['games']) if PRACTICE == 'all' else PRACTICE.split(',')\n"
             "JOBS += [(g, TWIN, ['--practice', str(PACK)]) for g in names]\n"
             "print('practice games:', names)\n")))
+    if gym:
+        lab.append(_cell("code", (
+            "# GYM: abishek9324/gga-game-gym (11 games, 9 genres), added to the pool harness as hidden games\n"
+            "gyms = sorted(Path('/kaggle/input').rglob('games_gym.json'))\n"
+            "if not gyms:\n"
+            "    raise RuntimeError('Add Input -> abishek9324/gga-game-gym')\n"
+            f"GYM = {gym!r}\n"
+            "added = pool.add_gym(gyms[0].parent, POOL, None if GYM == 'all' else GYM.split(','))\n"
+            "JOBS += [(g, POOL, ['--extra-readers', str(POOL / 'extra_readers.json')]) for g in added]\n")))
     lab += [
         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
@@ -290,8 +299,10 @@ def main() -> None:
     ap.add_argument("--jam", default=None, help="jam games of the open-jam test set dataset to play too (slugs)")
     ap.add_argument("--interleave", action="store_true", help="game by game, arms in ABBA order; digest per run")
     ap.add_argument("--practice", default=None, help="practice-pack games (ids, or 'all'); needs --interleave")
+    ap.add_argument("--gym", default=None, help="game-gym games (ids, or 'all'); needs --interleave")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave, a.practice)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave, a.practice,
+          a.gym)
 
 
 if __name__ == "__main__":

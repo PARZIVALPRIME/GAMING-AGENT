@@ -63,7 +63,13 @@ def install(harness_root: Path, extra: dict | None = None) -> list[str]:
     #                                "replace": [[anchor, replacement], ...]}}  ("js": full script instead of body)
     for game, spec in (extra or {}).items():
         replace = tuple(tuple(r) for r in spec.get("replace", ()))
-        if "js" in spec:
+        if "gym_js" in spec:                            # game-gym readers: a function body, wrapped by the harness
+            from gga.state import reader_js
+            js = reader_js(spec["gym_js"])
+            if spec["path"].endswith(".html"):
+                js = "<script>" + js + "</script>"
+            readers[game] = Reader(game, (Hook(spec["path"], pins[spec["path"]], append=js),))
+        elif "js" in spec:
             js = spec["js"]
             if spec["path"].endswith(".html"):
                 js = "<script>" + js + "</script>"
