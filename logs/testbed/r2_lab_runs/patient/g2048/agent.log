@@ -1,0 +1,252 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_patient, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (3.4s, age 3.6s, first look): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [10, 200, 975, 760]} CODE=none
+[kestrel] controller: merge board (10, 200, 975, 760)
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=20 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (2.6s, age 2.6s, routine): STATE=playing MODE=live SCORE=112 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=276 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=424 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=580 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=868 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=1008 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.8s, age 1.8s, routine): STATE=playing MODE=live SCORE=1176 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=1312 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=1428 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=1620 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=1792 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (2.4s, age 2.4s, routine): STATE=playing MODE=live SCORE=1920 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=2504 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=2676 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=2984 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=3296 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=3392 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=3552 ACT= KERNEL=keep CODE=none
+[kestrel] step error:
+Traceback (most recent call last):
+  File "/kaggle/working/kestrel/core.py", line 246, in step
+    action = self._step(obs, tools, t0)
+  File "/kaggle/working/kestrel/core.py", line 282, in _step
+    self._poll_coach(obs)
+    ~~~~~~~~~~~~~~~~^^^^^
+  File "/kaggle/working/kestrel/core.py", line 1553, in _poll_coach
+    row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+                                                                          ^^^^^^^^^^
+AttributeError: 'MergeKernel' object has no attribute 'name'
+

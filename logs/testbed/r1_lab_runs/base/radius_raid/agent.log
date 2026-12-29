@@ -1,0 +1,25 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Enter'] pointer=True aim=True turn=False start=['@button', 'click 500 500'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] coach (22.9s, age 23.0s, first look): STATE=playing MODE=live SCORE=0 ACT=hold Mouse 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.6s, age 7.8s, routine): STATE=playing MODE=live SCORE=35 ACT=hold Mouse 251 419 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.9s, age 9.0s, routine): STATE=playing MODE=live SCORE=60 ACT=hold Mouse 506 184 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.3s, age 10.4s, routine): STATE=playing MODE=live SCORE=35 ACT=hold Mouse 347 384 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.6s, age 10.6s, routine): STATE=playing MODE=live SCORE=140 ACT=hold Mouse 190 153 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (18.8s, age 18.8s, routine): STATE=playing MODE=live SCORE=185 ACT=hold Mouse 400 913 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.8s, age 14.0s, routine): STATE=playing MODE=live SCORE=250 ACT=hold Mouse 543 230 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.0s, age 4.0s, routine): STATE=playing MODE=live SCORE=290 ACT=hold Mouse 814 287 KERNEL=none CODE=keep
+[kestrel] coach (3.9s, age 4.0s, routine): STATE=playing MODE=live SCORE=305 ACT=hold Mouse 534 269 KERNEL=none CODE=keep
+[kestrel] coach (4.0s, age 4.0s, routine): STATE=playing MODE=live SCORE=425 ACT=hold Mouse 500 400 KERNEL=none CODE=keep
+[kestrel] coach (3.9s, age 4.0s, routine): STATE=playing MODE=live SCORE=485 ACT=hold Mouse 109 447 KERNEL=none CODE=keep
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=515 ACT=hold Mouse 517 393 KERNEL=none CODE=keep
+[kestrel] coach (4.8s, age 5.0s, routine): STATE=playing MODE=live SCORE=605 ACT=hold Mouse 957 952 KERNEL=none CODE=keep
+[kestrel] coach (2.3s, age 2.4s, screen frozen): STATE=gameover MODE=live SCORE=605 ACT=click 500 699 KERNEL=none CODE=keep

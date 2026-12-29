@@ -1,0 +1,323 @@
+[{"stream_name":"stderr","time":3.996304841,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":3.996330751,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":4.512457227,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":4.512468077,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":4.512469227,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":4.512470497,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":4.806276369,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":4.806296089,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":4.806297689,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":4.806298849,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":5.468571151,"data":"Run mode: pre-flight only\n"}
+,{"stream_name":"stdout","time":7.426766158,"data":"generalist-gaming-agent -\u003e /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py\n"}
+,{"stream_name":"stdout","time":7.490532866,"data":"dfranzen/pennyroyal-v253/versions/1 -\u003e /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock\n"}
+,{"stream_name":"stdout","time":7.490552296,"data":"dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.490554956,"data":"dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.490556206,"data":"All 4 inputs are mounted.\n"}
+,{"stream_name":"stdout","time":7.685969361,"data":"rerun=False\n"}
+,{"stream_name":"stdout","time":7.685982651,"data":"wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253\n"}
+,{"stream_name":"stdout","time":7.685983821,"data":"flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1\n"}
+,{"stream_name":"stdout","time":7.685984821,"data":"draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1\n"}
+,{"stream_name":"stdout","time":10.604514372,"data":"common setup done at 3s\n"}
+,{"stream_name":"stdout","time":10.818109956,"data":"server interpreter: /usr/bin/python3.12 (3, 12, True)\n"}
+,{"stream_name":"stdout","time":10.818129726,"data":"Precaching: Started...\n"}
+,{"stream_name":"stdout","time":13.851784924,"data":"Precaching: loaded 211 files (6.70 GB) in 2.90 seconds.\n"}
+,{"stream_name":"stdout","time":13.851803984,"data":"\n"}
+,{"stream_name":"stdout","time":13.851805584,"data":"=== installing Pennyroyal (offline) ===\n"}
+,{"stream_name":"stdout","time":13.851806804,"data":"$ /tmp/sgl-intel/bin/uv venv --python /usr/bin/python3.12 /tmp/sgl-intel/venv\n"}
+,{"stream_name":"stdout","time":14.076010578,"data":"$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels -r /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock\n"}
+,{"stream_name":"stdout","time":16.739519275,"data":"$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels --reinstall --no-deps /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels/sglang-0.5.19+gd00d88efc8d6-cp312-cp312-linux_x86_64.whl\n"}
+,{"stream_name":"stdout","time":16.739538105,"data":"$ /tmp/sgl-intel/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc --version\n"}
+,{"stream_name":"stdout","time":16.739539815,"data":"nvcc: NVIDIA (R) Cuda compiler driver\n"}
+,{"stream_name":"stdout","time":16.739540915,"data":"Copyright (c) 2005-2025 NVIDIA Corporation\n"}
+,{"stream_name":"stdout","time":16.739541705,"data":"Built on Wed_Aug_20_01:58:59_PM_PDT_2025\n"}
+,{"stream_name":"stdout","time":16.739542445,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
+,{"stream_name":"stdout","time":16.739543265000002,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
+,{"stream_name":"stdout","time":16.739544005,"data":"Host compiler: g++-13\n"}
+,{"stream_name":"stdout","time":16.739544815,"data":"$ /tmp/sgl-intel/venv/bin/python -c 'import sglang, torch; print('\"'\"'sglang'\"'\"', sglang.__version__, '\"'\"'| torch'\"'\"', torch.__version__); assert torch.cuda.is_available(), '\"'\"'CUDA unavailable'\"'\"'; print('\"'\"'GPU:'\"'\"', torch.cuda.get_device_name(0), '\"'\"'capability:'\"'\"', torch.cuda.get_device_capability(0))'\n"}
+,{"stream_name":"stdout","time":54.52033377,"data":"sglang 0.5.19+gd00d88efc8d6 | torch 2.13.0+cu130\n"}
+,{"stream_name":"stdout","time":54.52035063,"data":"GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition capability: (12, 0)\n"}
+,{"stream_name":"stdout","time":54.797357933,"data":"Target: /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 | shards: 38 | PLE dtype: checkpoint default (typically BF16)\n"}
+,{"stream_name":"stdout","time":54.797369383,"data":"Draft source: /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1\n"}
+,{"stream_name":"stdout","time":54.797371293,"data":"SGLang draft view: /tmp/sgl-intel/draft-view-746747f37bf36968 (2 linked weight shards)\n"}
+,{"stream_name":"stdout","time":54.88815205,"data":"\n"}
+,{"stream_name":"stdout","time":54.88816189,"data":"/tmp/sgl-intel/venv/bin/sglang serve --model-path /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 --load-format safetensors --model-loader-extra-config '{\"enable_multithread_load\":false}' --served-model-name flashnext --host 127.0.0.1 --port 8001 --tensor-parallel-size 1 --dtype bfloat16 --quantization auto-round --kv-cache-dtype fp8_e4m3 --mem-fraction-static 0.94 --context-length 65536 --page-size 64 --max-running-requests 3 --chunked-prefill-size 8192 --max-prefill-tokens 16384 --cuda-graph-max-bs-decode 3 --cuda-graph-bs-decode 1 2 3 --mamba-ssm-dtype bfloat16 --max-mamba-cache-size 24 --mamba-radix-cache-strategy extra_buffer --mamba-track-interval 64 --mamba-backend flashinfer --linear-attn-decode-backend flashinfer --linear-attn-prefill-backend flashinfer --moe-runner-backend auto --ple-offload-embedding --trust-remote-code --mm-feature-transport cpu --image-processor-backend pil --reasoning-parser qwen3 --tool-call-parser qwen3_coder --default-chat-template-kwargs '{\"preserve_thinking\":true}' --watchdog-timeout 1800 --schedule-policy lpm --warmups structured_output --enable-cache-report --enable-metrics --enable-request-time-stats-logging --weight-loader-prefetch-checkpoints --weight-loader-drop-cache-after-load --chat-template /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/chat_template.jinja --gdn-mtp-cache-mode none --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --speculative-draft-model-path /tmp/sgl-intel/draft-view-746747f37bf36968 --speculative-draft-model-quantization compressed-tensors --speculative-moe-runner-backend auto --speculative-draft-kv-cache-dtype fp8_e4m3 --speculative-accept-threshold-single 1.0 --speculative-accept-threshold-acc 1.0 --speculative-token-map /kaggle/input/datasets/dfranzen/pennyroyal-v253/hot_tokens_64k.pt\n"}
+,{"stream_name":"stdout","time":54.88817204,"data":"Precaching: Started...\n"}
+,{"stream_name":"stdout","time":54.88817324,"data":"\n"}
+,{"stream_name":"stdout","time":54.88817409,"data":"SGLang pid 754 -\u003e /kaggle/working/serve.log (launched at 47s)\n"}
+,{"stream_name":"stdout","time":54.974690118,"data":"{\"use_starter\": true, \"use_explorer\": true, \"use_brief_binding\": true, \"use_llm\": true, \"use_kernels\": true, \"use_code\": true, \"use_turn_mode\": true, \"use_fast_turns\": false, \"use_turn_recovery\": false, \"use_live_review\": false, \"use_v6_scoring\": false, \"use_menu_stack\": true, \"use_unstick\": true, \"use_jump_kernel\": true, \"use_blocks_kernel\": true, \"use_ctl_hold\": true, \"use_merge_deep\": true, \"use_kernel_stick\": true, \"use_paddle_kernel\": true, \"use_score_fix\": true, \"use_tactic_gate\": true, \"use_score_sensor\": false, \"use_epoch_bandit\": false, \"use_card\": false, \"use_looks\": false, \"use_skills\": false, \"use_code_gate\": false, \"use_judge\": false, \"use_judge_fix2\": false, \"use_move_queue\": false, \"use_nav\": false, \"use_tournament\": true, \"use_lead\": true, \"use_solvers\": true, \"use_actor\": true, \"use_soft_sandbox\": true, \"use_lenient_code\": true, \"use_reject_feedback\": true, \"use_path_guard\": true, \"use_tracker_fixes\": true, \"use_attempt_tournament\": true, \"use_free_code_prompt\": false, \"use_compound_agency\": false, \"use_probe_pulses\": false, \"use_colour_lock\": false, \"play_published\": true}\n"}
+,{"stream_name":"stdout","time":54.987397138,"data":"Writing /kaggle/working/kestrel/__init__.py\n"}
+,{"stream_name":"stdout","time":55.001792697,"data":"Writing /kaggle/working/kestrel/cfg.py\n"}
+,{"stream_name":"stdout","time":55.016023197,"data":"Writing /kaggle/working/kestrel/vis.py\n"}
+,{"stream_name":"stdout","time":55.030488106,"data":"Writing /kaggle/working/kestrel/looks.py\n"}
+,{"stream_name":"stdout","time":55.043776876,"data":"Writing /kaggle/working/kestrel/brief.py\n"}
+,{"stream_name":"stdout","time":55.057257286,"data":"Writing /kaggle/working/kestrel/act.py\n"}
+,{"stream_name":"stdout","time":55.070106075,"data":"Writing /kaggle/working/kestrel/merge.py\n"}
+,{"stream_name":"stdout","time":55.101267735,"data":"Writing /kaggle/working/kestrel/kernels.py\n"}
+,{"stream_name":"stdout","time":55.115645484,"data":"Writing /kaggle/working/kestrel/nav.py\n"}
+,{"stream_name":"stdout","time":55.128796254,"data":"Writing /kaggle/working/kestrel/turnq.py\n"}
+,{"stream_name":"stdout","time":55.146103563,"data":"Writing /kaggle/working/kestrel/coach.py\n"}
+,{"stream_name":"stdout","time":55.159662243,"data":"Writing /kaggle/working/kestrel/card.py\n"}
+,{"stream_name":"stdout","time":55.173883883,"data":"Writing /kaggle/working/kestrel/judge.py\n"}
+,{"stream_name":"stdout","time":55.203939512,"data":"Writing /kaggle/working/kestrel/core.py\n"}
+,{"stream_name":"stdout","time":55.237983101,"data":"Writing /kaggle/working/solvers/__init__.py\n"}
+,{"stream_name":"stdout","time":55.2504032,"data":"Writing /kaggle/working/solvers/dispatch.py\n"}
+,{"stream_name":"stdout","time":55.26279105,"data":"Writing /kaggle/working/solvers/generic.py\n"}
+,{"stream_name":"stdout","time":55.27776506,"data":"Writing /kaggle/working/solvers/asteroid_capitalist.py\n"}
+,{"stream_name":"stdout","time":55.292485209,"data":"Writing /kaggle/working/solvers/blarglike.py\n"}
+,{"stream_name":"stdout","time":55.307809539,"data":"Writing /kaggle/working/solvers/cavebots.py\n"}
+,{"stream_name":"stdout","time":55.323184478,"data":"Writing /kaggle/working/solvers/off_line.py\n"}
+,{"stream_name":"stdout","time":55.335677008,"data":"Writing /kaggle/working/agent.py\n"}
+,{"stream_name":"stdout","time":55.366213397,"data":"lab tools written; agents: {'base': '/kaggle/working/agent.py'} settings: {}\n"}
+,{"stream_name":"stdout","time":60.553412047,"data":"pool sources: /kaggle/working/pool_src_none\n"}
+,{"stream_name":"stdout","time":60.553428047,"data":"pool built at /kaggle/working/pool: asteroid_capitalist, blarglike, off_line\n"}
+,{"stream_name":"stdout","time":66.044456538,"data":"practice games: ['g2048', 'black_hole_square', 'radius_raid', 'zero_volt_x', 'space_huggers', 'bounce_back', 'elematter', 'canvas_td', 'a_dark_room', 'progress_knight', 'klondike', 'canvas_cruiser', 'puttlab', 'pulsegrid']\n"}
+,{"stream_name":"stdout","time":718.041875424,"data":"Precaching: loaded 62 files (185.40 GB) in 662.92 seconds.\n"}
+,{"stream_name":"stdout","time":718.042506624,"data":"\n"}
+,{"stream_name":"stdout","time":898.102831561,"data":"model healthy after 891s from notebook start\n"}
+,{"stream_name":"stdout","time":899.159422694,"data":"agent loaded in 0.7s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":899.360675523,"data":"agent loaded in 0.7s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1099.661093704,"data":"asteroid_capitalist    r0 score= 0.226 raw=1300 steps=899 refused=0 on_time=100% p50=14ms p95=22ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1099.667738324,"data":"\n"}
+,{"stream_name":"stdout","time":1099.667744994,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1099.667746944,"data":"  asteroid_capitalist    0.226\n"}
+,{"stream_name":"stdout","time":1099.667748144,"data":"mean over the 1 scored games: 0.2257\n"}
+,{"stream_name":"stdout","time":1099.667749294,"data":"results: /kaggle/working/lab_runs/base/asteroid_capitalist/results.json\n"}
+,{"stream_name":"stdout","time":1099.701004354,"data":"asteroid_capitalist    r0 score= 0.226 raw=1300 steps=899 refused=0 on_time=100% p50=14ms p95=22ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1099.701021114,"data":"\n"}
+,{"stream_name":"stdout","time":1099.701023014,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1099.701024474,"data":"  asteroid_capitalist    0.226\n"}
+,{"stream_name":"stdout","time":1099.701025744,"data":"mean over the 1 scored games: 0.2257\n"}
+,{"stream_name":"stdout","time":1099.701026984,"data":"results: /kaggle/working/lab_runs/base/asteroid_capitalist/results.json\n"}
+,{"stream_name":"stdout","time":1099.701028444,"data":"===== asteroid_capitalist base: score 0.22569444444444445 | coach replies 13, p50 7.0s\n"}
+,{"stream_name":"stdout","time":1099.865673353,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865685623,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865687333,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865688873,"data":"    [kestrel] tournament: back to the better controller (1338.5/min vs -883.8/min)\n"}
+,{"stream_name":"stdout","time":1099.865690573,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865701003,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865703203,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.865704293,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1099.959278493,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1100.160615053,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1296.07525202,"data":"blarglike              r0 score= 0.001 raw=2 steps=899 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1296.0799655,"data":"\n"}
+,{"stream_name":"stdout","time":1296.07997571,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1296.07997766,"data":"  blarglike              0.001\n"}
+,{"stream_name":"stdout","time":1296.07997899,"data":"mean over the 1 scored games: 0.0011\n"}
+,{"stream_name":"stdout","time":1296.07998023,"data":"results: /kaggle/working/lab_runs/base/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":1296.11284565,"data":"blarglike              r0 score= 0.001 raw=2 steps=899 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1296.11286308,"data":"\n"}
+,{"stream_name":"stdout","time":1296.1128651,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1296.11286697,"data":"  blarglike              0.001\n"}
+,{"stream_name":"stdout","time":1296.11286825,"data":"mean over the 1 scored games: 0.0011\n"}
+,{"stream_name":"stdout","time":1296.11286934,"data":"results: /kaggle/working/lab_runs/base/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":1296.11287047,"data":"===== blarglike base: score 0.0011098779134295228 | coach replies 16, p50 6.0s\n"}
+,{"stream_name":"stdout","time":1296.340790232,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1296.542040084,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1492.294398176,"data":"off_line               r0 score= 0.133 raw=104 steps=899 refused=0 on_time=100% p50=10ms p95=13ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1492.298834066,"data":"\n"}
+,{"stream_name":"stdout","time":1492.298844156,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1492.298846216,"data":"  off_line               0.133\n"}
+,{"stream_name":"stdout","time":1492.298847726,"data":"mean over the 1 scored games: 0.1332\n"}
+,{"stream_name":"stdout","time":1492.298848926,"data":"results: /kaggle/working/lab_runs/base/off_line/results.json\n"}
+,{"stream_name":"stdout","time":1492.328423907,"data":"off_line               r0 score= 0.133 raw=104 steps=899 refused=0 on_time=100% p50=10ms p95=13ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1492.328440237,"data":"\n"}
+,{"stream_name":"stdout","time":1492.328442127,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1492.328443667,"data":"  off_line               0.133\n"}
+,{"stream_name":"stdout","time":1492.328444927,"data":"mean over the 1 scored games: 0.1332\n"}
+,{"stream_name":"stdout","time":1492.328446007,"data":"results: /kaggle/working/lab_runs/base/off_line/results.json\n"}
+,{"stream_name":"stdout","time":1492.328447177,"data":"===== off_line base: score 0.13316261203585147 | coach replies 23, p50 5.0s\n"}
+,{"stream_name":"stdout","time":1492.496121338,"data":"    [kestrel] tournament: brief plays the next attempt (3.4 s; )\n"}
+,{"stream_name":"stdout","time":1492.496133778,"data":"    [kestrel] controller: none\n"}
+,{"stream_name":"stdout","time":1492.496135418,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.496136538,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1492.496137618,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.496138588,"data":"    [kestrel] tournament: brief plays the next attempt (16.9 s; code:e6ba7c1e 3.9)\n"}
+,{"stream_name":"stdout","time":1492.496139498,"data":"    [kestrel] controller: none\n"}
+,{"stream_name":"stdout","time":1492.496140308,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1492.496141048,"data":"    [kestrel] tournament: brief plays the next attempt (17.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6)\n"}
+,{"stream_name":"stdout","time":1492.496141878,"data":"    [kestrel] controller: none\n"}
+,{"stream_name":"stdout","time":1492.496142618,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.496143388,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1492.496144108,"data":"    [kestrel] tournament: brief plays the next attempt (17.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6, code:cbe4f998 7.4)\n"}
+,{"stream_name":"stdout","time":1492.496144928,"data":"    [kestrel] controller: none\n"}
+,{"stream_name":"stdout","time":1492.496145688,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.496146458,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1492.496147218,"data":"    [kestrel] tournament: brief plays the next attempt (19.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6, code:cbe4f998 7.4, code:dcc75517 3.4)\n"}
+,{"stream_name":"stdout","time":1492.496148228,"data":"    [kestrel] controller: none\n"}
+,{"stream_name":"stdout","time":1492.496148978,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.496149828,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":1492.496150578,"data":"    [kestrel] tournament: the new controller takes over at the next restart\n"}
+,{"stream_name":"stdout","time":1492.73693154,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1492.738877201,"data":"g2048: normalization uses a provisional/guessed reference (8000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1492.938943652,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1492.939996962,"data":"g2048: normalization uses a provisional/guessed reference (8000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":1492.940000472,"data":"\n"}
+,{"stream_name":"stderr","time":1492.940001712,"data":"g2048: normalization uses a provisional/guessed reference (8000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1689.057873316,"data":"g2048                  r0 score= 0.330 raw=2636 steps=899 refused=0 on_time=100% p50=4ms p95=12ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":1689.062491566,"data":"\n"}
+,{"stream_name":"stdout","time":1689.062506606,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1689.062508386,"data":"  g2048                  0.330\n"}
+,{"stream_name":"stdout","time":1689.062510046,"data":"mean over the 1 scored games: 0.3295\n"}
+,{"stream_name":"stdout","time":1689.062511316,"data":"results: /kaggle/working/lab_runs/base/g2048/results.json\n"}
+,{"stream_name":"stdout","time":1689.092867606,"data":"g2048                  r0 score= 0.330 raw=2636 steps=899 refused=0 on_time=100% p50=4ms p95=12ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":1689.092879576,"data":"\n"}
+,{"stream_name":"stdout","time":1689.092881636,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1689.092883076,"data":"  g2048                  0.330\n"}
+,{"stream_name":"stdout","time":1689.092884186,"data":"mean over the 1 scored games: 0.3295\n"}
+,{"stream_name":"stdout","time":1689.092885216,"data":"results: /kaggle/working/lab_runs/base/g2048/results.json\n"}
+,{"stream_name":"stdout","time":1689.092886306,"data":"===== g2048 base: score 0.3295 | coach replies 15, p50 2.1s\n"}
+,{"stream_name":"stdout","time":1689.262132053,"data":"    [kestrel] controller: merge board (20, 210, 905, 750)\n"}
+,{"stream_name":"stdout","time":1689.262139613,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262141393,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262142843,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262144253,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262145613,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262147013,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262148363,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262149743,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262151073,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262152423,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262153763,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262155083,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262156433,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.262157823,"data":"    [kestrel] step error:\n"}
+,{"stream_name":"stdout","time":1689.334374602,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1689.335432732,"data":"black_hole_square: normalization uses a provisional/guessed reference (12). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1689.535462269,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1689.536444079,"data":"black_hole_square: normalization uses a provisional/guessed reference (12). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":1689.536457979,"data":"\n"}
+,{"stream_name":"stderr","time":1689.536459609,"data":"black_hole_square: normalization uses a provisional/guessed reference (12). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1885.089945219,"data":"black_hole_square      r0 score= 0.083 raw=1 steps=899 refused=0 on_time=100% p50=3ms p95=5ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1885.095390699,"data":"\n"}
+,{"stream_name":"stdout","time":1885.095400699,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1885.095402639,"data":"  black_hole_square      0.083\n"}
+,{"stream_name":"stdout","time":1885.095404089,"data":"mean over the 1 scored games: 0.0833\n"}
+,{"stream_name":"stdout","time":1885.095405159,"data":"results: /kaggle/working/lab_runs/base/black_hole_square/results.json\n"}
+,{"stream_name":"stdout","time":1885.124598479,"data":"black_hole_square      r0 score= 0.083 raw=1 steps=899 refused=0 on_time=100% p50=3ms p95=5ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1885.124604349,"data":"\n"}
+,{"stream_name":"stdout","time":1885.124605959,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1885.124607229,"data":"  black_hole_square      0.083\n"}
+,{"stream_name":"stdout","time":1885.124608369,"data":"mean over the 1 scored games: 0.0833\n"}
+,{"stream_name":"stdout","time":1885.124609419,"data":"results: /kaggle/working/lab_runs/base/black_hole_square/results.json\n"}
+,{"stream_name":"stdout","time":1885.124610469,"data":"===== black_hole_square base: score 0.08333333333333333 | coach replies 17, p50 8.4s\n"}
+,{"stream_name":"stdout","time":1885.373743457,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1885.374795977,"data":"radius_raid: normalization uses a provisional/guessed reference (40000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1885.575181736,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1885.575917016,"data":"radius_raid: normalization uses a provisional/guessed reference (40000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":1885.575923236,"data":"\n"}
+,{"stream_name":"stderr","time":1885.575924716,"data":"radius_raid: normalization uses a provisional/guessed reference (40000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2082.162845259,"data":"radius_raid            r0 score= 0.015 raw=605 steps=899 refused=0 on_time=100% p50=8ms p95=9ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2082.167246629,"data":"\n"}
+,{"stream_name":"stdout","time":2082.167263809,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2082.167265639,"data":"  radius_raid            0.015\n"}
+,{"stream_name":"stdout","time":2082.167266959,"data":"mean over the 1 scored games: 0.0151\n"}
+,{"stream_name":"stdout","time":2082.167272969,"data":"results: /kaggle/working/lab_runs/base/radius_raid/results.json\n"}
+,{"stream_name":"stdout","time":2082.197440349,"data":"radius_raid            r0 score= 0.015 raw=605 steps=899 refused=0 on_time=100% p50=8ms p95=9ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2082.197447639,"data":"\n"}
+,{"stream_name":"stdout","time":2082.197448899,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2082.197449849,"data":"  radius_raid            0.015\n"}
+,{"stream_name":"stdout","time":2082.197450759,"data":"mean over the 1 scored games: 0.0151\n"}
+,{"stream_name":"stdout","time":2082.197451539,"data":"results: /kaggle/working/lab_runs/base/radius_raid/results.json\n"}
+,{"stream_name":"stdout","time":2082.197452519,"data":"===== radius_raid base: score 0.015125 | coach replies 14, p50 6.2s\n"}
+,{"stream_name":"stdout","time":2082.368407637,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368415027,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368416487,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368417647,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368418777,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368419827,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.368420917,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2082.404809667,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2082.406160157,"data":"zero_volt_x: normalization uses a provisional/guessed reference (20000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2082.608991086,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2082.609248126,"data":"zero_volt_x: normalization uses a provisional/guessed reference (20000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":2082.609255266,"data":"\n"}
+,{"stream_name":"stderr","time":2082.609256936,"data":"zero_volt_x: normalization uses a provisional/guessed reference (20000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2278.468594906,"data":"zero_volt_x            r0 score= 0.030 raw=600 steps=899 refused=0 on_time=100% p50=26ms p95=33ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":2278.473793986,"data":"\n"}
+,{"stream_name":"stdout","time":2278.473797166,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2278.473798766,"data":"  zero_volt_x            0.030\n"}
+,{"stream_name":"stdout","time":2278.473800486,"data":"mean over the 1 scored games: 0.0300\n"}
+,{"stream_name":"stdout","time":2278.473801696,"data":"results: /kaggle/working/lab_runs/base/zero_volt_x/results.json\n"}
+,{"stream_name":"stdout","time":2278.504543716,"data":"zero_volt_x            r0 score= 0.030 raw=600 steps=899 refused=0 on_time=100% p50=26ms p95=33ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":2278.504570236,"data":"\n"}
+,{"stream_name":"stdout","time":2278.504571956,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2278.504573126,"data":"  zero_volt_x            0.030\n"}
+,{"stream_name":"stdout","time":2278.504573966,"data":"mean over the 1 scored games: 0.0300\n"}
+,{"stream_name":"stdout","time":2278.504574846,"data":"results: /kaggle/working/lab_runs/base/zero_volt_x/results.json\n"}
+,{"stream_name":"stdout","time":2278.504575736,"data":"===== zero_volt_x base: score 0.03 | coach replies 14, p50 11.4s\n"}
+,{"stream_name":"stdout","time":2278.671859026,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671868906,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671870326,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671871486,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671872516,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671873676,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671874766,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671875786,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671876806,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.671877836,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2278.740727385,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2278.741343295,"data":"space_huggers: normalization uses a provisional/guessed reference (600). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2278.942582125,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2278.942878985,"data":"space_huggers: normalization uses a provisional/guessed reference (600). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":2278.942882865,"data":"\n"}
+,{"stream_name":"stderr","time":2278.942884155,"data":"space_huggers: normalization uses a provisional/guessed reference (600). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2475.398364689,"data":"space_huggers          r0 score= 0.000 raw=100 steps=899 refused=0 on_time=100% p50=27ms p95=34ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2475.406572519,"data":"\n"}
+,{"stream_name":"stdout","time":2475.406590609,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2475.406592489,"data":"  space_huggers          0.000\n"}
+,{"stream_name":"stdout","time":2475.406593949,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":2475.406595189,"data":"results: /kaggle/working/lab_runs/base/space_huggers/results.json\n"}
+,{"stream_name":"stdout","time":2475.438053378,"data":"space_huggers          r0 score= 0.000 raw=100 steps=899 refused=0 on_time=100% p50=27ms p95=34ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2475.438059138,"data":"\n"}
+,{"stream_name":"stdout","time":2475.438066138,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2475.438067308,"data":"  space_huggers          0.000\n"}
+,{"stream_name":"stdout","time":2475.438068218,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":2475.438069028,"data":"results: /kaggle/working/lab_runs/base/space_huggers/results.json\n"}
+,{"stream_name":"stdout","time":2475.438069968,"data":"===== space_huggers base: score 0.0 | coach replies 12, p50 11.8s\n"}
+,{"stream_name":"stdout","time":2475.603720068,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603734468,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603735988,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603737128,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603738318,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603739318,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603740398,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603741408,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603742448,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.603743618,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2475.712217478,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2475.712370908,"data":"bounce_back: normalization uses a provisional/guessed reference (4000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2475.913959797,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2475.914212747,"data":"bounce_back: normalization uses a provisional/guessed reference (4000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":2475.914220167,"data":"\n"}
+,{"stream_name":"stderr","time":2475.914221827,"data":"bounce_back: normalization uses a provisional/guessed reference (4000). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2672.145777101,"data":"bounce_back            r0 score= 0.000 raw=0 steps=899 refused=0 on_time=100% p50=28ms p95=36ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2672.152752341,"data":"\n"}
+,{"stream_name":"stdout","time":2672.152772751,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2672.152774791,"data":"  bounce_back            0.000\n"}
+,{"stream_name":"stdout","time":2672.152776221,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":2672.152777381,"data":"results: /kaggle/working/lab_runs/base/bounce_back/results.json\n"}
+,{"stream_name":"stdout","time":2672.183103901,"data":"bounce_back            r0 score= 0.000 raw=0 steps=899 refused=0 on_time=100% p50=28ms p95=36ms speed=0.999 ok\n"}
+,{"stream_name":"stdout","time":2672.183121731,"data":"\n"}
+,{"stream_name":"stdout","time":2672.183123671,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":2672.183131591,"data":"  bounce_back            0.000\n"}
+,{"stream_name":"stdout","time":2672.183132671,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":2672.183133561,"data":"results: /kaggle/working/lab_runs/base/bounce_back/results.json\n"}
+,{"stream_name":"stdout","time":2672.183134431,"data":"===== bounce_back base: score 0.0 | coach replies 10, p50 16.1s\n"}
+,{"stream_name":"stdout","time":2672.349297591,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349309081,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349310871,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349312201,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349313291,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349314371,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349315511,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349316531,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.349317571,"data":"    [kestrel] controller: code\n"}
+,{"stream_name":"stdout","time":2672.430931351,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2672.43200861,"data":"elematter: normalization uses a provisional/guessed reference (20). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":2672.63190698,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":2672.63293,"data":"elematter: normalization uses a provisional/guessed reference (20). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":2672.63294811,"data":"\n"}
+,{"stream_name":"stderr","time":2672.63294974,"data":"elematter: normalization uses a provisional/guessed reference (20). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+]

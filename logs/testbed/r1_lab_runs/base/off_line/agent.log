@@ -1,0 +1,71 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 0.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] coach: model server is up
+[kestrel] attempt 1: 3.4 s, the longest so far
+[kestrel] attempt 1: 3.4 s, played by brief
+[kestrel] tournament: brief plays the next attempt (3.4 s; )
+[kestrel] controller: none
+[kestrel] attempt 2: 17.4 s, the longest so far
+[kestrel] attempt 2: 17.4 s, played by brief
+[kestrel] coach (26.8s, age 27.0s, first look): STATE=playing MODE=live SCORE=3 ACT=hold ArrowRight 500 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] coach (6.9s, age 7.0s, game over (restarted)): STATE=playing MODE=live SCORE=2 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] attempt 3: 16.4 s, played by brief
+[kestrel] controller: code
+[kestrel] coach (5.6s, age 5.8s, routine): STATE=playing MODE=live SCORE=51 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] attempt 4: 4.0 s, played by code:e6ba7c1e
+[kestrel] attempt 5: 3.8 s, played by code:e6ba7c1e
+[kestrel] tournament: brief plays the next attempt (16.9 s; code:e6ba7c1e 3.9)
+[kestrel] controller: none
+[kestrel] attempt 6: 17.6 s, played by brief
+[kestrel] controller: code
+[kestrel] attempt 7: 3.6 s, played by code:e0528dec
+[kestrel] tournament: brief plays the next attempt (17.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6)
+[kestrel] controller: none
+[kestrel] coach (30.5s, age 30.6s, game over (restarted)): STATE=playing MODE=live SCORE=14 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] coach (6.5s, age 6.6s, game over (restarted)): STATE=playing MODE=live SCORE=9 ACT=hold ArrowLeft 200 KERNEL=none CODE=keep
+[kestrel] coach (3.8s, age 3.8s, routine): STATE=playing MODE=live SCORE=42 ACT=hold ArrowRight 300 KERNEL=none CODE=keep
+[kestrel] attempt 8: 16.0 s, played by brief
+[kestrel] controller: code
+[kestrel] coach (3.6s, age 3.8s, routine): STATE=playing MODE=live SCORE=61 ACT=hold ArrowRight 300 KERNEL=none CODE=keep
+[kestrel] attempt 9: 7.4 s, played by code:cbe4f998
+[kestrel] tournament: brief plays the next attempt (17.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6, code:cbe4f998 7.4)
+[kestrel] controller: none
+[kestrel] coach (6.5s, age 6.6s, game over (restarted)): STATE=playing MODE=live SCORE=17 ACT=hold ArrowLeft 400 KERNEL=none CODE=none
+[kestrel] coach (3.7s, age 3.8s, game over (restarted)): STATE=playing MODE=live SCORE=17 ACT=hold ArrowRight 250 KERNEL=none CODE=keep
+[kestrel] coach (4.5s, age 4.6s, routine): STATE=playing MODE=live SCORE=26 ACT=wait 200 KERNEL=none CODE=keep
+[kestrel] coach (3.7s, age 3.8s, routine): STATE=playing MODE=live SCORE=47 ACT=wait 300 KERNEL=none CODE=keep
+[kestrel] coach (2.8s, age 2.8s, routine): STATE=playing MODE=live SCORE=71 ACT=wait 300 KERNEL=none CODE=keep
+[kestrel] attempt 10: 21.2 s, the longest so far
+[kestrel] attempt 10: 21.2 s, played by brief
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=2 ACT=hold ArrowRight 200; wait 100 KERNEL=none CODE=keep
+[kestrel] attempt 11: 5.0 s, played by brief
+[kestrel] coach (5.1s, age 5.2s, game over (restarted)): STATE=playing MODE=live SCORE=9 ACT=hold ArrowRight 200; wait 50 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] coach (7.1s, age 7.2s, game over (restarted)): STATE=playing MODE=live SCORE=9 ACT=hold ArrowLeft 150; wait 50 KERNEL=none CODE=yes
+[kestrel] attempt 12: 17.8 s, played by brief
+[kestrel] controller: code
+[kestrel] attempt 13: 3.4 s, played by code:dcc75517
+[kestrel] tournament: brief plays the next attempt (19.5 s; code:e6ba7c1e 3.9, code:e0528dec 3.6, code:cbe4f998 7.4, code:dcc75517 3.4)
+[kestrel] controller: none
+[kestrel] coach (14.5s, age 14.6s, routine): STATE=playing MODE=live SCORE=42 ACT=hold ArrowLeft 100; hold ArrowRight 200 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart
+[kestrel] coach (6.3s, age 6.4s, game over (restarted)): STATE=playing MODE=live SCORE=2 ACT=hold ArrowRight 300 KERNEL=none CODE=yes
+[kestrel] coach (9.2s, age 9.4s, routine): STATE=playing MODE=live SCORE=42 ACT=hold ArrowLeft 50; wait 150 KERNEL=none CODE=yes
+[kestrel] attempt 14: 24.6 s, the longest so far
+[kestrel] attempt 14: 24.6 s, played by brief
+[kestrel] coach (5.0s, age 5.2s, routine): STATE=playing MODE=live SCORE=84 ACT=hold ArrowLeft 100; wait 100 KERNEL=none CODE=yes
+[kestrel] attempt 15: 3.8 s, played by brief
+[kestrel] coach (4.3s, age 4.4s, routine): STATE=gameover MODE=live SCORE=104 ACT=tap Space; wait 600 KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] coach (2.1s, age 2.2s, game over (restarted)): STATE=playing MODE=live SCORE=2 ACT=wait 500 KERNEL=none CODE=keep
+[kestrel] attempt 16: 3.6 s, played by brief
+[kestrel] coach (2.1s, age 2.2s, game over (restarted)): STATE=gameover MODE=live SCORE=104 ACT=tap Space; wait 500 KERNEL=none CODE=keep
+[kestrel] attempt 17: 3.6 s, played by brief
+[kestrel] controller: code
+[kestrel] coach (4.2s, age 4.4s, game over (restarted)): STATE=playing MODE=live SCORE=11 ACT=wait 400 KERNEL=none CODE=yes
+[kestrel] tournament: the new controller takes over at the next restart

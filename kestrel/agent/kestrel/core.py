@@ -1564,7 +1564,7 @@ class KestrelAgent:
         # The default is v5.1's; cfg use_v6_scoring brings the v6 rules back.
         v6 = bool(self.cfg.get("use_v6_scoring"))
         if f.get("SCORE_NUM") is not None and g.ctl is not None and r["meta"]["t"] >= g.ctl_since:
-            row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": g.ctl.name, "best": f["SCORE_NUM"],
+            row = g.robots.setdefault(g.ctl_key, {"n": len(g.robots) + 1, "kind": getattr(g.ctl, "name", type(g.ctl).__name__), "best": f["SCORE_NUM"],
                                                   "secs": 0.0, "src": getattr(g.ctl, "source", "")})
             row["best"], row["secs"] = max(row["best"], f["SCORE_NUM"]), max(row["secs"], g.t - g.ctl_since)
         if not v6 and f.get("SCORE_NUM") is not None and not (self.sensor is not None and self._sensor_ok()):

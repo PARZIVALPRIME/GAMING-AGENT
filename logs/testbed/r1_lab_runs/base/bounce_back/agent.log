@@ -1,0 +1,35 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=True turn=False start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 2.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] coach (15.9s, age 16.0s, first look): STATE=menu MODE=live SCORE=1000 ACT=tap Enter; wait 400; tap Space; wait 400; click 500 300 KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (13.4s, age 13.4s, routine): STATE=menu MODE=live SCORE=1000 ACT=hold ArrowRight 900; wait 150; click 880 640; wait 300; tap Enter; wai KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (16.3s, age 16.4s, routine): STATE=menu MODE=live SCORE=1000 ACT=click 500 500; wait 250; tap Enter; wait 250; tap Space; wait 250; hol KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (29.8s, age 30.0s, routine): STATE=menu MODE=live SCORE=1000 ACT=hold d 500; click 760 640; wait 100; hold d 400; click 780 700; wait 1 KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (19.9s, age 20.0s, routine): STATE=playing MODE=live SCORE=1000 ACT=hold ArrowDown 500; click 800 640; wait 100; hold ArrowRight 700; clic KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.0s, age 13.2s, routine): STATE=playing MODE=live SCORE=1000 ACT=hold ArrowDown 600; click 600 700; wait 100; hold ArrowRight 600; clic KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.6s, age 16.8s, routine): STATE=menu MODE=live SCORE=1000 ACT=tap Enter; wait 400; tap Space; wait 400; click 250 800; wait 400; hol KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (11.2s, age 11.4s, routine): STATE=playing MODE=live SCORE=1000 ACT=hold s 500; click 560 640; wait 100; hold d 500; click 640 700; wait 1 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (18.7s, age 18.8s, routine): STATE=menu MODE=live SCORE=1000 ACT=tap Enter; wait 300; tap Space; wait 300; click 500 500; wait 300; hol KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] attempt 3: 158.4 s, the longest so far
+[kestrel] attempt 3: 158.4 s, played by code:dfead3e4
+[kestrel] quick restart: 'hold d 500; click 760 640; wait 100; hold d 400; click 780 700; wait 100; hold s 300; click 700 800' at 160.8s
+[kestrel] attempt 4: 6.0 s, played by code:95474f20
+[kestrel] quick restart: 'hold d 500; click 760 640; wait 100; hold d 400; click 780 700; wait 100; hold s 300; click 700 800' at 167.0s
+[kestrel] coach (15.4s, age 15.4s, routine): STATE=menu MODE=live SCORE=1000 ACT=click 620 620; wait 250; tap Enter; wait 250; tap Space; wait 250; hol KERNEL=none CODE=none

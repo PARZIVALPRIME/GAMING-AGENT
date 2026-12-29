@@ -1,0 +1,21 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=False aim=False turn=True start=['tap Space'] restart=['tap r'] roles={}
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] coach (6.6s, age 6.6s, first look): STATE=menu MODE=turns SCORE=0 ACT=tap Return; wait 1200 KERNEL=none CODE=none
+[kestrel] coach (8.7s, age 8.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=tap ArrowDown; wait 500; tap ArrowDown; wait 500; tap ArrowDown; wait  KERNEL=none CODE=none
+[kestrel] coach (15.4s, age 15.6s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowDown; wait 400; tap ArrowLeft; wait 400; tap ArrowLeft; wait  KERNEL=none CODE=none
+[kestrel] coach (7.6s, age 7.8s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowDown; wait 700 KERNEL=none CODE=none
+[kestrel] coach (5.2s, age 5.4s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowDown; wait 800 KERNEL=none CODE=none
+[kestrel] coach (4.3s, age 4.4s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowUp; wait 600; tap ArrowDown; wait 800 KERNEL=none CODE=none
+[kestrel] coach (17.6s, age 17.6s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowUp; wait 700; tap Enter; wait 900 KERNEL=none CODE=none
+[kestrel] coach (19.5s, age 19.6s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap Space; wait 900 KERNEL=none CODE=none
+[kestrel] coach (17.4s, age 17.6s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowUp; wait 450; tap ArrowUp; wait 450; tap ArrowUp; wait 450; t KERNEL=none CODE=none
+[kestrel] coach (6.8s, age 7.0s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowLeft; wait 450; tap ArrowDown; wait 450; tap ArrowUp; wait 45 KERNEL=none CODE=none
+[kestrel] coach (4.6s, age 4.8s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowRight; wait 450; tap ArrowUp; wait 450; tap ArrowUp; wait 450 KERNEL=none CODE=none
+[kestrel] coach (4.4s, age 4.4s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowRight; wait 450; tap ArrowUp; wait 450; tap ArrowUp; wait 450 KERNEL=none CODE=none
+[kestrel] coach (2.7s, age 2.8s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowUp; wait 450; tap ArrowUp; wait 450; tap ArrowUp; wait 450; t KERNEL=none CODE=none
+[kestrel] coach (2.9s, age 3.0s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowUp; wait 450; tap ArrowUp; wait 450; tap ArrowUp; wait 450; t KERNEL=none CODE=none
+[kestrel] coach (5.4s, age 5.6s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowLeft; wait 400; tap ArrowUp; wait 400; tap ArrowUp; wait 400; KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.4s, your move): STATE=playing MODE=turns SCORE=2 ACT=tap ArrowUp; wait 350; tap ArrowUp; wait 350; tap ArrowUp; wait 350; t KERNEL=none CODE=none

@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent.py",
+  "games": "g2048",
+  "minutes": 4.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/patient/g2048",
+  "agent_env": [],
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "g2048": {
+   "n": 1,
+   "mean": 0.4525,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.4525,
+ "episodes": [
+  {
+   "game": "g2048",
+   "repeat": 0,
+   "steps": 1199,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1199
+   },
+   "elapsed_s": 240.0,
+   "score": 0.4525,
+   "raw_best": 3620,
+   "wall_s": 256.4,
+   "speed": 0.999,
+   "best_by_minute": [
+    536,
+    1420,
+    2616,
+    3616
+   ],
+   "cadence": {
+    "replies": 1199,
+    "refused": 0,
+    "skipped": 901,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 4.1,
+   "think_ms_p95": 13.2,
+   "think_ms_max": 28.8,
+   "on_time": 1.0
+  }
+ ]
+}
