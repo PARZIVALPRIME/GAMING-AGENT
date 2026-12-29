@@ -176,6 +176,28 @@ _TURNS_QUEUE = ("- Turn-based games, puzzles, board and card games, anything whe
                 "dialog), and you are asked again with a report. List every move you are sure of; one tap is one move.")
 
 
+# cfg use_patient: games that wait for input get a planner's prompt, more thinking and longer memory
+PATIENT_SYSTEM = f"""You are playing a browser game that WAITS for your input: a puzzle, board, card, turn-based or menu-driven game. Nothing on the board moves until you act, so you have time to think: use it to make every move count. The score is the BEST value reached within the 10 minutes of game time.
+
+{DSL_DOC}
+
+Each time you are asked you see the screen NOW (last screenshot), the brief, and what your previous moves did.
+1. Work out the rules from the brief and from what your moves did. Keep them in LEARNED, and keep everything still true from your earlier LEARNED (it is your only memory).
+2. Decide the goal for the next moves (what scores, what solves this level) and plan the moves that reach it.
+3. ACT: up to 12 moves separated by ';' (for example: tap ArrowUp; tap ArrowUp; click 412 655; tap Space). One tap or one click is one move; clicks hit the exact centre of the thing on the 0-999 grid. The moves are played one at a time, each after the screen has settled from the last. The list stops early when a move changes nothing or the screen becomes another screen (new level, death, dialog), and you are asked again with a report.
+
+Rules of thumb: never repeat a move that changed nothing; prefer moves that make sure progress; when a level cannot be solved any more, restart it the way the game allows; on menus, dialogs, tutorials and game-over screens click the button or press the key that starts or continues play. If the game moves by itself (real time), answer MODE: live.
+
+Reply in exactly this format, one line each:
+SCREEN: what is on the board now, briefly
+STATE: menu | playing | gameover
+SCORE: the number the brief names as the score, or ?
+LEARNED: the rules and facts established so far (what each input does, what scores, what ends the game)
+PLAN: the goal of the next moves and why
+MODE: turns | live
+ACT: the moves"""
+
+
 def build_system(cfg: dict, brief: str | None = None) -> str:
     """The coach's system prompt. With use_tactic_gate and a brief, game-kind lines only where the brief calls for them."""
     low = (brief or "").lower()
@@ -385,15 +407,18 @@ class Coach:
             content = [{"type": "image_url", "image_url": {"url": data_url(grid_image(im, side))}} for im in images]
             content.append({"type": "text", "text": text})
             quick = bool(meta.get("quick_turn"))
+            patient = bool(meta.get("patient")) and not quick
             system = (DSL_DOC + "\nYou are executing the coach's plan on a settled game board. "
                       "Use the brief, current screenshot and recent commands. Choose one legal move toward the objective, "
                       "not the last blocked move. On a menu, start or resume. Reply in exactly four lines: "
                       "SCREEN: short observation\nSTATE: playing/menu/gameover\nSCORE: current objective from the brief as one number, or ? if unclear\nACT: command."
-                      ) if quick else self.system
-            msgs = [{"role": "system", "content": system}] + ([] if quick else self.history[-6:]) + [{"role": "user", "content": content}]
+                      ) if quick else (PATIENT_SYSTEM if patient else self.system)
+            msgs = [{"role": "system", "content": system}] + ([] if quick else self.history[-(10 if patient else 6):]) + [{"role": "user", "content": content}]
             think, reply = int(self.cfg["coach_think_tokens"]), int(self.cfg["coach_reply_tokens"])
             if quick:
                 think, reply = 0, 160
+            elif patient:
+                think = int(self.cfg.get("patient_think_tokens", 4000))
             elif meta.get("why") == "first look" and int(self.cfg.get("coach_first_think_tokens") or 0) > 0:
                 # optional: a shorter think on the first look, so the first controller arrives sooner (measured
                 # with the real model: the first reply took 33-35 s on Off Line and Cavebots). Off unless set.

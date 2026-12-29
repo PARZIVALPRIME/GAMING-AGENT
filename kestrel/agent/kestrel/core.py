@@ -1304,6 +1304,7 @@ class KestrelAgent:
         quick = (self.cfg["use_fast_turns"] and why == "your move" and g.coach_replied
                  and g.coach_asked % 5 != 0 and not g.event and not g.ctl_error)
         if c.ask(imgs, text, {"t": g.t, "why": why, "sig": g.sig, "game": self.games, "quick_turn": quick,
+                              "patient": bool(self.cfg.get("use_patient")) and g.mode == "turns",
                               "view": g.view if g.looks is not None else None}):
             if stalled:
                 g.turn_reviews += 1
@@ -1655,8 +1656,9 @@ class KestrelAgent:
             if g.mq is not None:                        # a newer plan replaces the one in play
                 g.mq.abort("replaced by a newer plan")
                 g.mq = None
-            items = (split_moves(actline, int(self.cfg.get("mq_max_moves", 8)))
-                     if self.cfg.get("use_move_queue") and mode == "turns" and not waiting else [])
+            patient = bool(self.cfg.get("use_patient"))
+            items = (split_moves(actline, int(self.cfg.get("patient_max_moves" if patient else "mq_max_moves", 8)))
+                     if (self.cfg.get("use_move_queue") or patient) and mode == "turns" and not waiting else [])
             if len(items) >= 2:
                 g.mq, g.mq_ready = MoveQueue(items, self.cfg), False
                 g.mq_stats["plans"] += 1

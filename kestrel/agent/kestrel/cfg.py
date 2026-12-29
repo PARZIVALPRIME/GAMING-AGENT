@@ -97,6 +97,9 @@ DEFAULTS = {
                                   # that becomes another screen stops the list; the coach is asked at once with a
                                   # report (turnq.py). Off = v13: the chain is one timed program, 150 ms per tap.
     "mq_max_moves": 8,            # moves kept from one ACT
+    "use_patient": False,         # turns mode: the coach gets coach.PATIENT_SYSTEM (plan, no kernel/code docs), longer memory
+    "patient_think_tokens": 4000,
+    "patient_max_moves": 12,
     "mq_settle_steps": 2,         # grid points in a row with a still screen = settled
     "mq_max_wait_s": 2.0,         # a move is judged after this long even if the screen never settles
     "mq_still": 0.004,            # share of changed pixels below which a grid point counts as still (as turn_settle)
