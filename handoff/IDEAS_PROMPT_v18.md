@@ -11,10 +11,12 @@ You are the chief architect of a two-person Kaggle team in **Generalist Gaming A
 - Don't open the large `*_r0.jsonl` step traces unless you need one specific fact; the agent logs and digests carry what matters.
 - Don't re-derive any fact in sections 1–5. Everything there is measured.
 
-**What we want:** one agent that, whatever browser game we throw at it, starts it, understands it, plays it and scores well. The leaderboard is only how we measure that.
+**What we want:** an agent that can play **literally anything**: whatever browser game we throw at it, in any genre, with any controls, it starts it, understands it, plays it and scores like the best general game-playing agents out there (top 1%). The leaderboard is only how we measure that.
+- Treat this as **the design of our final submission**: the one we stand behind, with no "later version" to fix things.
 - The private board is 16 games nobody has seen. Public #1 is 0.588.
 - Our best public score is 0.392 (luck); our mean over 10 submissions is 0.352.
-- We want the architecture that takes us past 0.50 and towards 0.60, and **we want ideas we haven't seen**, not polish on what we have.
+- **We want out-of-the-box ideas we haven't seen,** not polish on what we have. Bold is welcome if the reasoning and the numbers hold.
+- **Don't simply copy what the top submissions seem to do.** You're free to change anything: the model (or use several), the serving stack, the datasets, extra pretrained models, offline-trained components, the whole architecture. Anything the rules allow is on the table.
 
 ## 1. The competition (verified; don't re-derive)
 
@@ -40,11 +42,9 @@ You are the chief architect of a two-person Kaggle team in **Generalist Gaming A
 
 - **Restarts:** `Math.random` is seeded per page load, so an in-game restart is a new level, not a replay.
 - **Rules:**
-  - pretrained public models and external data are allowed;
-  - up to 5 submissions per day, about 6 h to score;
-  - deadline 1 March 2027;
-  - about **20 GPU hours** left this week for tests.
-- **Model:** Qwen3.8-Flash-Next (125B MoE, W4A16) on SGLang with an MTP drafter, 3 parallel slots, about 9 min to start.
+  - pretrained public models and external data are allowed (any model that fits the GPU and loads in the 15-minute startup; weights shipped as a Kaggle dataset or model);
+  - up to 5 submissions per day, about 6 h to score.
+- **Model we use now:** Qwen3.8-Flash-Next (125B MoE, W4A16) on SGLang with an MTP drafter, 3 parallel slots, about 9 min to start.
   - Reply times:
 
     | Call | Time |
@@ -52,7 +52,7 @@ You are the chief architect of a two-person Kaggle team in **Generalist Gaming A
     | Thinking coach | 2–36 s (first reply median 16.5 s) |
     | No-think call | 0.15–0.5 s |
 
-  - **#1 (0.588) uses this same model and serving stack.** So the gap is the harness and the design, not the model.
+  - #1 (0.588) is said to use this same model and stack, so a better design can get far with it. But **this is not a constraint:** if another model, a mix of models, or a trained component would play better, propose it with the numbers.
 
 ## 2. Our agent today ("Kestrel" v14b: code in `agent_src/kestrel/agent/kestrel/`)
 
@@ -153,7 +153,7 @@ Our objections to v16:
 - **Pause-step:** the competition's own text says it wants agents "that don't pause the game to think".
 - **The score reader isn't robust** on small and pixel fonts.
 - **The fast-game robots don't exist yet.**
-- **A rewrite of `core.py` is risky** at this stage.
+- **A rewrite of `core.py`:** fine if your design needs it, as long as the basics stay robust.
 
 ## 6. What we want from you
 
@@ -161,23 +161,22 @@ Our objections to v16:
 
 **B. The architecture (the main part).**
 - Design the agent that plays any game well. Think from first principles about what a 125B VLM plus a CPU can do in 0.2 s, 2 s, 20 s and 90 s, and about the "best value is kept" rule.
-- **Give us something new:** at least 3 architectural ideas that are in none of the reviews in the zip.
+- **Give us something new, out of the box:** at least 5 architectural ideas that are in none of the reviews in the zip. Think about how the best general game-playing systems would approach this, and about what nobody in this competition is doing.
   - Some candidates, each to accept or reject with reasons and numbers: self-improving skill libraries; play-time program search over `sequence` scored by the game's own score; world-model-free planning; an in-context replay of the agent's own best attempt; a universal action affordance map; a second small fast model; curriculum across the 10 minutes; ensembles of strategies per game; anything else.
 - It must cover **every genre and input type**:
   - genres: platformer, shooter (fixed and scrolling, mouse aim), racing, puzzle (grid, click, physics), card, idle/clicker, tower defence, simulation/management, rhythm, sports/physics aim, roguelike, adventure/maze, arcade classics, text/typing;
   - inputs: keys, mouse aim, click, drag, hold, combos.
 - For each: who plays (CPU, model, or both), how the game type is recognised, and the expected score with the arithmetic.
 - **Fix the basics of section 4, one by one,** with mechanisms that work on unseen games: entering play, the score, restarts, controls, timing, variance.
-- Say what #1 most likely does with the same model.
-- Say plainly what reaches h 0.33 (public 0.50) and what reaches h 0.45 (0.588).
+- Say what #1 most likely does, but design to beat it, not to copy it.
+- Say plainly what reaches h 0.33 (public 0.50), what reaches h 0.45 (0.588), and what a top-1% general agent would reach.
 
-**C. Ideas ranked:** each with mechanism, why it works on unseen games, gain in h (with arithmetic), cost in days, risk, and a test on our practice games (no submission).
+**C. Out-of-the-box ideas ranked:** each with mechanism, why it works on unseen games, gain in h (with arithmetic), cost, risk, and a test on our practice games (no submission).
 
-**D. The plan:** 20 GPU hours this week, then about 8 weeks.
-- What to build first, in order.
-- Which GPU tests to run: each run ≤ 75 min including about 10 min of model start-up; games from the 14 practice + 11 gym + 4 sample games, split into tuning and held-out.
-- Keep/drop rules given the noise.
-- When a submission makes sense.
+**D. The final-submission build:**
+- What goes into it, in build order, with the dependencies.
+- How to prove each part on our practice and gym games (14 practice + 11 gym + 4 samples, split into tuning and held-out), given the noise: keep/drop rules.
+- Which parts carry the most risk, and the fallback for each.
 
 **E. Code, optional:** the first module of your design, runnable, behind a `cfg.py` switch that is off by default, with a CPU check in `kestrel/runs/` style. Plus the exact prompts it sends to the model.
 
@@ -199,4 +198,4 @@ Our objections to v16:
 - Tag claims MEASURED / GUESS / NOT TESTED; cite file:function.
 - No code specific to the hidden games. Sample solvers stay.
 - Every idea must name the game classes it serves and a practice or gym game that would test it.
-- Honest over encouraging: if 0.588 needs something we can't build by March, say what we can reach and how.
+- Honest over encouraging: if 0.588 or top-1% needs something outside the rules, say so, and say what the best design within them reaches.
