@@ -74,6 +74,7 @@ def main() -> None:
     ap.add_argument("--browsers", default=None, help="PLAYWRIGHT_BROWSERS_PATH (default: harness kit copy in /tmp)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--agent-env", action="append", default=[], help="KEY=VALUE passed to the agent process")
+    ap.add_argument("--practice", default=None, help="gga-practice-pack root: register its readers (harness = its twin)")
     args = ap.parse_args()
 
     _compat()
@@ -108,6 +109,13 @@ def main() -> None:
 
     extra = json.loads(Path(args.extra_readers).read_text()) if args.extra_readers else None
     scored = readers_local.install(harness, extra)
+    if args.practice:
+        sys.path.insert(0, str(Path(args.practice).resolve()))
+        import gga.readers
+        from gga_practice.install import practice_games
+        from gga_practice.readers import build_readers
+        gga.readers.READERS.update(build_readers(practice_games()))
+        scored = sorted(set(scored) | set(practice_games()))
     specs = load_games()
     games = sorted(specs) if args.games == "all" else [g.strip() for g in args.games.split(",")]
     alt = json.loads(Path(args.alt_briefs).read_text()) if args.alt_briefs else {}

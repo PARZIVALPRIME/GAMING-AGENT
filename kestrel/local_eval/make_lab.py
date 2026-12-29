@@ -51,12 +51,11 @@ PAIRED = RUNS / 'paired.jsonl'
 DIGEST = ('controller:', 'judge:', 'card', 'looks:', 'code gate', 'tournament:', 'rejected', 'stopped', 'queue:',
           'step error', 'sensor:')
 tags = list(AGENTS)
-for gi, game in enumerate(POOL_GAMES):
+for gi, (game, hroot, hargs) in enumerate(JOBS):
     order = tags if gi % 2 == 0 else tags[::-1]
     for tag in order:
         out = RUNS / tag / game
-        cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(POOL), '--extra-readers',
-               str(POOL / 'extra_readers.json'), '--agent', AGENTS[tag], '--games', game,
+        cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(hroot), *hargs, '--agent', AGENTS[tag], '--games', game,
                '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]
         subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)
         try:
@@ -85,7 +84,8 @@ for gi, game in enumerate(POOL_GAMES):
 
 
 def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
-          samples: str | None = None, jam: str | None = None, interleave: bool = False) -> None:
+          samples: str | None = None, jam: str | None = None, interleave: bool = False,
+          practice: str | None = None) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
@@ -154,7 +154,26 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
                       "print('pool sources:', POOL_SRC)\n"
                       f"POOL_GAMES = pool.build(POOL_SRC, Path(harness), POOL, WANT, "
                       f"samples={(samples.split(',') if samples else [])!r})\n"
-                      "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n"),
+                      "JOBS = [(g, POOL, ['--extra-readers', str(POOL / 'extra_readers.json')]) for g in POOL_GAMES]\n"
+                      + ("" if practice else "assert POOL_GAMES, 'no pool games: attach the gga-pool-games dataset'\n")),
+    ]
+    if practice:
+        lab.append(_cell("code", (
+            "# PRACTICE: teddybrown414/gga-practice-pack (14 games, 12 genres, readers in the harness's own format),\n"
+            "# played through a writable twin of the competition harness, briefs only (as hidden games).\n"
+            "packs = sorted(Path('/kaggle/input').rglob('gga_practice/install.py'))\n"
+            "if not packs:\n"
+            "    raise RuntimeError('Add Input -> teddybrown414/gga-practice-pack')\n"
+            "PACK = packs[0].parents[1]\n"
+            "TWIN = Path('/tmp/gga_practice_root')\n"
+            "subprocess.run([sys.executable, '-c', 'import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); '\n"
+            "                'from gga_practice.install import install; install(harness=Path(sys.argv[2]), target=Path(sys.argv[3]))',\n"
+            "                str(PACK), str(Path(harness)), str(TWIN)], check=True)\n"
+            f"PRACTICE = {practice!r}\n"
+            "names = list(json.loads((PACK / 'games.json').read_text())['games']) if PRACTICE == 'all' else PRACTICE.split(',')\n"
+            "JOBS += [(g, TWIN, ['--practice', str(PACK)]) for g in names]\n"
+            "print('practice games:', names)\n")))
+    lab += [
         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
                       "    time.sleep(10)\n"
@@ -270,8 +289,9 @@ def main() -> None:
     ap.add_argument("--samples", default=None, help="sample games to play blind too, e.g. asteroid_capitalist,blarglike,off_line")
     ap.add_argument("--jam", default=None, help="jam games of the open-jam test set dataset to play too (slugs)")
     ap.add_argument("--interleave", action="store_true", help="game by game, arms in ABBA order; digest per run")
+    ap.add_argument("--practice", default=None, help="practice-pack games (ids, or 'all'); needs --interleave")
     a = ap.parse_args()
-    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave)
+    build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave, a.practice)
 
 
 if __name__ == "__main__":
