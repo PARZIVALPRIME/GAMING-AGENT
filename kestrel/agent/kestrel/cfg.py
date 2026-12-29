@@ -97,6 +97,13 @@ DEFAULTS = {
                                   # that becomes another screen stops the list; the coach is asked at once with a
                                   # report (turnq.py). Off = v13: the chain is one timed program, 150 ms per tap.
     "mq_max_moves": 8,            # moves kept from one ACT
+    # --- v18: OFF here (= v14b behaviour, checked by runs/check_xgraph.py part 1)
+    "use_xgraph": False,          # xgraph.py: in turn mode and on waiting screens, record (settled screen, input) ->
+                                  # screen. The coach's prompt lists what each input already did on this exact
+                                  # board; an input tried twice here without any change is not sent a third time
+                                  # (xgraph_veto) and the coach is asked again. No model call, CPU only.
+    "xgraph_veto": True,
+    "xgraph_max_nodes": 3000,
     "use_patient": False,         # turns mode: the coach gets coach.PATIENT_SYSTEM (plan, no kernel/code docs), longer memory
     "patient_think_tokens": 4000,
     "patient_max_moves": 12,

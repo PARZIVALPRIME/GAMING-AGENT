@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 
 from . import act, cfg as cfgmod, vis
+from .xgraph import XGraph
 from .turnq import MoveQueue, split_moves
 from .brief import Brief
 from .nav import Nav
@@ -196,6 +197,7 @@ class Game:
         self.nav_log: list[str] = []          # what each press of this walk did
         self.nav_report = ""                  # how the last walk ended, for the coach
         self.mq = None                        # cfg use_move_queue: the coach plan being played move by move
+        self.xg = XGraph(cfg) if cfg.get("use_xgraph") else None   # v18: what each input did on each settled screen
         self.mq_report = ""                   # how the last plan ended, for the coach
         self.mq_ready = False                 # a plan ended on a settled screen: ask the coach now
         self.mq_stats = {"plans": 0, "moves": 0, "stopped": 0}
@@ -452,6 +454,8 @@ class KestrelAgent:
         if not g.snaps or g.t - g.snaps[-1][0] >= 1.5:
             g.snaps.append((g.t, obs.image))
             del g.snaps[:-4]
+        if g.xg is not None and (g.mode == "turns" or g.phase != "play"):
+            g.xg.observe(view, g.t, moving=g.delta >= 0.0015)    # the game waits: keep the experiment graph
 
     def _credit_input(self, obs, view):
         g = self.g
@@ -1511,6 +1515,10 @@ class KestrelAgent:
                          "thing that matters, so controllers can use s.see(name) and s.all(name).")
             if want:
                 parts.append("Still to box in OBJECTS: " + ", ".join(want[:6]))
+        if g.xg is not None and (g.mode == "turns" or g.phase != "play"):
+            facts = g.xg.report()
+            if facts:
+                parts.append(facts)
         if g.notes:
             parts.append("YOUR NOTES:\n" + g.notes[-1200:])
         parts.append(f"MODE now: {g.mode}. The last screenshot is NOW. Reply in the required format.")
@@ -2025,6 +2033,16 @@ class KestrelAgent:
         if not steps or not act.checked(steps, g.mapper):
             self._note_dir(*self._carry())
             return act.skip({"why": "unusable", "cmd": cmd[:60]})
+        if (g.xg is not None and self.cfg.get("xgraph_veto", True) and why in ("coach", "queue")
+                and g.mode == "turns" and g.xg.is_noop(cmd)):
+            # tried twice on exactly this board and nothing changed: not sent a third time; the coach is asked
+            # again and its prompt lists the fact (xgraph.report)
+            g.xg.vetoed += 1
+            if g.xg.vetoed <= 20:
+                self.log(f"xgraph: '{cmd[:50]}' did nothing on this board twice; not sent again")
+            g.event = g.event or "that input changes nothing on this board"
+            self._note_dir(*self._carry())
+            return act.skip({"why": "known no-op", "cmd": cmd[:60]})
         clicks = [(int(x), int(y)) for x, y in _CLICK_RE.findall(cmd)]
         if g.banned and any(self._banned(x, y) for x, y in clicks):
             self._note_dir(*self._carry())
@@ -2056,6 +2074,8 @@ class KestrelAgent:
             g.credit_sent = (g.t, cmd, why)
             del g.inputs[:-30]
         g.att_pending = (steps, why == "start")
+        if g.xg is not None and why != "ctl" and (g.mode == "turns" or g.phase != "play"):
+            g.xg.act(cmd, g.t)
         if g.mode == "turns" and why == "coach":
             g.turn_programs += 1
             if self.cfg["use_turn_recovery"]:
