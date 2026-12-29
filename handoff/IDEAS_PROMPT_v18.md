@@ -32,13 +32,15 @@ You are the chief architect of a two-person Kaggle team in **Generalist Gaming A
 - **Limits:** 90 s per decision (the game ends after that); startup ≤ 15 min; notebook ≤ 9 h; internet off; one RTX Pro 6000 (96 GB).
 - **Scoring:**
   - per game: (best value − idle floor)/(human − floor), clipped to [0, 1]. **The harness keeps the best value of the 10 minutes.**
-  - public = 4 samples + 12 hidden; private = 16 hidden. Our sample solvers score about 1.0 each, so public ≈ (4 + 12·h)/16, where h is the hidden mean:
+  - public = 4 samples + 12 hidden; private = 16 hidden. If our sample solvers score about 1.0 each, public ≈ (4 + 12·h)/16, where h is the hidden mean:
 
     | Public | Hidden mean h |
     |---|---|
     | 0.50 | 0.33 |
     | 0.588 (#1) | 0.45 |
     | ours today | 0.15–0.19 |
+
+  - **The solver total is uncertain.** Locally, Off Line scores 0.985 and Blarglike 1.0, but a public solver-only notebook scored 0.196 public, which means 3.14 of 4. The only direct measure of our hidden mean is v9 (samples off): **h = 0.147**.
 
 - **Restarts:** `Math.random` is seeded per page load, so an in-game restart is a new level, not a replay.
 - **Rules:**
@@ -142,8 +144,9 @@ You are the chief architect of a two-person Kaggle team in **Generalist Gaming A
 | Tried | Result |
 |---|---|
 | Faster coach | no gain |
-| Code controllers off / actor off | both worse |
-| `ctl_hold`; score sensor + epoch bandit | no gain |
+| Code controllers off / actor off | 0.119 / 0.128 vs 0.185, one run each: within noise, **not established** |
+| `ctl_hold` | no gain |
+| Score sensor + epoch bandit | no gain, but **never fairly tested**: `coach.read_number` removes spaces, so a reply with two numbers ("600 155") read as 600155 and corrupted the credit (confirmed in code) |
 | The v15 parts | lost; dropped |
 | Public study rows: controllers tested on a recording, controller ledger, more controller time | no gain |
 | v15b audit + v15.1 review | go back to v14b; build a patient lane and a clicker loop |
@@ -154,6 +157,23 @@ Our objections to v16:
 - **The score reader isn't robust** on small and pixel fonts.
 - **The fast-game robots don't exist yet.**
 - **A rewrite of `core.py`:** fine if your design needs it, as long as the basics stay robust.
+
+**One more review we received** (`handoff/v14_ledger_review.md`, a "measured learner" design; its code was never delivered).
+- **Its diagnosis:** the agent explores all game and never exploits, because it has no trusted progress signal (the coach writes a new controller about every 25 s and the newest always plays). The model is asked for code, its weakest skill, at its slowest setting. Our lab instrument can't see changes below about 0.10.
+- **Its design:**
+  - a ledger: one rule for who plays, from a trusted score;
+  - a coach contract: bind first, CODE only on request;
+  - a no-think tactician that picks skills and targets;
+  - a reflector called after each death;
+  - marks binding;
+  - a timed-press skill;
+  - a turn executor;
+  - hidden-only submissions as the measuring instrument.
+- **Our view:**
+  - The diagnosis matches our logs.
+  - The ledger resembles v15's judge, which starved new controllers (8 of 30 played) and lost, so its rule must not throttle learning the same way.
+  - Its suggestion to probe hidden-game classes through the leaderboard is something we will not do.
+- Use its sound parts, and go beyond it.
 
 ## 6. What we want from you
 
@@ -187,7 +207,7 @@ Our objections to v16:
 ## 7. Reading plan (stay within budget)
 
 1. This prompt.
-2. `handoff/v16_architecture.md` (the latest design; don't repeat it, improve on it), then `handoff/v151_review.md` and `handoff/v15b_audit.md` §A–B.
+2. `handoff/v16_architecture.md` (the latest design; don't repeat it, improve on it), `handoff/v14_ledger_review.md` (short), then `handoff/v151_review.md` and `handoff/v15b_audit.md` §A–B.
 3. `logs/testbed/r1_lab_runs/base/*/agent.log` and `r2_lab_runs/*/*/agent.log` (small; real-model behaviour on practice games), and `logs/lab6-v13.log`.
 4. `agent_src/kestrel/agent/kestrel/core.py` (the loop: `_step`, `_decide`, `_starter`, `_poll_coach`, `_maybe_ask`), `coach.py` (prompts), `kernels.py` (what exists), `metric.py` (the v16 reader).
 5. `harness/gga/protocol.py`, `lockstep.py`, `scoring.py` (exact rules).

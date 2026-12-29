@@ -14,6 +14,7 @@ SECRET = re.compile(rb"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{2
 ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file); public notebooks left out on purpose
     ("handoff/IDEAS_PROMPT_v18.md", "IDEAS_PROMPT_v18.md", None),
     ("handoff/v16_architecture.md", "handoff/v16_architecture.md", None),
+    ("handoff/v14_ledger_review.md", "handoff/v14_ledger_review.md", None),
     ("handoff/ARCHITECT_PROMPT_v16.md", "handoff/ARCHITECT_PROMPT_v16.md", None),
     ("handoff/v151_review.md", "handoff/v151_review.md", None),
     ("handoff/v15b_audit.md", "handoff/v15b_audit.md", None),
