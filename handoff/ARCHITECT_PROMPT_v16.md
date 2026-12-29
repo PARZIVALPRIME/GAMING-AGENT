@@ -132,6 +132,50 @@ You are the chief architect of a Kaggle team. Your job: **design the agent that 
 - **Hextris:** the first look calls the game a "menu" and clicks pause.
 - **Racer:** the coach reads mph as the score.
 
+## 4b. Basic problems we hit in play (MEASURED from the lab logs in `logs/`)
+
+These basics fail before any strategy matters. A design that doesn't fix them won't reach 0.45 however smart it is.
+
+1. **Getting into the game.**
+   - The first start takes about 5 s in labs (start screens left at 4.8–5.2 s).
+   - After a game over the agent goes back into its start sequence, and there it can hang (`lab4-v11-logs.txt`: start screens left only at 70 s, 120 s, 205 s and 225 s of game time).
+   - Menus get misread:
+     - Cave Bots clicked SETTINGS or CREDITS instead of PLAY (fixed with a menu stack);
+     - on Hextris, the first look says "menu" and clicks pause;
+     - the coach spends 10+ replies in STATE=menu on a countdown or loading screen (`lab1`, `lab5`).
+   - Every second spent here is a second of the 10 minutes not played.
+2. **Reading the score, money included.**
+   - SCORE=? in most coach replies on real-time games: 90+ replies in `lab5-v12-logs.txt`; T-Rex 80+ replies.
+   - Wrong numbers taken as the score:
+     - speed (racer "120 mph");
+     - timers, lives and health (the sensor trusts any changing number in survival games);
+     - high score vs current score;
+     - cash vs total earned in money games (Asteroid Capitalist scores money: reference $5,760).
+   - Formats like "12m", "1,250/2,000", "~1200" and "**1250**" were misparsed.
+   - A contest read "gained 600155 in 45 s" on T-Rex.
+   - Everything that learns or compares (the tournament, the bandit, the judge) is only as good as this number.
+3. **Game over and restarts.**
+   - It restarts a live game.
+   - It gets into restart loops (Blarglike: "STATE=gameover … tap Space" over and over).
+   - It takes 20–120 s of STATE=menu replies to press restart after a death.
+   - It reads countdown and loading screens as game over.
+   - We know from labs that a fast, reliable restart is worth whole attempts per game.
+4. **Controls.**
+   - The brief's keys sometimes differ from the real ones (WASD vs arrows, mouse vs keys).
+   - Coach code was refused by the sandbox 23 times in 5 sessions; 20 of those were `lambda`.
+   - Holds stay held; opposite keys get combined.
+   - Agency (finding what the keys move) fails on textured or multi-colour sprites, scrolling views and mouse-only games.
+5. **The coach in real time.**
+   - Replies take 1.5–36 s.
+   - It writes new code in 59% of replies, and coach code dies in about 4 s on Off Line.
+   - It binds the right kernel and then drops it (Flappy), or never binds it (T-Rex).
+   - Turn-based play makes about 1 move per 3–10 s (Blarglike raw 2–6 against a human reference of 902).
+   - Idle games get one click per 20–30 s.
+6. **Per game, the extremes.**
+   - Flappy raw 0–1 in every run; T-Rex raw 50–213; A Dark Room 0.05–0.26.
+   - The same code on Breakout scored 0.82 and 0.30; on Hextris 0.74 and 0.14.
+   - Variance this large means our agent's play is mostly luck on many games.
+
 ## 5. What we tried, with verdicts (don't re-propose these without new evidence)
 
 | Idea | Result |
@@ -199,6 +243,8 @@ Our agent has three ways to turn a model's understanding into points. Every gain
   - how it uses the 10 minutes (explore, then exploit?);
   - how it uses `sequence`, restarts and the "best value is kept" rule.
 - **Your answer to section 5b first:** how much each lever carries (coverage / generic robot / coach programs / a mix), with numbers, and the coverage map, including the cells nobody covers yet.
+- **Then the basics (section 4b), one by one.** For each of the 6 problem groups, say how your design removes it on any game: start, score and money reading, game over and restart, controls, coach timing, variance. Give the mechanism, what it costs per step and on the server, and a CPU or lab test that proves it.
+  - **The score reader especially.** How the agent finds THE number the game is scored on: current, not best; money vs income vs total; distance vs speed; levels; a timer to minimise. Also how it reads it reliably and cheaply enough for everything else to learn from it.
 - Per game class (turn-based/puzzle, idle/clicker, menu/management, platformer, shooter, racing, rhythm/reflex, physics, …): the expected score with your design, and why. Weight each class by how often it is likely to appear in 16 hidden games. The arithmetic must reach about 0.45, or tell us honestly where it falls short.
 - If coach programs stay a lever: how to make a 125B model write controllers that survive. That means what the model must see, what library it calls, how the code is tested before and during play, and how it improves across attempts. If you think the model can't, say so and move the weight to the other levers.
 - Consider bold options and judge each in numbers:
@@ -238,5 +284,6 @@ Also write the exact prompts your design sends to the model.
 - Tag claims MEASURED / GUESS / NOT TESTED. Cite file:function when you talk about our code.
 - No code specific to the hidden games (we can't see them). Sample-game solvers stay.
 - Every component must name the game classes it serves and the held-out games that test it. "It worked on game X" is not evidence for unseen games.
+- Fix the basics before strategy. If a part of your design needs a reliable score, start or restart, say which part of your design provides it.
 - Numbers over adjectives. Depth on the few ideas that can move h by +0.05 or more; skip the small ones.
 - If you conclude 0.588 is out of reach for any design within the rules and the time, say so, give the highest reachable target, and design for that instead.
