@@ -1,18 +1,21 @@
-"""Build handoff/gga_handoff_v18.zip (and 3 parts) for the ideas/architecture review (see IDEAS_PROMPT_v18.md)."""
+"""Build handoff/gga_handoff_v19.zip (and 3 parts) for the autonomous build-and-test run (see COWORK_PROMPT_v19.md)."""
 import re
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "handoff" / "gga_handoff_v18.zip"
+OUT = ROOT / "handoff" / "gga_handoff_v19.zip"
 SKIP_DIRS = {"__pycache__", "_nobrowsers", ".git"}
-SKIP_SUFFIX = (".pyc", "_r0.jsonl")                 # step traces: large, and the agent logs carry what matters
+SKIP_SUFFIX = (".pyc",)
 SECRET = re.compile(rb"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|KGAT_[A-Za-z0-9]{16,}|"
                     rb"KAGGLE_KEY\s*=\s*\S{8,}|\"key\"\s*:\s*\"[0-9a-f]{32}\"")
 
-ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file); public notebooks left out on purpose
-    ("handoff/IDEAS_PROMPT_v18.md", "IDEAS_PROMPT_v18.md", None),
+ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file)
+    ("handoff/COWORK_PROMPT_v19.md", "COWORK_PROMPT_v19.md", None),
+    ("handoff/v18_architecture.md", "handoff/v18_architecture.md", None),
+    ("handoff/IDEAS_PROMPT_v18.md", "handoff/IDEAS_PROMPT_v18.md", None),
+    ("handoff/kaggle_templates", "handoff/kaggle_templates", "*.json"),
     ("handoff/v16_architecture.md", "handoff/v16_architecture.md", None),
     ("handoff/v14_ledger_review.md", "handoff/v14_ledger_review.md", None),
     ("handoff/ARCHITECT_PROMPT_v16.md", "handoff/ARCHITECT_PROMPT_v16.md", None),
@@ -24,13 +27,15 @@ ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file); 
     ("TO_AGENT.md", "TO_AGENT.md", None),
     ("docs", "docs", "**/*"),
     ("logs", "logs", "**/*"),
-    ("kestrel/agent", "agent_src/kestrel/agent", "**/*"),
-    ("kestrel/local_eval", "agent_src/kestrel/local_eval", "**/*.py"),
-    ("kestrel/runs", "agent_src/kestrel/runs", "*.py"),
-    ("kestrel/build_notebook.py", "agent_src/kestrel/build_notebook.py", None),
+    ("kestrel/agent", "kestrel/agent", "**/*"),
+    ("kestrel/local_eval", "kestrel/local_eval", "**/*.py"),
+    ("kestrel/runs", "kestrel/runs", "*.py"),
+    ("kestrel/build_notebook.py", "kestrel/build_notebook.py", None),
+    ("ref_workbooks/gga-v55-predictive-credited.ipynb", "ref_workbooks/gga-v55-predictive-credited.ipynb", None),
     ("generalist-gaming-agent/gga", "harness/gga", "**/*"),
     ("generalist-gaming-agent/games.json", "harness/games.json", None),
-    ("experiments/v15-architecture.ipynb", "notebooks/v15-architecture.ipynb", None),
+    ("experiments/v14b.ipynb", "notebooks/v14b.ipynb", None),
+    ("submissions/v16-0.352.ipynb", "notebooks/v16-0.352.ipynb", None),
 ]
 
 
@@ -48,9 +53,9 @@ def files():
 
 def part_of(name: str) -> int:
     """1 = prompt, reviews, docs, logs; 2 = our code; 3 = harness and notebook."""
-    if name.startswith("agent_src/"):
+    if name.startswith("kestrel/"):
         return 2
-    if name.startswith(("harness/", "notebooks/")):
+    if name.startswith(("harness/", "notebooks/", "ref_workbooks/")):
         return 3
     return 1
 
