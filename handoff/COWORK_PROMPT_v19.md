@@ -19,7 +19,10 @@ You are the lead engineer of a two-person Kaggle team in **Generalist Gaming Age
 
 **Only then do you stop and ask the owner** to approve submissions.
 
-**The goal behind the number:** whatever browser game we throw at it, the agent starts it, understands it, plays it and scores well, like the top 1% of general game-playing agents. The private board is 16 games nobody has seen.
+**The goal behind the number:** whatever browser game we throw at it, the agent starts it, understands it, plays it and scores well, like the top 1% of general game-playing agents in the world. The private board is 16 games nobody has seen.
+- **Aim for an architecture nobody in this competition has built:** one that is robust by construction, not tuned game by game. It should never get stuck on a menu, never misread the score, never waste a minute, whatever the game.
+- Earlier versions failed exactly there (section 5, "Problems by kind"). Your finals must close every one of those failures for *any* game, and prove it on the robustness gauntlet in section 6b.
+- Be ambitious in design and strict in proof: a bold idea goes in only when it wins its test.
 
 ## 1. Hard rules
 
@@ -259,6 +262,44 @@ Both share the **basics layer**, built once and used by both:
 
 If a component fails its test, drop it and move on.
 
+## 6b. The robustness gauntlet (every final must pass all of it)
+
+These are the failures that cost us most, game after game. Build a **CPU test for each one**, run through the real agent loop: synthetic screens and stand-in games written in Python or small HTML pages played in local Chrome, plus recorded frames from `logs/testbed/*_r0.jsonl`. Then confirm the important ones on GPU practice games. **A final that fails any item is not done.**
+
+**1. Menus and screens.** Universal; this was our worst problem.
+- Title screens: "press any key", "click to start", a PLAY button among SETTINGS, CREDITS and QUIT (it must pick PLAY), a column of menu items, a difficulty or level select (take the first or easiest).
+- Tutorials, dialogs and pop-ups with OK, Next, Continue or an ×; multi-page intros; a "name entry" or high-score entry box (type something short or skip).
+- Loading screens and countdowns (wait; never press).
+- Pause overlays: if the game is paused by accident, resume. Never press the pause key on purpose.
+- Game-over and level-complete screens: restart or continue within 1.5 s, using the input that worked before.
+- Links, ads, "more games" buttons: never leave the page (the link ban exists; extend it to anything that navigates).
+- A game that looks like a menu but is the game itself (Black Hole Square, Hextris): don't send menu inputs into live play. Decide "in play" by what inputs do and whether the score moves, **never from the model's STATE word**.
+- **Pass:** first play within 5 s median and 15 s worst on every practice game; 0 start or restart inputs sent during live play; re-entry after a game over under 3 s.
+
+**2. Score.**
+- The right number every time: current not best; earned not cash on hand; distance not speed; level or wave when that is the metric; timers to minimise. Numbers like "12m", "1,250/2,000", "x3" or "$1.2K" parsed right; never two numbers joined.
+- Scores shown only on the game-over screen; a silent score (use a progress proxy).
+- **Pass:** under 1% wrong accepted readings against the harness truth in `steps.jsonl` on every game that shows a number.
+
+**3. Controls.**
+- Find the real controls in the first seconds: keys vs WASD vs arrows, mouse aim, click, drag, hold, combos, one-button games.
+- No drags to click games, no holds left on, no opposite keys pressed together.
+- **Pass:** the probe's live inputs match what really changes the game in at least 90% of practice games.
+
+**4. Time.**
+- No decision late (on-time ≥ 99%); never a step over 85 ms of CPU.
+- No model call on the 200 ms path. Something sensible plays from the first second, before any model reply arrives.
+
+**5. Never stuck.**
+- A watchdog: if the score and the screen have not changed for 20 s while "in play", change strategy (another input family, the menu routine, a restart if the score is per-attempt).
+- If a whole game shows no progress for 60 s, try a different lane.
+
+**6. Never crash.** 0 step errors over the rehearsal; every exception caught and logged with its traceback, and play continues.
+
+**7. Coverage.**
+- Every genre and input type plays something sensible: platformer, shooter (fixed, scrolling, mouse aim), racing, puzzle (grid, click, physics), card, idle/clicker, tower defence, simulation, rhythm, sports/aim, roguelike, maze, arcade, text/typing.
+- **Pass:** above the idle floor on at least 80% of the 29 practice games.
+
 ## 7. How to decide (keep/drop) and when to stop
 
 - **Split** the 29 practice + gym + sample games into **tuning** and **held-out**, stratified by class. Write the split into `GPU_LEDGER.md` in block 1. Run held-out games only at proofs.
@@ -270,6 +311,7 @@ If a component fails its test, drop it and move on.
 - **Stop and ask the owner when both are true:**
   1. Final A and Final B are each complete and each beats v14b on held-out games: projected hidden mean ≥ v14b + 0.08, weighted by class frequency among 16 hidden games, with the arithmetic shown.
   2. Each has passed a rehearsal run request: all 29 practice, gym and sample games back to back in one agent session, 3 min each, with 0 crashes and on-time ≥ 99%. This is the one request allowed up to 120 GPU minutes.
+  3. Each passes every item of the robustness gauntlet (section 6b); report the pass numbers per item.
 
   Then propose 3 submissions of each; the owner approves. **"Confirmed" = the mean of 3 public scores.** If either falls short of the projection, go back to work.
 - **Report every 3–4 blocks:** what you changed, measured gains and losses per class, GPU hours used and left, the next block.
@@ -285,4 +327,4 @@ If a component fails its test, drop it and move on.
 6. `notebooks/v16-0.352.ipynb` (the teammate's switches), `notebooks/v14b.ipynb`.
 7. `handoff/IDEAS_PROMPT_v18.md`, `handoff/ARCHITECT_PROMPT_v16.md` (full fact lists), `TO_AGENT.md`, `README.md`, `docs/`.
 
-Work, measure, fix, repeat. **Don't stop until both finals are proven, or the budget forces an honest stop.**
+Work, measure, fix, repeat. **Don't stop until both finals are proven and pass the whole gauntlet, or the budget forces an honest stop.** When one idea fails, try the next; there is always another CPU test, simulation or fix to make.
