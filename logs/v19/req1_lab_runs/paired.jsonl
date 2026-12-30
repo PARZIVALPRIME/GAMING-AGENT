@@ -1,0 +1,10 @@
+{"game": "blarglike", "tag": "base", "score": 0.0011098779134295228, "coach_n": 17, "coach_p50": 15.0}
+{"game": "blarglike", "tag": "finalA", "score": 0.003329633740288568, "coach_n": 0, "coach_p50": null}
+{"game": "g2048", "tag": "finalA", "score": 0.648, "coach_n": 23, "coach_p50": 1.7}
+{"game": "g2048", "tag": "base", "score": 0.5785, "coach_n": 25, "coach_p50": 2.1}
+{"game": "klondike", "tag": "base", "score": 0.057692307692307696, "coach_n": 44, "coach_p50": 3.3}
+{"game": "klondike", "tag": "finalA", "score": 0.057692307692307696, "coach_n": 1, "coach_p50": 15.6}
+{"game": "a_dark_room", "tag": "finalA", "score": 0.0, "coach_n": 0, "coach_p50": null}
+{"game": "a_dark_room", "tag": "base", "score": 0.0, "coach_n": 30, "coach_p50": 9.15}
+{"game": "canvas_td", "tag": "base", "score": 0.424, "coach_n": 26, "coach_p50": 6.35}
+{"game": "canvas_td", "tag": "finalA", "score": 0.282, "coach_n": 0, "coach_p50": null}

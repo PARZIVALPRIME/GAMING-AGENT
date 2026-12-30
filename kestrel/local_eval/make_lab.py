@@ -43,6 +43,7 @@ def _src(c: dict) -> str:
 # hand keeps every finished pair; each run's log digest is printed at once (cell output survives a stop) and the
 # scores go to paired.jsonl as they come. RESULTS and lab_runs/<tag>/agent.log keep the layout the later cells read.
 INTERLEAVED = r"""MINUTES = @MINUTES@
+TRUTH_ARGS = @TRUTH@
 RESULTS = {}
 import statistics
 env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/tmp/browsers', PYTHONUNBUFFERED='1')
@@ -56,7 +57,7 @@ for gi, (game, hroot, hargs) in enumerate(JOBS):
     for tag in order:
         out = RUNS / tag / game
         cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(hroot), *hargs, '--agent', AGENTS[tag], '--games', game,
-               '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)]
+               '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)] + TRUTH_ARGS
         subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)
         try:
             r = json.loads((out / 'results.json').read_text())
@@ -85,13 +86,15 @@ for gi, (game, hroot, hargs) in enumerate(JOBS):
 
 def build(base: Path, out: Path, minutes: float, games: str | None, also: list[str], variants: list[str] = (),
           samples: str | None = None, jam: str | None = None, interleave: bool = False,
-          practice: str | None = None, gym: str | None = None) -> None:
+          practice: str | None = None, gym: str | None = None, cpu: bool = False, truth: int = 0) -> None:
     nb = json.loads(base.read_text(encoding="utf-8"))
     cells = []
     for c in nb["cells"]:
         s = _src(c)
         if "GGAInferenceServer" in s or "Load the agent exactly as the evaluation does" in s:
             continue
+        if cpu and ("SGLANG = " in s or "def _supervise" in s):
+            continue                                      # v19 --cpu: no model server, no GPU
         if c["cell_type"] == "markdown" and s.lstrip().startswith(("## Pre-flight", "## Serve")):
             continue
         c = dict(c, outputs=[], execution_count=None) if c["cell_type"] == "code" else c
@@ -111,6 +114,8 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
     tools = {name: (HERE / name).read_text(encoding="utf-8") for name in ("pool.py", "readers_local.py", "run_eval.py",
                                                                          "lab7_readout.py")}
     sets = dict(v.split("=", 1) for v in variants)        # tag -> KESTREL_SET for the base agent
+    if cpu:
+        sets = {"base": "use_llm=false", **sets}           # v19 --cpu: no model server, so no arm asks for one
     lab = [
         _cell("markdown", "## LAB: open-game pool, played blind with scores\n"
                           f"Base agent: `{base.name}`" + (f"; also: {', '.join(others)}" if others else "") +
@@ -180,15 +185,35 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
             "if not gyms:\n"
             "    raise RuntimeError('Add Input -> abishek9324/gga-game-gym')\n"
             f"GYM = {gym!r}\n"
-            "added = pool.add_gym(gyms[0].parent, POOL, None if GYM == 'all' else GYM.split(','))\n"
+            "rows = json.loads((gyms[0].parent / 'games_gym.json').read_text())['games']\n"
+            "print('gym games and briefs:')\n"
+            "for g_, row_ in rows.items():\n"
+            "    print('  ', g_, '|', str(row_.get('genre')), '|', str(row_.get('description'))[:150])\n"
+            "if GYM.startswith('all-except:'):\n"
+            "    skip = set(GYM.split(':', 1)[1].split(','))\n"
+            "    want = [g_ for g_ in rows if g_ not in skip]\n"
+            "elif GYM in ('tuning', 'heldout'):\n"
+            "    # the v19 split (GPU_LEDGER.md): named games by class; the unnamed ones by alphabetical order\n"
+            "    t_named, h_named = ['fair_mines', 'falling_blocks'], ['bubble_merge']\n"
+            "    unnamed = sorted(g_ for g_ in rows if g_ not in t_named + h_named)\n"
+            "    want = [g_ for g_ in t_named if g_ in rows] + unnamed[:2] if GYM == 'tuning' else \\\n"
+            "        [g_ for g_ in h_named if g_ in rows] + unnamed[2:]\n"
+            "    print('gym split', GYM, want)\n"
+            "elif GYM.startswith('first:'):\n"
+            "    want = sorted(rows)[:int(GYM.split(':', 1)[1])]\n"
+            "else:\n"
+            "    want = None if GYM == 'all' else GYM.split(',')\n"
+            "added = pool.add_gym(gyms[0].parent, POOL, want)\n"
             "JOBS += [(g, POOL, ['--extra-readers', str(POOL / 'extra_readers.json')]) for g in added]\n")))
     lab += [
-        _cell("code", "import time\nt0 = time.time()\n"
+        (_cell("code", "print('CPU lab: no model server; every arm must run with use_llm=false')\n") if cpu else
+         _cell("code", "import time\nt0 = time.time()\n"
                       "while not _flash_healthy() and time.time() - t0 < 25 * 60:\n"
                       "    time.sleep(10)\n"
                       "print('model healthy' if _flash_healthy() else 'MODEL NOT UP: results will be reflex-only',\n"
-                      "      f'after {time.time() - NOTEBOOK_START_TIME:.0f}s from notebook start')\n"),
-        (_cell("code", INTERLEAVED.replace("@MINUTES@", repr(minutes))) if interleave else
+                      "      f'after {time.time() - NOTEBOOK_START_TIME:.0f}s from notebook start')\n")),
+        (_cell("code", INTERLEAVED.replace("@MINUTES@", repr(minutes)).replace(
+            "@TRUTH@", repr(["--truth-every", str(truth)] if truth else []))) if interleave else
         _cell("code", f"MINUTES = {minutes}\nRESULTS = {{}}\n"
                       "env = dict(os.environ, PLAYWRIGHT_BROWSERS_PATH='/tmp/browsers', PYTHONUNBUFFERED='1')\n"
                       "for tag, agent_path in AGENTS.items():\n"
@@ -282,7 +307,9 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
             "                            '--turn', '', '--survival', ''], check=False)\n")))
     nb["cells"] = cells + lab
     # the metadata of the notebooks that import with the accelerator intact (Kaggle drops it otherwise)
-    nb["metadata"] = KAGGLE_METADATA
+    nb["metadata"] = json.loads(json.dumps(KAGGLE_METADATA))
+    if cpu:
+        nb["metadata"]["kaggle"].update(accelerator="none", isGpuEnabled=False)
     out.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
     print(f"{out}: {len(nb['cells'])} cells ({len(cells)} from the base, {len(lab)} lab)")
 
@@ -299,10 +326,12 @@ def main() -> None:
     ap.add_argument("--jam", default=None, help="jam games of the open-jam test set dataset to play too (slugs)")
     ap.add_argument("--interleave", action="store_true", help="game by game, arms in ABBA order; digest per run")
     ap.add_argument("--practice", default=None, help="practice-pack games (ids, or 'all'); needs --interleave")
-    ap.add_argument("--gym", default=None, help="game-gym games (ids, or 'all'); needs --interleave")
+    ap.add_argument("--gym", default=None, help="gym games (ids, 'all', 'all-except:a,b' or 'first:N'); needs --interleave")
+    ap.add_argument("--cpu", action="store_true", help="v19: no model server (CPU-only Kaggle run; arms use use_llm=false)")
+    ap.add_argument("--truth", type=int, default=0, help="v19: log the harness reading every N decisions (gauntlet)")
     a = ap.parse_args()
     build(Path(a.base), Path(a.out), a.minutes, a.games, a.also, a.variant, a.samples, a.jam, a.interleave, a.practice,
-          a.gym)
+          a.gym, a.cpu, a.truth)
 
 
 if __name__ == "__main__":

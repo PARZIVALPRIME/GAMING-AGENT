@@ -1,0 +1,43 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=['Enter', 'Escape', '1'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (3.1s, age 3.2s, first look): STATE=menu MODE=turns SCORE=0 ACT=click 118 142 KERNEL=none CODE=none
+[kestrel] coach: model server is up
+[kestrel] coach (27.2s, age 23.8s, your move): STATE=playing MODE=live SCORE=0 ACT=tap 1; click 950 350; tap 1; click 950 550; tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.8s, age 14.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1; click 350 250; tap 1; click 650 250; tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 6: 39.8 s, the longest so far
+[kestrel] attempt 6: 39.8 s, played by none
+[kestrel] quick restart: 'click 118 142' at 45.2s
+[kestrel] coach (8.6s, age 7.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (16.2s, age 14.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.5s, age 14.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (9.4s, age 8.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (18.7s, age 16.4s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (17.4s, age 15.0s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.3s, age 4.0s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (5.5s, age 5.0s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.4s, age 3.0s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (8.1s, age 7.2s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (9.9s, age 10.0s, screen frozen): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.2s, age 7.2s, routine): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.1s, age 7.2s, routine): STATE=playing MODE=live SCORE=? ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (11.1s, age 11.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap = KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.7s, age 3.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (5.6s, age 5.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (3.7s, age 3.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.5s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.8s, age 2.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.6s, age 2.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.5s, age 2.4s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.4s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep
+[kestrel] coach (2.3s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap =; tap Enter KERNEL=none CODE=keep

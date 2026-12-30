@@ -1,0 +1,9 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] basics: in play at 13.4s (input)
+[kestrel] basics: stillness test at 15.2s: still (max change 0.0000)
+[kestrel] basics: tempo None -> WAIT at 16.4s (tests [True]; key effects 4, click effects 0)
+[kestrel] basics: stillness test at 21.6s: still (max change 0.0000)
+[kestrel] basics: stillness test at 81.8s: still (max change 0.0000)
+[kestrel] basics: stillness test at 142.4s: still (max change 0.0000)
+[kestrel] watchdog: stuck at 167.8s (tempo WAIT, first play 13.4, start vetoes 0, no-ops 112/225, score None, events ['168s stuck'])

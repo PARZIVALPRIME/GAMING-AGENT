@@ -138,6 +138,26 @@ DEFAULTS = {
     "code_gate_ms": 150,          # the dry run stops after this long on the step path and accepts (slow is not wrong)
     "use_metric_lock": False,     # v16 metric.py: CPU HUD search + one Set-of-Mark pick call + glyphs learnt from the model's copy -> the score read on CPU every 2nd step; behaviour vetoes (speed, timer, high score). runs/check_metric.py
     "use_skills": False,          # the coach is told about s.toward / s.away / s.steer / s.aim / s.both (always there)
+    # --- v19 (all OFF here = v14b; runs/check_gauntlet.py, runs/check_basics.py) ---
+    "use_basics": False,          # basics.py: tempo (WAIT/SLOW/FAST), "in play" measured from what inputs do and from
+                                  # the score, never from the coach's STATE word; no start/restart input into a live
+                                  # game; restart inputs learnt only from start-like commands; watchdog; ScoreTrack
+    "watchdog_s": 20.0,           # in play, no score and no screen change this long: another input family / menu routine
+    "lane_s": 60.0,               # no progress this long: the other lane plays for a minute (Final A)
+    "live_s": 8.0,                # a score rise this recent blocks restarts while the screen is not still
+    "lane_flip": True,
+    "use_simple": False,          # simple.py (Final A): WAIT and SLOW games are played by one stateful conversation
+                                  # whose replies are short action scripts carried out and checked by the CPU
+    "simple_max_moves": 10,
+    "simple_think_wait": 3000,    # thinking tokens per reply when the game waits
+    "simple_think_slow": 600,     # ... when it moves slowly
+    "simple_think_menu": 0,       # ... on a waiting screen nobody knows yet (title, dialog, game over): no thinking
+    "simple_reply_tokens": 400,
+    "simple_memory_turns": 12,
+    "simple_timeout_s": 60.0,
+    "simple_loop_hz": 6.0,        # CPU clicks per second on the LOOP spot (idle / clicker games)
+    "use_cut_guard": False,       # v16 (teammate): a reply cut at the length limit no longer removes the program in play
+    "coach_retry_tokens": 1800,   # with use_cut_guard: room for the answer when thinking used up the budget (v14: 1100)
     # --- v14 (False = the partner's v13) ---
     "use_menu_code": True,  # a controller written while a menu or game-over screen was showing is installed (v12 dropped it silently)
     "use_late_code": True,  # a controller from a reply older than coach_stale_s is installed; only its ACT is too old

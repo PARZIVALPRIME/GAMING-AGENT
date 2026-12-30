@@ -1,0 +1,31 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 640x640 | move={'left': 'ArrowLeft', 'right': 'ArrowRight'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={'bad': ['orange'], 'good': ['blue'], 'path': ['green']}
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 1.6s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight'}, 'good': ['blue'], 'bad': ['orange'], 'foe': None, 'path': 'green', 'aim': False, 'fire': None}
+[kestrel] basics: in play at 3.0s (input)
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] basics: stillness test at 4.2s: moving (max change 0.0270)
+[kestrel] basics: tempo None -> FAST at 4.2s (tests [False]; key effects 4, click effects 0)
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 6.4s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] basics: stillness test at 10.4s: moving (max change 0.0252)
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 13.0s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 33.2s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 51.6s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] basics: stillness test at 70.2s: still (max change 0.0000)
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 70.8s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 90.2s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 101.4s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 121.4s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] basics: stillness test at 130.4s: moving (max change 0.0244)
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 141.4s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' left the screen (change 0.15) at 165.4s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen

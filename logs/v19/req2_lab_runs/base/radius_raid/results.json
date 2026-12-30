@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent.py",
+  "games": "radius_raid",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/radius_raid",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "radius_raid": {
+   "n": 1,
+   "mean": 0.008375,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.008375,
+ "episodes": [
+  {
+   "game": "radius_raid",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.008375,
+   "raw_best": 335,
+   "wall_s": 345.7,
+   "speed": 0.55,
+   "best_by_minute": [
+    110,
+    255,
+    335
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 58,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 27.2,
+   "think_ms_p95": 40.0,
+   "think_ms_max": 61.2,
+   "on_time": 1.0
+  }
+ ]
+}

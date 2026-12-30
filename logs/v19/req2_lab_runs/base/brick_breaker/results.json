@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "brick_breaker",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/brick_breaker",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": null
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "brick_breaker": {
+   "n": 1,
+   "mean": 0.19122068550811785,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.19122068550811785,
+ "episodes": [
+  {
+   "game": "brick_breaker",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.19122068550811785,
+   "raw_best": 1590,
+   "wall_s": 246.9,
+   "speed": 0.784,
+   "best_by_minute": [
+    230,
+    1590,
+    1590
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 642,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 6.9,
+   "think_ms_p95": 15.0,
+   "think_ms_max": 48.7,
+   "on_time": 1.0
+  }
+ ]
+}

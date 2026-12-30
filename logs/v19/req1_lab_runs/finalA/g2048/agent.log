@@ -1,0 +1,58 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_simple, use_cut_guard, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] simple lane on at 1.4s (tempo None)
+[kestrel] simple (1.5s): SCREEN=playing SCORE=0 PLAN=none LOOP=None
+[kestrel] simple (0.5s): SCREEN=playing SCORE=0 PLAN=none LOOP=None
+[kestrel] simple (0.5s): SCREEN=playing SCORE=0 PLAN=tap ArrowLeft LOOP=None
+[kestrel] simple (0.6s): SCREEN=playing SCORE=0 PLAN=tap ArrowDown LOOP=None
+[kestrel] simple (0.6s): SCREEN=playing SCORE=0 PLAN=tap ArrowDown LOOP=None
+[kestrel] basics: in play at 8.8s (input)
+[kestrel] simple lane off at 8.8s (tempo None)
+[kestrel] coach: model server is up
+[kestrel] basics: stillness test at 10.4s: still (max change 0.0000)
+[kestrel] simple lane on at 10.4s (tempo None)
+[kestrel] actor (0.28s, 1 used, 0 errors): tap ArrowLeft
+[kestrel] basics: tempo None -> WAIT at 11.2s (tests [True]; key effects 4, click effects 0)
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=tap ArrowLeft LOOP=None
+[kestrel] simple: the conversation bound the merge kernel; it plays while it reads its board
+[kestrel] controller: merge board (10, 200, 980, 760)
+[kestrel] simple lane off at 11.8s (tempo WAIT)
+[kestrel] simple lane on at 12.4s (tempo WAIT)
+[kestrel] controller: none
+[kestrel] simple (1.3s): SCREEN=playing SCORE=8 PLAN=tap ArrowLeft LOOP=None
+[kestrel] simple: the conversation bound the merge kernel; it plays while it reads its board
+[kestrel] controller: merge board (10, 200, 980, 760)
+[kestrel] simple (3.7s): SCREEN=playing SCORE=8 PLAN=tap ArrowDown;  tap ArrowUp LOOP=None
+[kestrel] simple lane off at 19.2s (tempo WAIT)
+[kestrel] coach (2.2s, age 2.4s, routine): STATE=playing MODE=live SCORE=24 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=112 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.8s, age 1.8s, routine): STATE=playing MODE=live SCORE=276 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=460 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=548 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=740 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (2.4s, age 2.4s, routine): STATE=playing MODE=live SCORE=856 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (2.0s, age 2.2s, routine): STATE=playing MODE=live SCORE=1184 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=1332 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=1540 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=1648 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=1836 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=2344 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (2.5s, age 2.6s, routine): STATE=playing MODE=live SCORE=2532 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=2748 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=2923 ACT=none KERNEL=keep CODE=none
+[kestrel] simple lane on at 214.2s (tempo WAIT)
+[kestrel] controller: none
+[kestrel] simple (1.6s): SCREEN=playing SCORE=3104 PLAN=tap ArrowDown LOOP=None
+[kestrel] simple: the conversation bound the merge kernel; it plays while it reads its board
+[kestrel] controller: merge board (10, 200, 980, 760)
+[kestrel] simple (1.1s): SCREEN=playing SCORE=3112 PLAN=tap ArrowDown LOOP=None
+[kestrel] simple lane off at 218.0s (tempo WAIT)
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=3176 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=3283 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=3583 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=3800 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.6s, age 1.6s, routine): STATE=playing MODE=live SCORE=3940 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=4060 ACT=none KERNEL=keep CODE=none
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=5144 ACT=none KERNEL=keep CODE=none

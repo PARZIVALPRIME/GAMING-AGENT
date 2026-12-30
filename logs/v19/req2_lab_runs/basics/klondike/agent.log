@@ -1,0 +1,14 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=True start=[] restart=[] roles={}
+[kestrel] basics: in play at 14.2s (input)
+[kestrel] basics: stillness test at 15.4s: still (max change 0.0002)
+[kestrel] watchdog: stuck at 32.2s (tempo None, first play 14.2, start vetoes 0, no-ops 55/60, score None, events ['32s stuck'])
+[kestrel] watchdog: stuck at 52.2s (tempo None, first play 14.2, start vetoes 0, no-ops 103/110, score None, events ['32s stuck', '52s stuck'])
+[kestrel] watchdog: stuck at 72.2s (tempo None, first play 14.2, start vetoes 0, no-ops 153/160, score None, events ['32s stuck', '52s stuck', '72s stuck'])
+[kestrel] watchdog: lane at 74.2s (tempo None, first play 14.2, start vetoes 0, no-ops 157/165, score None, events ['32s stuck', '52s stuck', '72s stuck', '74s lane'])
+[kestrel] watchdog: stuck at 92.2s (tempo None, first play 14.2, start vetoes 0, no-ops 200/210, score None, events ['52s stuck', '72s stuck', '74s lane', '92s stuck'])
+[kestrel] watchdog: stuck at 112.2s (tempo None, first play 14.2, start vetoes 0, no-ops 248/260, score None, events ['72s stuck', '74s lane', '92s stuck', '112s stuck'])
+[kestrel] watchdog: stuck at 132.4s (tempo None, first play 14.2, start vetoes 0, no-ops 295/310, score None, events ['74s lane', '92s stuck', '112s stuck', '132s stuck'])
+[kestrel] watchdog: lane at 134.4s (tempo None, first play 14.2, start vetoes 0, no-ops 300/315, score None, events ['92s stuck', '112s stuck', '132s stuck', '134s lane'])
+[kestrel] watchdog: stuck at 152.4s (tempo None, first play 14.2, start vetoes 0, no-ops 343/360, score None, events ['112s stuck', '132s stuck', '134s lane', '152s stuck'])
+[kestrel] watchdog: stuck at 172.4s (tempo None, first play 14.2, start vetoes 0, no-ops 390/410, score None, events ['132s stuck', '134s lane', '152s stuck', '172s stuck'])

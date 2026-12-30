@@ -1,0 +1,12 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=['Enter', 'Escape', '1'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] basics: in play at 26.8s (input)
+[kestrel] basics: stillness test at 28.2s: moving (max change 0.0063)
+[kestrel] basics: tempo None -> SLOW at 28.2s (tests [False]; key effects 2, click effects 4)
+[kestrel] basics: tempo SLOW -> FAST at 30.2s (tests [False]; key effects 4, click effects 7)
+[kestrel] basics: tempo FAST -> SLOW at 32.2s (tests [False]; key effects 5, click effects 11)
+[kestrel] basics: stillness test at 34.2s: moving (max change 0.0098)
+[kestrel] basics: tempo SLOW -> FAST at 74.2s (tests [False, False]; key effects 41, click effects 77)
+[kestrel] basics: stillness test at 94.2s: moving (max change 0.0629)
+[kestrel] watchdog: stuck at 153.4s (tempo FAST, first play 26.8, start vetoes 0, no-ops 69/333, score None, events ['153s stuck'])
+[kestrel] watchdog: stuck at 173.4s (tempo FAST, first play 26.8, start vetoes 0, no-ops 108/372, score None, events ['153s stuck', '173s stuck'])

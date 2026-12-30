@@ -74,6 +74,9 @@ def main() -> None:
     ap.add_argument("--browsers", default=None, help="PLAYWRIGHT_BROWSERS_PATH (default: harness kit copy in /tmp)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--agent-env", action="append", default=[], help="KEY=VALUE passed to the agent process")
+    ap.add_argument("--truth-every", type=int, default=0,
+                    help="v19: every N decisions log the harness reading (state, value) into the per-step jsonl "
+                         "as 'truth' (gauntlet digest); 0 = off")
     ap.add_argument("--practice", default=None, help="gga-practice-pack root: register its readers (harness = its twin)")
     args = ap.parse_args()
 
@@ -187,9 +190,18 @@ def main() -> None:
                     lag = None if res.get("frame") is None or obs.frame is None else (res["frame"] - obs.frame) // ls.CADENCE
                     if lag is not None:
                         row["lag"][str(lag)] = row["lag"].get(str(lag), 0) + 1
+                    truth = None
+                    if args.truth_every and row["steps"] % args.truth_every == 0:
+                        try:
+                            game.get_score()
+                            rd = game.reading or {}
+                            truth = {"state": rd.get("state"), "value": rd.get("value"),
+                                     "best": game.best_value}
+                        except Exception as exc:  # noqa: BLE001
+                            truth = {"error": repr(exc)[:120]}
                     log.write(json.dumps({"t": obs.elapsed_s, "frame": obs.frame, "tool": tool, "params": params,
                                           "ok": res.get("ok"), "err": res.get("error"), "think_ms": round(think * 1000, 1),
-                                          "lag_points": lag, "meta": meta}, default=repr) + "\n")
+                                          "lag_points": lag, "meta": meta, "truth": truth}, default=repr) + "\n")
             except Exception as exc:  # noqa: BLE001
                 row["status"] = f"error: {exc!r}"[:300]
             finally:

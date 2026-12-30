@@ -1,0 +1,19 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=False aim=False turn=False start=[] restart=[] roles={}
+[kestrel] start: 'tap Space' changed the screen in place (0.012): already in play at 8.6s
+[kestrel] basics: in play at 9.8s (input)
+[kestrel] basics: stillness test at 11.4s: moving (max change 0.0110)
+[kestrel] basics: tempo None -> FAST at 11.4s (tests [False]; key effects 4, click effects 0)
+[kestrel] basics: stillness test at 17.6s: moving (max change 0.0137)
+[kestrel] watchdog: stuck at 20.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/15, score None, events ['20s stuck'])
+[kestrel] watchdog: stuck at 40.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/40, score None, events ['20s stuck', '40s stuck'])
+[kestrel] watchdog: stuck at 60.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/65, score None, events ['20s stuck', '40s stuck', '60s stuck'])
+[kestrel] watchdog: lane at 69.8s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/77, score None, events ['20s stuck', '40s stuck', '60s stuck', '70s lane'])
+[kestrel] basics: stillness test at 78.0s: moving (max change 0.0087)
+[kestrel] watchdog: stuck at 80.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/90, score None, events ['40s stuck', '60s stuck', '70s lane', '80s stuck'])
+[kestrel] watchdog: stuck at 100.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/115, score None, events ['60s stuck', '70s lane', '80s stuck', '100s stuck'])
+[kestrel] watchdog: stuck at 120.2s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/140, score None, events ['70s lane', '80s stuck', '100s stuck', '120s stuck'])
+[kestrel] watchdog: lane at 129.8s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/152, score None, events ['80s stuck', '100s stuck', '120s stuck', '130s lane'])
+[kestrel] basics: stillness test at 138.4s: moving (max change 0.0171)
+[kestrel] watchdog: stuck at 140.4s (tempo FAST, first play 9.8, start vetoes 0, no-ops 0/165, score None, events ['100s stuck', '120s stuck', '130s lane', '140s stuck'])
+[kestrel] watchdog: stuck at 160.4s (tempo FAST, first play 9.8, start vetoes 0, no-ops 2/190, score None, events ['120s stuck', '130s lane', '140s stuck', '160s stuck'])

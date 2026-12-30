@@ -1,0 +1,23 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] start: 'tap Space' changed the screen in place (0.063): already in play at 1.6s
+[kestrel] basics: in play at 4.4s (input)
+[kestrel] basics: stillness test at 6.0s: still (max change 0.0012)
+[kestrel] basics: tempo None -> WAIT at 6.4s (tests [True]; key effects 4, click effects 0)
+[kestrel] basics: stillness test at 12.2s: moving (max change 0.0081)
+[kestrel] basics: tempo WAIT -> FAST at 12.2s (tests [True, False]; key effects 7, click effects 0)
+[kestrel] start: 'tap Space' changed the screen in place (0.086): already in play at 16.0s
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 22.2s
+[kestrel] start: 'tap Space' changed the screen in place (0.005): already in play at 32.0s
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 58.2s
+[kestrel] basics: stillness test at 72.8s: still (max change 0.0000)
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 73.4s
+[kestrel] basics: tempo FAST -> WAIT at 76.2s (tests [True, False, True]; key effects 59, click effects 0)
+[kestrel] basics: tempo WAIT -> FAST at 84.2s (tests [False, True, False]; key effects 67, click effects 0)
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 89.6s
+[kestrel] start: 'tap Space' left the screen (change 0.53) at 104.2s
+[kestrel] basics: 'tap Space' led into play (input); remembered as the way out of that screen
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 122.4s
+[kestrel] basics: stillness test at 132.8s: moving (max change 0.0055)
+[kestrel] start: 'tap Space' changed the screen in place (0.064): already in play at 162.0s
+[kestrel] start: 'tap Space' changed the screen in place (0.005): already in play at 170.8s

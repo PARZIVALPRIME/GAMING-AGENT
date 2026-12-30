@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "fair_mines",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/basics/fair_mines",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": null
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "fair_mines": {
+   "n": 1,
+   "mean": 0.475,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.475,
+ "episodes": [
+  {
+   "game": "fair_mines",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.475,
+   "raw_best": 38,
+   "wall_s": 210.5,
+   "speed": 0.932,
+   "best_by_minute": [
+    38,
+    38,
+    38
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 460,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 16.5,
+   "think_ms_p95": 59.6,
+   "think_ms_max": 73.6,
+   "on_time": 1.0
+  }
+ ]
+}

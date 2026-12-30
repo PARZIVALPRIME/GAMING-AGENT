@@ -1,0 +1,12 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1280x800 | move={} action=[] pointer=True aim=False turn=True start=['@button'] restart=['@button'] roles={}
+[kestrel] start: 'click 159 565' changed the screen in place (0.019): already in play at 1.6s
+[kestrel] basics: in play at 2.4s (input)
+[kestrel] basics: stillness test at 3.6s: still (max change 0.0000)
+[kestrel] basics: tempo None -> WAIT at 4.0s (tests [True]; key effects 0, click effects 4)
+[kestrel] basics: stillness test at 9.8s: still (max change 0.0000)
+[kestrel] basics: stillness test at 69.8s: still (max change 0.0000)
+[kestrel] watchdog: lane at 80.2s (tempo WAIT, first play 2.4, start vetoes 0, no-ops 123/189, score None, events ['80s lane'])
+[kestrel] basics: stillness test at 129.8s: still (max change 0.0000)
+[kestrel] watchdog: lane at 140.4s (tempo WAIT, first play 2.4, start vetoes 0, no-ops 225/337, score None, events ['80s lane', '140s lane'])
+[kestrel] watchdog: stuck at 160.6s (tempo WAIT, first play 2.4, start vetoes 0, no-ops 267/388, score None, events ['80s lane', '140s lane', '161s stuck'])

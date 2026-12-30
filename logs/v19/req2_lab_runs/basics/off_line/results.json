@@ -1,0 +1,66 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "off_line",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/basics/off_line",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": null
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "off_line": {
+   "n": 1,
+   "mean": 0.1203585147247119,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.1203585147247119,
+ "episodes": [
+  {
+   "game": "off_line",
+   "repeat": 0,
+   "steps": 897,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 895,
+    "2": 2
+   },
+   "elapsed_s": 180.0,
+   "score": 0.1203585147247119,
+   "raw_best": 94,
+   "wall_s": 197.2,
+   "speed": 1.0,
+   "best_by_minute": [
+    71,
+    76,
+    94
+   ],
+   "cadence": {
+    "replies": 897,
+    "refused": 0,
+    "skipped": 107,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 42.9,
+   "think_ms_p95": 82.5,
+   "think_ms_max": 141.6,
+   "on_time": 0.998
+  }
+ ]
+}

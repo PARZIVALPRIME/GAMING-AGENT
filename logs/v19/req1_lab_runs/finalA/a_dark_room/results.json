@@ -1,0 +1,67 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent.py",
+  "games": "a_dark_room",
+  "minutes": 5.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/finalA/a_dark_room",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "a_dark_room": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0,
+ "episodes": [
+  {
+   "game": "a_dark_room",
+   "repeat": 0,
+   "steps": 1499,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1499
+   },
+   "elapsed_s": 300.0,
+   "score": 0.0,
+   "raw_best": 0,
+   "wall_s": 322.5,
+   "speed": 0.979,
+   "best_by_minute": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "cadence": {
+    "replies": 1499,
+    "refused": 0,
+    "skipped": 1185,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 5.4,
+   "think_ms_p95": 12.4,
+   "think_ms_max": 20.1,
+   "on_time": 1.0
+  }
+ ]
+}

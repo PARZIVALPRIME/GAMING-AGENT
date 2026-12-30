@@ -402,6 +402,7 @@ class Coach:
         t0 = time.time()
         out = thought = ""
         err = None
+        cut = False
         try:
             side = int(self.cfg["llm_image_side"])
             content = [{"type": "image_url", "image_url": {"url": data_url(grid_image(im, side))}} for im in images]
@@ -436,15 +437,24 @@ class Coach:
                 # thinking ate the budget: ask again without thinking, handing over the analysis so far
                 self.stats["fallbacks"] += 1
                 fb = json.loads(json.dumps(body))
-                fb.update(temperature=0.0, top_p=1.0, top_k=1, max_tokens=reply,
+                guard = bool(self.cfg.get("use_cut_guard"))
+                fb.update(temperature=0.0, top_p=1.0, top_k=1,
+                          max_tokens=int(self.cfg.get("coach_retry_tokens", 1800)) if guard else reply,
                           chat_template_kwargs={"enable_thinking": False})
                 fb["messages"][-1]["content"][-1]["text"] += (
                     "\n\nYOUR ANALYSIS SO FAR (unfinished):\n" + thought[-3000:] +
                     "\n\nNow reply in exactly the required format.")
                 left = max(5.0, timeout - (time.time() - t0))
-                out = ((self._post(fb, left)["choices"][0].get("message") or {}).get("content") or "").strip()
+                ch = self._post(fb, left)["choices"][0]
+                out = ((ch.get("message") or {}).get("content") or "").strip()
                 out = re.sub(r"(?s)<think>.*?</think>", "", out).strip()
             self.stats["calls"] += 1
+            # v16 cut_guard: a program cut at the length limit is never read as "CODE: none"
+            if self.cfg.get("use_cut_guard") and out.count("```") % 2 and "def control" in out[out.rindex("```"):]:
+                if ch.get("finish_reason") == "length":
+                    cut = True
+                else:
+                    out += "\n```"
         except Exception as e:  # noqa: BLE001 - the model server may be down, slow or restarting
             err = f"{type(e).__name__}: {e}"[:200]
             self.stats["errors"] += 1
@@ -461,6 +471,8 @@ class Coach:
             self._result = {"fields": parse_reply(out, bool(self.cfg.get("use_v6_scoring")), bool(self.cfg.get("use_lenient_code", True)),
                                                    bool(self.cfg.get("use_score_fix")), bool(self.cfg.get("use_units_fix"))) if out else {}, "raw": out,
                             "error": err, "took_s": took, "meta": meta}
+            if cut:
+                self._result["fields"].update(CODE="keep", CODE_CUT=True)
 
 
 ACTOR_SYSTEM = f"""You play a browser game in real time. The last screenshot is NOW. Reply with ONE line of commands to run right now; it plays for about a second, then you are asked again with a new screenshot.

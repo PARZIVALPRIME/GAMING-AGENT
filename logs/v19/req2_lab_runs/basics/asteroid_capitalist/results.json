@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "asteroid_capitalist",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/basics/asteroid_capitalist",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": null
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "asteroid_capitalist": {
+   "n": 1,
+   "mean": 0.1388888888888889,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.1388888888888889,
+ "episodes": [
+  {
+   "game": "asteroid_capitalist",
+   "repeat": 0,
+   "steps": 728,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 728
+   },
+   "elapsed_s": 145.85,
+   "score": 0.1388888888888889,
+   "raw_best": 800,
+   "wall_s": 390.8,
+   "speed": 0.402,
+   "best_by_minute": [
+    610,
+    800,
+    800
+   ],
+   "cadence": {
+    "replies": 728,
+    "refused": 0,
+    "skipped": 64,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 61.8,
+   "think_ms_p95": 84.1,
+   "think_ms_max": 121.4,
+   "on_time": 1.0
+  }
+ ]
+}

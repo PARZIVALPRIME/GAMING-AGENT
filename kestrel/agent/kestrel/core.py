@@ -43,6 +43,8 @@ from . import kernels as kernels_mod
 from .kernels import S, BlocksKernel, CodeController, Controller, FieldKernel, make_kernel, DIRS
 from .looks import Looks, parse_objects
 from .merge import MergeKernel
+from .basics import Basics, start_like
+from .simple import SimpleLane, Talk
 
 GENERIC_STARTS = ["tap Space", "tap Enter", "@button", "click 500 500"]
 _CLICK_RE = re.compile(r"\b(?:click|clicks|rclick|dclick)\s+(\d+)\s+(\d+)")
@@ -210,6 +212,22 @@ class Game:
         self.full_shape = None
         self.still_s, self.calm = 0.0, 0.0    # seconds without a visible change; share of still looks while playing
         self.robots: dict[str, dict] = {}     # controller key -> {"n", "best", "secs", "src"}: what each one reached
+        # --- v19 basics (use_basics) and Final A's simple lane (use_simple)
+        self.basics = None                    # basics.Basics: tempo, in play, watchdog, score track
+        self.simple = None                    # simple.SimpleLane
+        self.simple_on = False                # the simple lane plays now
+        self.lane_flip_until = -1e9           # the lane watchdog handed play to the other lane until then
+        self.act_waiting = False              # the pending coach ACT was sent because the screen was waiting
+        self.simple_menu = False              # the simple lane is on for a waiting screen (menu, dialog, game over)
+        self.exit_pending: list[tuple] = []   # (signature, command, t): exits waiting for play to follow
+        self.start_hold_t = 0.0               # last time the start screen held still (loading wait is capped at 8 s)
+        self.views1: list[tuple] = []         # (t, view) of the last 1.25 s: change over one second (loading bars)
+        self.simple_try = None                # (command, t, signature before): a menu move of the lane being read
+        self.dog_note = ""
+
+
+class _BadFrame(Exception):
+    """The observation's image could not be decoded (v19: answered with skip, not counted as a step error)."""
 
 
 class KestrelAgent:
@@ -227,6 +245,8 @@ class KestrelAgent:
         self.actor = Actor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_actor") else None
         self.sensor = Sensor(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_score_sensor") else None
         self.carder = card_mod.Card(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_card") else None
+        # v19 Final A: one stateful conversation per game for WAIT/SLOW games (simple.py)
+        self.talk = Talk(self.cfg, self.log) if self.cfg["use_llm"] and self.cfg.get("use_simple") else None
         self.last_elapsed = float("inf")
         self.g: Game | None = None
         self.solver = None
@@ -249,11 +269,25 @@ class KestrelAgent:
         t0 = time.perf_counter()
         try:
             action = self._step(obs, tools, t0)
+        except _BadFrame:
+            self.bad_frames = getattr(self, "bad_frames", 0) + 1
+            if self.bad_frames <= 5:
+                self.log("bad frame: the image could not be decoded; skip")
+            action = act.skip({"why": "bad frame"})
         except (Exception, kernels_mod._Budget):  # noqa: BLE001 - never let an exception reach the harness
             self.errors += 1
             if self.errors <= 20:
                 self.log("step error:\n" + traceback.format_exc()[-1500:])
             action = act.skip({"error": True})
+        if self.g is not None and self.g.basics is not None:
+            try:
+                b = self.g.basics
+                meta = action.meta if isinstance(getattr(action, "meta", None), dict) else None
+                if meta is not None:
+                    meta["bx"] = {"tp": b.tempo, "ip": b.in_play(), "lv": b.live(), "sc": b.score,
+                                  "ln": "simple" if self.g.simple_on else ""}
+            except Exception:  # noqa: BLE001
+                pass
         return action
 
     def _step(self, obs, tools, t0):
@@ -284,6 +318,8 @@ class KestrelAgent:
         if self.carder is not None:
             self._card_tick(obs)
         self._attempt_tick(obs, la)
+        if g.basics is not None:
+            self._watchdog(obs)
         self._poll_coach(obs)
         self._maybe_ask(obs)
         self._poll_actor(obs)
@@ -344,6 +380,14 @@ class KestrelAgent:
             self.sensor.new_game()
         if self.carder is not None:
             self.carder.new_game()
+        if self.cfg.get("use_basics"):
+            self.g.basics = Basics(self.cfg, self.log)
+        if self.talk is not None:
+            info = obs.info or {}
+            brief = f"{info.get('description') or ''} Controls: {info.get('controls') or ''}"
+            self.talk.new_game(brief)
+            self.g.simple = SimpleLane(self.cfg, self.talk, self.log,
+                                       allow_drag=bool(re.search(r"\bdrag", brief, re.I)))
         self.log(f"=== game {self.games}: {self.g.W}x{self.g.H} | {self.g.brief.summary()}")
 
     def _load_solver(self, obs):
@@ -392,7 +436,10 @@ class KestrelAgent:
 
     def _perceive(self, obs):
         g = self.g
-        cur = vis.decode(obs.image)
+        try:
+            cur = vis.decode(obs.image)
+        except Exception:  # noqa: BLE001 - an undecodable frame: skip this grid point, keep everything as it was
+            raise _BadFrame()
         first = None
         span = 3
         if len(obs.frames) >= 2:
@@ -454,8 +501,25 @@ class KestrelAgent:
         if not g.snaps or g.t - g.snaps[-1][0] >= 1.5:
             g.snaps.append((g.t, obs.image))
             del g.snaps[:-4]
-        if g.xg is not None and (g.mode == "turns" or g.phase != "play"):
+        if g.xg is not None and (g.mode == "turns" or g.phase != "play" or g.simple_on):
             g.xg.observe(view, g.t, moving=g.delta >= 0.0015)    # the game waits: keep the experiment graph
+        if g.basics is not None and g.exit_pending and g.basics.proof_t > g.exit_pending[-1][2] \
+                and g.basics.proof_t - g.exit_pending[-1][2] <= 8.0:
+            sig0, cmd0, t0 = g.exit_pending.pop()
+            g.exit_pending = []
+            self.log(f"basics: '{cmd0[:40]}' led into play ({g.basics.proof_why}); remembered as the way out of that screen")
+            self._learn_exit(sig0, cmd0, confirmed=True)
+        if g.basics is not None:
+            try:
+                near = any(float(np.abs(e[0] - g.sig).mean()) < 5.0 for e in g.exits)
+                g.views1 = [x for x in g.views1 if g.t - x[0] <= 1.25] + [(g.t, view)]
+                old = g.views1[0]
+                d1 = (vis.change(view, old[1]) if g.t - old[0] >= 0.95 and old[1].shape == view.shape else None)
+                g.basics.observe(g.t, g.delta if not near else 0.0, g.sig,
+                                 program_running=(obs.program_left_s or 0) > 0 or g.held_key is not None,
+                                 delta1s=None if near else d1)
+            except Exception:  # noqa: BLE001
+                self.log("basics observe error:\n" + traceback.format_exc()[-600:])
 
     def _credit_input(self, obs, view):
         g = self.g
@@ -471,6 +535,14 @@ class KestrelAgent:
                 if lane == "explore":
                     key = " ".join(cmd.split()[:2])
                     g.explore_gain[key] = .7 * g.explore_gain.get(key, .02) + .3 * gain
+                if g.basics is not None:
+                    try:
+                        sb = vis.sig(before)
+                        jump = float(np.abs(vis.sig(view) - sb).mean())
+                    except Exception:  # noqa: BLE001
+                        sb, jump = None, 0.0
+                    g.basics.note_effect(g.t, cmd, gain, "simple-menu" if (lane == "simple" and g.simple_menu)
+                                         else lane, jump, sb)
         # Pixels in the acknowledgement still precede the acknowledged input.
         g.credit_effect = None
         if g.credit_sent and ack.get("ok") and ack.get("tool") == "sequence" and not ack.get("dropped"):
@@ -480,7 +552,28 @@ class KestrelAgent:
     # ======================================================================== who plays
     def _decide(self, obs):
         g = self.g
-        if self.cfg["use_starter"]:
+        started = False
+        if g.simple is not None and g.phase == "play" and self.cfg["use_starter"]:
+            started = True
+            cmd = self._starter(obs)                    # a known waiting screen: the memo leaves it at once
+            if cmd is not None:
+                return cmd, "start"
+        if g.basics is not None and g.phase == "play" and not g.simple_on:
+            b = g.basics
+            if b.testing:
+                return "", "stillness test"              # no input at all while the test runs
+            if b.want_test(g.t) and (obs.program_left_s or 0) <= 0 and not self._stick():
+                b.start_test(g.t)
+                g.held_key = None
+                return "wait 50", "stillness test"       # releases every hold; then nothing for 1.2 s
+        if g.simple is not None:
+            cmd = self._simple_step(obs)
+            if cmd is not None:
+                return cmd, "simple"
+        if (g.simple is not None and self.talk is not None and self.talk.ready and g.phase == "start" and g.t < 3.0
+                and not any(str(c).startswith("tap") for c in g.brief.start)):
+            return "", "wait-lane"                      # a screen to read, not a key to press: the conversation reads it
+        if self.cfg["use_starter"] and not started:
             cmd = self._starter(obs)
             if cmd is not None:
                 return cmd, "start"
@@ -540,10 +633,138 @@ class KestrelAgent:
             return cmd, ("ctl" if g.brief_kernel else "explore")
         return "", "idle"
 
+    # ------------------------------------------------------------------------ v19: Final A lane and watchdog
+    def _simple_wanted(self) -> bool:
+        g = self.g
+        b = g.basics
+        tempo = b.tempo if b is not None else None
+        if self.talk is None or not self.talk.available():
+            return False
+        play = tempo in ("WAIT", "SLOW") or (tempo is None and g.brief.turn_based and g.phase == "play")
+        if play and g.ctl is not None and self._stick():
+            play = False                                # a board kernel reads its game (2048, Tetris): it plays
+        if g.t < g.lane_flip_until and self.cfg.get("lane_flip", True):
+            play = not play
+        # a waiting screen (title, menu, dialog, game over) that the starter does not know: the conversation reads
+        # it (no thinking: a menu needs a click, not a plan); known screens are left by the starter's memo
+        menu = (b is not None and not play and g.t >= 0.4 and g.still_s >= 0.6
+                and not b.blocks_restart(g.t, g.still_s)
+                and not any(float(np.abs(e[0] - g.sig).mean()) < 5.0 for e in g.exits))
+        if g.simple_on and g.simple_menu and not play and b is not None:
+            menu = menu or not b.live(g.t, 3.0)         # stay on through menu after menu until play is proven
+        g.simple_menu = bool(menu and not play)
+        return bool(play or menu)
+
+    def _simple_step(self, obs):
+        """Final A (use_simple): the simple lane plays WAIT and SLOW games. Returns a command, '' to wait, or None
+        when the lane is not playing (the usual players act)."""
+        g, L, b = self.g, self.g.simple, self.g.basics
+        want = self._simple_wanted()
+        if want != g.simple_on:
+            g.simple_on = want
+            self.log(f"simple lane {'on' if want else 'off'} at {g.t:.1f}s (tempo {b.tempo if b else None})")
+            if g.mq is not None:
+                g.mq.abort("the simple lane took over" if want else "the simple lane left")
+                g.mq = None
+            if L.q is not None:
+                L.q.abort("lane switch")
+                L.q = None
+            if want and g.ctl is not None:
+                self._install(None, "")
+            g.held_key = None
+            g.pending_act = None
+            return "wait 50"                            # a program with nothing held: every hold is released
+        if not want:
+            return None
+        if g.phase == "start":
+            g.phase, g.start_wait = "play", None        # the conversation reads this screen; the starter waits
+        if g.simple_try is not None:                    # did the lane's menu move leave the screen? remember it
+            cmd0, t0, sig0 = g.simple_try
+            if g.t - t0 >= 0.8:
+                g.simple_try = None
+                if sig0 is not None and g.sig is not None and float(np.abs(g.sig - sig0).mean()) > 12.0:
+                    self._learn_exit(sig0, cmd0)
+                    if b is not None:
+                        b.note_started(g.t)
+        r = self.talk.poll()
+        if r is not None:
+            if r.get("error"):
+                self.log("simple error:", r["error"])
+            elif r.get("fields"):
+                sc = L.take(r)
+                if b is not None and sc is not None:
+                    b.note_score(r["meta"]["t"], sc)
+                spec = r["fields"].get("KERNEL_SPEC")
+                if spec and self.cfg["use_kernels"] and not g.simple_menu:
+                    k = self._try(lambda: make_kernel(spec, self.cfg), "kernel")
+                    if k is not None:
+                        self.log(f"simple: the conversation bound the {spec.get('type')} kernel; it plays while it reads "
+                                 "its board")
+                        if L.q is not None:
+                            L.q.abort("a kernel plays")
+                            L.q = None
+                        self._install(k, "coach")
+                        g.mode = "live"
+        left = float(obs.program_left_s or 0)
+        if L.wants_ask() and left <= 0 and g.t - L.asked_t >= 1.0 and (
+                g.still_s >= 0.4 or (b is not None and b.tempo == "SLOW") or g.t - L.asked_t > 8.0):
+            try:
+                x0, y0, x1, y1 = g.mapper.box
+                img = vis.full(obs.image).crop((x0, y0, x1, y1))
+                facts = g.xg.report() if g.xg is not None else ""
+                info = obs.info or {}
+                L.ask(img, g.t, float(info.get("remaining_s") or 0.0),
+                      "MENU" if g.simple_menu else ((b.tempo if b else None) or "WAIT"),
+                      b.score if b is not None else None, facts,
+                      f"{info.get('description') or ''} Controls: {info.get('controls') or ''}", g.dog_note)
+                g.dog_note = ""
+            except Exception:  # noqa: BLE001
+                self.log("simple ask error:\n" + traceback.format_exc()[-600:])
+        cmd = L.step(g.t, g.view, g.sig, g.delta, g.lag, left)
+        if cmd and g.simple_menu and start_like(cmd) and g.sig is not None:
+            g.simple_try = (cmd, g.t, g.sig.copy())
+        return "" if cmd is None else cmd
+
+    def _watchdog(self, obs):
+        """v19 basics: nothing changed for watchdog_s -> another input family, the menu routine, or a fresh plan;
+        no progress for lane_s -> the other lane for a minute."""
+        g, b = self.g, self.g.basics
+        ev = b.watchdog(g.t)
+        if ev is None:
+            return
+        self.log(f"watchdog: {ev} at {g.t:.1f}s ({b.summary()})")
+        if ev == "stuck":
+            g.event = g.event or "nothing on screen and no score changed for 20 s: try a different kind of input"
+            g.dog_note = ("WATCHDOG: nothing on screen and no score changed for 20 s. Your inputs are not working "
+                          "here: use another kind of input (keys instead of clicks or the other way round), another "
+                          "part of the screen, or the screen's own button.")
+            if g.simple is not None and g.simple.q is not None:
+                g.simple.q.abort("watchdog")
+            if g.mq is not None:
+                g.mq.abort("watchdog")
+            if g.ctl is not None and g.ctl_origin == "coach" and not self._stick():
+                self._install(None, "")                 # the explorer tries other input families
+            if g.still_s >= 3.0 and not b.blocks_restart(g.t, g.still_s) and g.phase == "play":
+                g.phase, g.start_i, g.start_wait, g.button_i = "start", 0, None, 0     # the menu routine once more
+        elif ev == "lane" and g.simple is not None:
+            g.lane_flip_until = g.t + 60.0
+
     # ------------------------------------------------------------------------ starter
     def _starter(self, obs):
         """Leave waiting screens (title, game over) with the brief's inputs; remember what worked."""
         g = self.g
+        if g.basics is not None and g.basics.blocks_restart(g.t, g.still_s):
+            # v19 basics: the game is being played (the score rose, our inputs make local changes, or it moves
+            # by itself): no start or restart input is sent into it, whatever the screen looks like
+            if g.phase == "start" and g.basics.entered:
+                g.phase, g.start_wait = "play", None
+            if g.phase == "play":
+                g.exit_try = g.quick_try = None
+                return None
+        # v19 basics: in a game that waits (tempo WAIT, entered), a still board is the game itself, not a menu: the
+        # frozen-screen routines stay off (known waiting screens still restart; the watchdog runs the menu routine)
+        wait_game = g.basics is not None and ((g.basics.tempo == "WAIT" and g.basics.entered)
+                                              or (g.simple is not None and self.talk is not None and self.talk.ready))
         if g.phase == "play":
             llm = self._llm_up()
             # A known waiting screen is back: leave it at once with the input that worked before. "Known" has to
@@ -588,6 +809,7 @@ class KestrelAgent:
                     else:
                         g.quick_fail += 1
             elif (self.cfg.get("use_quick_restart") and g.exits and not near and g.mode == "live" and g.seen_play
+                    and not wait_game
                     and g.frozen_s >= 1.2 and g.quick_fail < 2 and g.t - g.quick_t > 6.0 and not g.pending_act
                     and g.act_check is None and not board):
                 # a still screen we do not know, after play: most often a game-over screen that looks a little
@@ -602,7 +824,11 @@ class KestrelAgent:
             # whether this is a menu or just a quiet board); only without one, try the start inputs blind.
             # the coach called it a waiting screen, but its own inputs failed twice: try the usual exits
             stuck = bool(self.cfg.get("use_unstick")) and g.act_fails >= 2
-            if (g.mode == "live" or stuck) and g.frozen_s >= 2.5 and g.t - g.last_restart_t > 6.0 and g.t > 4.0:
+            # v19 basics: a still screen right after real-time play is most often a game-over screen: try the
+            # restart inputs after 1 s, not 2.5 s (the restart veto still holds while play is proven)
+            frozen_need = 1.0 if (g.basics is not None and g.basics.tempo in ("FAST", "SLOW")) else 2.5
+            if (g.mode == "live" or stuck) and g.frozen_s >= frozen_need and g.t - g.last_restart_t > 4.0 \
+                    and g.t > 4.0 and not wait_game:
                 g.last_restart_t = g.t
                 g.event = g.event or "screen frozen"
                 if llm and not stuck:
@@ -618,17 +844,33 @@ class KestrelAgent:
             else:
                 return None
         # phase == "start"
+        if g.basics is not None and g.start_wait is None and g.t < 1.0:
+            return ""                                   # v19: look for a second before the first press
+        if g.basics is not None and g.start_wait is None and g.basics.self_moving(g.t) and g.t - g.start_hold_t < 8.0:
+            return ""                                   # v19: loading, countdown or intro: wait, never press
+        g.start_hold_t = g.t if g.basics is not None and not g.basics.self_moving(g.t) else g.start_hold_t
         if g.start_wait is not None:
             cmd, sent_t, before, sig = g.start_wait
             moved = vis.change(g.view, before) if before is not None and before.shape == g.view.shape else 1.0
             if g.t - sent_t >= 0.55 and moved > 0.10:
                 self._learn_exit(sig, cmd)
                 self.log(f"start: '{cmd}' left the screen (change {moved:.2f}) at {g.t:.1f}s")
+                if g.basics is not None:
+                    g.basics.note_started(g.t)
                 g.phase, g.start_wait = "play", None
                 g.frozen_s, g.unsticking = 0.0, False
                 return None
-            if g.t - sent_t < 1.0:
-                return ""                               # give it time
+            if g.basics is not None and g.t - sent_t >= 0.55 and 0.002 <= moved <= 0.10 and sig is not None \
+                    and g.sig is not None and float(np.abs(g.sig - sig).mean()) < 6.0:
+                # v19: the start input changed the screen in place (a tile, a counter): the game is already being
+                # played. No more start inputs; the players take over.
+                self.log(f"start: '{cmd}' changed the screen in place ({moved:.3f}): already in play at {g.t:.1f}s")
+                g.basics.note_effect(g.t, cmd, moved, "explore", 0.0, sig)
+                g.phase, g.start_wait = "play", None
+                g.frozen_s = 0.0
+                return None
+            if g.t - sent_t < (1.4 if g.basics is not None else 1.0):
+                return ""                               # give it time (v19: 1.4 s, so a quiet second can be read)
             g.start_wait = None
             g.start_i += 1
         if g.start_i >= len(g.start_list) or (g.t > 14.0 and g.restarts == 0 and not g.unsticking
@@ -1133,8 +1375,17 @@ class KestrelAgent:
         g.att_pending = (steps, False)
         return act.sequence(steps, {"why": "replay"})
 
-    def _learn_exit(self, sig, cmd):
+    def _learn_exit(self, sig, cmd, confirmed=False):
         g = self.g
+        if g.basics is not None:
+            if not start_like(cmd):
+                self.log(f"basics: '{str(cmd)[:50]}' is not a start input; not remembered as a restart")
+                return
+            if not confirmed:
+                # v19: an exit is remembered only once play follows it (title -> credits is not a way into play)
+                g.exit_pending = [p for p in g.exit_pending if g.t - p[2] <= 10.0][-4:] + [(sig, cmd, g.t)]
+                return
+            g.basics.note_left_screen(sig)
         if not any(float(np.abs(sig - e[0]).mean()) < 5.0 for e in g.exits):
             g.exits.append([sig, cmd, 0])
             del g.exits[:-6]
@@ -1253,7 +1504,7 @@ class KestrelAgent:
 
     def _maybe_ask(self, obs):
         g, c = self.g, self.coach
-        if c is None or c.busy or not c.available():
+        if c is None or c.busy or not c.available() or g.simple_on:
             return
         since = g.t - g.coach_last_ask
         if since < self.cfg["coach_min_gap_s"] and g.coach_asked:
@@ -1338,7 +1589,8 @@ class KestrelAgent:
     def _maybe_act(self, obs):
         """Ask the fast lane for the next command line when nothing better is playing."""
         g, a = self.g, self.actor
-        if a is None or a.busy or g.phase != "play" or g.ctl is not None or g.brief_kernel or g.pending_act:
+        if a is None or a.busy or g.phase != "play" or g.ctl is not None or g.brief_kernel or g.pending_act \
+                or g.simple_on:
             return
         if g.t - g.actor_last_ask < self.cfg["actor_min_gap_s"] or not a.available():
             return
@@ -1533,6 +1785,10 @@ class KestrelAgent:
             return
         g.coach_last_reply = g.t
         f = r["fields"]
+        if g.basics is not None and f.get("SCORE") is not None:
+            g.basics.note_score(r["meta"]["t"], f.get("SCORE"))
+        if g.simple_on:
+            return                                      # Final A: the simple lane plays this game now
         if r["error"] or not any(f.get(k) for k in ("MODE", "ACT", "KERNEL", "CODE", "STATE")):
             self.log("coach error:", r["error"] or "no control fields in reply")
             return
@@ -1600,6 +1856,14 @@ class KestrelAgent:
         if self.cfg["use_fast_turns"] and self.cfg["use_turn_mode"] and g.brief.explicit_turns:
             mode = "turns"
         waiting = any(w in state for w in ("menu", "over", "dialog", "pause"))
+        if g.basics is not None:
+            # v19 basics: the STATE word alone never makes a waiting screen. The CPU must agree: a still screen
+            # with no recent proof of play (bounce_back: STATE=menu in 7 of 10 replies during live play)
+            cpu_wait = g.basics.waiting(g.still_s, g.t)
+            if waiting and not cpu_wait:
+                self.log(f"basics: coach says '{state[:20]}', the CPU sees play ({g.basics.proof_why}); "
+                         "its reply is read as play")
+            waiting = waiting and cpu_wait
         stick = not waiting and self._stick()
         if stick and mode == "turns":
             # lab 4: the coach left a working 2048 kernel for turn-by-turn play (0.19 vs 0.67 when it stayed)
@@ -1617,6 +1881,10 @@ class KestrelAgent:
         new_ctl = None
         if not waiting and mode == "live":
             code, kern = f.get("CODE"), f.get("KERNEL")
+            if f.get("CODE_CUT"):                         # v16 cut_guard: half a program never removes the one in play
+                g.ctl_error = "your program was cut off at the length limit; write a shorter one"
+                g.event = g.event or "controller rejected"
+                self.log("coach program cut off at the length limit: the one in play stays")
             # (v7.1 took only code whose first characters were "def": a leading comment, import or constant
             # dropped the controller without a word to anyone)
             is_code = isinstance(code, str) and (("def control" in code) if self.cfg.get("use_lenient_code", True)
@@ -1693,6 +1961,7 @@ class KestrelAgent:
             if waiting:
                 g.phase = "play"
                 g.act_check = (actline, g.t, g.view.copy(), g.sig)   # if it leaves the screen, remember it
+                g.act_waiting = True
         elif mode == "turns":
             g.turn_pending, g.turn_still = True, 0.0
 
@@ -2019,7 +2288,14 @@ class KestrelAgent:
         g = self.g
         if g.pending_act:                               # a coach ACT waits for its turn: it goes first
             cmd, why, g.pending_act = g.pending_act, "coach", None
+            if g.act_waiting and g.basics is not None and g.basics.blocks_restart(g.t, g.still_s) \
+                    and g.basics.veto_start(g.t, cmd, "coach menu input"):
+                g.act_waiting, g.act_check = False, None
+                cmd, why = "", "vetoed"
+            g.act_waiting = False
         g.sent_frame = obs.frame
+        if cmd and g.basics is not None:
+            g.basics.note_input(g.t, cmd)
         if not cmd:
             # keep what is held, but re-arm the 10 s watchdog of an open hold before it lets go
             if g.held_key is not None and g.held_steps and g.t - g.held_t >= self.cfg["hold_refresh_s"]:
@@ -2033,8 +2309,8 @@ class KestrelAgent:
         if not steps or not act.checked(steps, g.mapper):
             self._note_dir(*self._carry())
             return act.skip({"why": "unusable", "cmd": cmd[:60]})
-        if (g.xg is not None and self.cfg.get("xgraph_veto", True) and why in ("coach", "queue")
-                and g.mode == "turns" and g.xg.is_noop(cmd)):
+        if (g.xg is not None and self.cfg.get("xgraph_veto", True) and why in ("coach", "queue", "simple")
+                and (g.mode == "turns" or why == "simple") and not cmd.startswith("clicks ") and g.xg.is_noop(cmd)):
             # tried twice on exactly this board and nothing changed: not sent a third time; the coach is asked
             # again and its prompt lists the fact (xgraph.report)
             g.xg.vetoed += 1
@@ -2074,7 +2350,7 @@ class KestrelAgent:
             g.credit_sent = (g.t, cmd, why)
             del g.inputs[:-30]
         g.att_pending = (steps, why == "start")
-        if g.xg is not None and why != "ctl" and (g.mode == "turns" or g.phase != "play"):
+        if g.xg is not None and why != "ctl" and (g.mode == "turns" or g.phase != "play" or g.simple_on):
             g.xg.act(cmd, g.t)
         if g.mode == "turns" and why == "coach":
             g.turn_programs += 1
@@ -2086,7 +2362,9 @@ class KestrelAgent:
         return act.sequence(steps, {"why": why, "cmd": cmd[:80], "ms": round((time.perf_counter() - t0) * 1000, 1)})
 
     def _banned(self, x, y) -> bool:
-        return any(abs(x - bx) <= 30 and abs(y - by) <= 20 for bx, by in self.g.banned)
+        # v19 basics: a wider zone (a link button is often 100 x 25 px; v14b banned about 50 x 20 px around one point)
+        rx, ry = (60, 40) if self.g.basics is not None else (30, 20)
+        return any(abs(x - bx) <= rx and abs(y - by) <= ry for bx, by in self.g.banned)
 
     def _carry(self):
         """The movement in force when a reply changes nothing: an open hold goes on, a timed move runs out."""

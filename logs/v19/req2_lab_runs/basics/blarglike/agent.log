@@ -1,0 +1,13 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=False aim=False turn=True start=['tap Space'] restart=['tap r'] roles={}
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 1.6s
+[kestrel] basics: in play at 3.2s (moving)
+[kestrel] basics: 'tap Space' led into play (moving); remembered as the way out of that screen
+[kestrel] basics: stillness test at 4.4s: moving (max change 0.3285)
+[kestrel] basics: tempo None -> FAST at 4.4s (tests [False]; key effects 4, click effects 0)
+[kestrel] basics: stillness test at 10.8s: still (max change 0.0020)
+[kestrel] watchdog: stuck at 51.0s (tempo FAST, first play 3.2, start vetoes 0, no-ops 35/119, score None, events ['51s stuck'])
+[kestrel] watchdog: stuck at 71.0s (tempo FAST, first play 3.2, start vetoes 0, no-ops 70/166, score None, events ['51s stuck', '71s stuck'])
+[kestrel] watchdog: lane at 90.8s (tempo FAST, first play 3.2, start vetoes 0, no-ops 104/213, score None, events ['51s stuck', '71s stuck', '91s lane'])
+[kestrel] watchdog: stuck at 91.0s (tempo FAST, first play 3.2, start vetoes 0, no-ops 104/213, score None, events ['51s stuck', '71s stuck', '91s lane', '91s stuck'])
+[kestrel] watchdog: stuck at 111.0s (tempo FAST, first play 3.2, start vetoes 0, no-ops 139/260, score None, events ['71s stuck', '91s lane', '91s stuck', '111s stuck'])

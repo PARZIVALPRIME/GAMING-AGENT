@@ -1,0 +1,79 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_simple, use_cut_guard, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=['Enter', 'Escape', '1'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] simple lane on at 1.4s (tempo None)
+[kestrel] simple (0.5s): SCREEN=menu SCORE=None PLAN=click 118 140 LOOP=None
+[kestrel] simple (0.6s): SCREEN=playing SCORE=None PLAN=click 72 922;  click 465 383;  tap Enter LOOP=None
+[kestrel] simple (0.5s): SCREEN=None SCORE=None PLAN=tap 1;  click 465 383;  tap Enter LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 75 922;  click 465 383 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 465 383 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 465 320 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 75 930;  click 465 383 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 72 917;  click 465 383 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 72 921;  click 465 383 LOOP=None
+[kestrel] simple (0.6s): SCREEN=None SCORE=None PLAN=click 72 925;  click 465 383 LOOP=None
+[kestrel] watchdog: stuck at 22.8s (tempo None, first play None, start vetoes 0, no-ops 16/18, score None, events ['23s stuck'])
+[kestrel] simple (0.7s): SCREEN=None SCORE=None PLAN=click 72 940;  click 465 383 LOOP=None
+[kestrel] simple (0.7s): SCREEN=None SCORE=None PLAN=click 72 930;  click 465 383 LOOP=None
+[kestrel] basics: in play at 26.8s (input)
+[kestrel] simple lane off at 26.8s (tempo None)
+[kestrel] coach: model server is up
+[kestrel] basics: stillness test at 28.6s: moving (max change 0.0058)
+[kestrel] basics: tempo None -> SLOW at 28.6s (tests [False]; key effects 2, click effects 3)
+[kestrel] actor (0.37s, 1 used, 0 errors): click 465 383
+[kestrel] simple lane on at 28.6s (tempo SLOW)
+[kestrel] basics: tempo SLOW -> FAST at 30.6s (tests [False]; key effects 3, click effects 3)
+[kestrel] simple lane off at 30.6s (tempo FAST)
+[kestrel] basics: stillness test at 34.6s: moving (max change 0.0105)
+[kestrel] basics: tempo FAST -> SLOW at 42.6s (tests [False, False]; key effects 6, click effects 14)
+[kestrel] simple lane on at 43.2s (tempo SLOW)
+[kestrel] simple (9.7s): SCREEN=None SCORE=None PLAN=click 72 930;  click 465 383 LOOP=None
+[kestrel] simple (3.5s): SCREEN=None SCORE=None PLAN=wait 3000;  wait 3000;  wait 3000 LOOP=None
+[kestrel] simple (2.4s): SCREEN=None SCORE=None PLAN=wait 3000;  wait 3000;  wait 3000 LOOP=None
+[kestrel] simple (2.3s): SCREEN=None SCORE=None PLAN=wait 2000;  wait 2000;  wait 2000 LOOP=None
+[kestrel] simple (2.2s): SCREEN=playing SCORE=? PLAN=wait 4000 LOOP=None
+[kestrel] simple (2.2s): SCREEN=playing SCORE=0 PLAN=wait 5000;  wait 5000;  wait 5000 LOOP=None
+[kestrel] simple (7.6s): SCREEN=playing SCORE=0 PLAN=wait 5000 LOOP=None
+[kestrel] simple (5.2s): SCREEN=playing SCORE=0 PLAN=click 200 300;  click 200 300 LOOP=None
+[kestrel] simple (7.2s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 465 383 LOOP=None
+[kestrel] simple (3.4s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 300 460;  click 72 930;  click 600 460 LOOP=None
+[kestrel] simple (1.8s): SCREEN=playing SCORE=0 PLAN=wait 5000;  wait 5000;  wait 5000 LOOP=None
+[kestrel] simple (5.6s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 150 550;  click 72 930;  click 700 250 LOOP=None
+[kestrel] simple (3.2s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 550 665;  click 72 930;  click 350 665 LOOP=None
+[kestrel] simple (7.0s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 700 200;  click 72 930;  click 620 700 LOOP=None
+[kestrel] simple (7.6s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 485 490;  click 72 930;  click 300 490 LOOP=None
+[kestrel] simple (4.2s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 600 150;  click 72 930;  click 850 400;  click 72 930;  click 200 700 LOOP=None
+[kestrel] simple (3.1s): SCREEN=playing SCORE=0 PLAN=click 600 150;  click 800 400;  click 200 700;  wait 4000 LOOP=None
+[kestrel] simple (4.4s): SCREEN=playing SCORE=0 PLAN=click 400 200;  click 550 200;  wait 5000;  wait 4000 LOOP=None
+[kestrel] simple (4.9s): SCREEN=playing SCORE=0 PLAN=click 600 170;  click 500 170;  wait 5000;  wait 5000 LOOP=None
+[kestrel] watchdog: stuck at 155.4s (tempo SLOW, first play 26.8, start vetoes 0, no-ops 21/79, score 0.0, events ['23s stuck', '155s stuck'])
+[kestrel] simple (8.3s): SCREEN=playing SCORE=0 PLAN=click 300 230;  click 200 230;  click 845 200;  click 845 550;  click 845 700 LOOP=None
+[kestrel] simple (8.2s): SCREEN=playing SCORE=0 PLAN=tap 1;  click 600 170;  tap 1;  click 400 170;  wait 4000 LOOP=None
+[kestrel] simple (7.0s): SCREEN=playing SCORE=0 PLAN=click 395 930;  click 500 490;  click 175 930;  click 700 550;  wait 5000 LOOP=None
+[kestrel] simple (2.9s): SCREEN=playing SCORE=0 PLAN=click 500 490;  click 175 930;  click 250 460;  click 175 930;  click 620 460;  wait 5000 LOOP=None
+[kestrel] simple (7.8s): SCREEN=playing SCORE=0 PLAN=click 845 300;  click 845 450;  click 845 600;  wait 6000 LOOP=None
+[kestrel] simple (6.9s): SCREEN=playing SCORE=0 PLAN=click 72 930;  click 400 100;  click 72 930;  click 500 100;  wait 5000 LOOP=None
+[kestrel] simple (7.9s): SCREEN=playing SCORE=0 PLAN=click 72 925;  click 600 160;  click 72 925;  click 750 160;  click 72 925;  click 300 160 LOOP=None
+[kestrel] simple (3.5s): SCREEN=playing SCORE=0 PLAN=click 72 925;  click 600 200;  click 72 925;  click 800 200;  wait 6000 LOOP=None
+[kestrel] simple (2.9s): SCREEN=playing SCORE=0 PLAN=click 600 545;  click 400 545;  click 845 400;  click 300 400;  wait 6000 LOOP=None
+[kestrel] simple (2.1s): SCREEN=playing SCORE=0 PLAN=click 400 190;  click 500 190;  click 600 190;  click 700 190;  wait 6000 LOOP=None
+[kestrel] simple (3.1s): SCREEN=playing SCORE=0 PLAN=click 800 190;  click 600 140;  click 850 250;  click 500 140;  wait 6000 LOOP=None
+[kestrel] simple (2.7s): SCREEN=playing SCORE=0 PLAN=click 800 290;  click 800 350;  click 930 290;  click 930 540;  wait 6000 LOOP=None
+[kestrel] simple (4.1s): SCREEN=playing SCORE=0 PLAN=click 350 135;  click 450 135;  click 550 135;  click 650 135;  click 700 135;  wait 3000 LOOP=None
+[kestrel] watchdog: stuck at 268.2s (tempo SLOW, first play 26.8, start vetoes 0, no-ops 28/134, score 0.0, events ['23s stuck', '155s stuck', '268s stuck'])
+[kestrel] simple (2.7s): SCREEN=playing SCORE=0 PLAN=click 930 190;  click 930 350;  click 800 150;  wait 5000 LOOP=None
+[kestrel] simple (1.5s): SCREEN=playing SCORE=0 PLAN=click 965 940;  wait 3000;  tap Space;  wait 3000 LOOP=None
+[kestrel] simple (2.4s): SCREEN=playing SCORE=0 PLAN=click 965 915;  wait 4000 LOOP=None
+[kestrel] simple (2.2s): SCREEN=playing SCORE=0 PLAN=click 965 925;  wait 5000 LOOP=None
+[kestrel] simple (1.2s): SCREEN=playing SCORE=0 PLAN=click 965 915;  wait 5000 LOOP=None
+[kestrel] simple (3.4s): SCREEN=playing SCORE=0 PLAN=click 965 940;  click 500 135;  wait 5000 LOOP=None
+[kestrel] watchdog: stuck at 288.2s (tempo SLOW, first play 26.8, start vetoes 0, no-ops 32/144, score 0.0, events ['23s stuck', '155s stuck', '268s stuck', '288s stuck'])
+[kestrel] simple (1.8s): SCREEN=playing SCORE=0 PLAN=tap Enter;  wait 2000;  tap Space;  wait 3000 LOOP=None
+[kestrel] simple (1.2s): SCREEN=playing SCORE=0 PLAN=click 700 250;  wait 4000 LOOP=None
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=wait 4000 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=wait 4000 LOOP=None
+[kestrel] simple (0.8s): SCREEN=playing SCORE=0 PLAN=wait 3000 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=wait 2000 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=wait 1500 LOOP=None
+[kestrel] simple (0.6s): SCREEN=playing SCORE=0 PLAN=wait 1000 LOOP=None

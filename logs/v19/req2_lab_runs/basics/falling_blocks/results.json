@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "falling_blocks",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/basics/falling_blocks",
+  "agent_env": [],
+  "truth_every": 2,
+  "practice": null
+ },
+ "agent_load_s": 0.4,
+ "summary": {
+  "falling_blocks": {
+   "n": 1,
+   "mean": 0.016682113067655237,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.016682113067655237,
+ "episodes": [
+  {
+   "game": "falling_blocks",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.016682113067655237,
+   "raw_best": 180,
+   "wall_s": 206.5,
+   "speed": 0.95,
+   "best_by_minute": [
+    80,
+    120,
+    180
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 667,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 13.1,
+   "think_ms_p95": 43.5,
+   "think_ms_max": 64.7,
+   "on_time": 1.0
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=False aim=False turn=True start=['tap Space'] restart=['tap r'] roles={}
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] coach (14.5s, age 14.6s, first look): STATE=menu MODE=turns SCORE=? ACT=tap Enter KERNEL=none CODE=none
+[kestrel] coach (26.5s, age 26.6s, your move): STATE=None MODE=live SCORE=None ACT=none KERNEL=None CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.3s, age 7.4s, routine): STATE=playing MODE=live SCORE=0 ACT=none KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (24.1s, age 24.2s, routine): STATE=playing MODE=live SCORE=2 ACT=none KERNEL=none CODE=yes
+[kestrel] code rejected: ValueError: attribute __setitem__ is not allowed in a controller
+[kestrel] coach (9.4s, age 9.4s, screen frozen): STATE=gameover MODE=live SCORE=2 ACT=tap R KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (7.3s, age 7.4s, screen frozen): STATE=gameover MODE=live SCORE=2 ACT=tap R KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] attempt 1: 106.8 s, the longest so far
+[kestrel] attempt 1: 106.8 s, played by none
+[kestrel] attempt 2: 1.4 s, played by code:74bc93c8
+[kestrel] start: 'tap R' no longer leaves that screen; forgotten
+[kestrel] coach (15.0s, age 15.0s, routine): STATE=playing MODE=turns SCORE=1 ACT=tap ArrowDown KERNEL=none CODE=yes
+[kestrel] coach (19.3s, age 19.4s, your move): STATE=gameover MODE=live SCORE=1 ACT=tap R KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] attempt 3: 31.0 s, played by code:74bc93c8
+[kestrel] attempt 4: 1.4 s, played by code:0f2f0931
+[kestrel] start: 'tap R' no longer leaves that screen; forgotten
+[kestrel] coach (13.2s, age 13.4s, routine): STATE=gameover MODE=live SCORE=1 ACT=tap R KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] coach (15.5s, age 15.6s, routine): STATE=playing MODE=live SCORE=2 ACT=tap ArrowDown KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (12.5s, age 12.6s, routine): STATE=playing MODE=live SCORE=2 ACT=tap ArrowLeft KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.3s, age 20.4s, routine): STATE=playing MODE=live SCORE=1 ACT=tap ArrowDown KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (14.9s, age 15.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap ArrowDown KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (29.8s, age 30.0s, routine): STATE=playing MODE=live SCORE=2 ACT=tap ArrowDown KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] actor (1.34s, 1 used, 0 errors): hold ArrowDown 600
+[kestrel] coach (20.6s, age 20.8s, routine): STATE=playing MODE=live SCORE=2 ACT=tap ArrowDown KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (17.9s, age 18.0s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=tap ArrowLeft KERNEL=none CODE=yes
+[kestrel] code rejected: ValueError: TypeError: 'NoneType' object is not subscriptable
+[kestrel] coach (12.0s, age 12.2s, controller rejected): STATE=gameover MODE=live SCORE=1 ACT=tap R; tap ArrowDown; tap ArrowDown KERNEL=none CODE=yes
+[kestrel] controller taken from a menu/game-over reply
+[kestrel] controller: code
+[kestrel] attempt 5: 156.2 s, the longest so far
+[kestrel] attempt 5: 156.2 s, played by code:60089015
+[kestrel] attempt 6: 1.4 s, played by code:a07ec272
