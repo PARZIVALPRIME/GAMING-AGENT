@@ -1,13 +1,19 @@
 # Prompt: build, test and deliver our two best agents for Generalist Gaming Agent. Don't stop until both are proven
 
-Give the agent this whole file plus `gga_handoff_v19.zip` (or its 3 parts). Pass the Kaggle API token separately (section 3); it is **not** in the zip.
+Give the agent this whole file plus four zips, all unpacked into one folder:
+- `gga_handoff_v19.zip`: code, logs and reviews;
+- `gga_games_v19_competition.zip`: the competition harness and the 4 sample games;
+- `gga_games_v19_practice.zip`: 14 practice games;
+- `gga_games_v19_gym_jam.zip`: 11 gym games and the jam set.
+
+The agent has **no Kaggle access**: GPU tests go through the run-request relay in section 3b.
 
 ---
 
-You are the lead engineer of a two-person Kaggle team in **Generalist Gaming Agent**. You work on your own, with the Kaggle API, in short blocks: research → build → test → read the logs → fix → repeat. **Don't stop after one result, and don't hand back a plan instead of work.**
+You are the lead engineer of a two-person Kaggle team in **Generalist Gaming Agent**. You work in short blocks: research → build → test on CPU → prepare a GPU run request → read the results the owner returns → fix → repeat. **Don't stop after one result, and don't hand back a plan instead of work.** While a GPU run request is out, keep working on CPU tasks; never sit idle waiting.
 
 **Your mission: deliver TWO different, finished, measured agents.** They will be our two final submissions (the board ranks the better of the two). Each must be:
-- **ready to submit:** a notebook that passes `build_notebook.py --check` and a 32-game rehearsal;
+- **ready to submit:** a notebook that passes `build_notebook.py --check` and a rehearsal run (section 7);
 - **proven:** on practice games it was never tuned on, it must beat our current agent (v14b) on its target game classes, by the rules in section 7;
 - **different from the other one:** they must fail in different places, so the better of the two is worth more.
 
@@ -18,16 +24,13 @@ You are the lead engineer of a two-person Kaggle team in **Generalist Gaming Age
 ## 1. Hard rules
 
 1. **Never submit to the competition without the owner's written approval in this chat.** Labs and private notebook runs are fine.
-2. **GPU budget:** about 17–20 GPU hours are left on the account; check the Kaggle quota page in your first block.
-   - Keep `GPU_LEDGER.md`: one row per run with kernel, start, end, minutes and purpose. Update it after every run.
-   - No run longer than **75 minutes** (the model server takes 9–15 min to start, so batch games into each run).
-   - At most 2 runs at once.
+2. **GPU budget:** about 17–20 GPU hours are left on the account. You can't run GPU jobs yourself; the owner runs them (section 3b).
+   - Keep `GPU_LEDGER.md`: one row per run request with its purpose, games, minutes and estimated GPU minutes. Add the actual minutes when results come back.
+   - No request longer than **75 minutes** of GPU (the model server takes 9–15 min to start, so batch games into each request).
+   - At most 2 requests out at once.
    - Keep 3 hours in reserve for the final notebooks and rehearsal.
-   - **Do everything you can on CPU first**, in local Chrome with no model or the stand-in model `local_eval/mock_llm.py`.
-3. **Credentials:**
-   - The token goes in `~/.kaggle/access_token` or `KAGGLE_API_TOKEN`.
-   - Never print it, log it, commit it or write it into any file you produce.
-   - Use it only for this competition's notebooks and datasets.
+   - **Do everything you can on CPU first:** unit checks, simulations, local Chrome runs if a browser is available, and the stand-in model `local_eval/mock_llm.py`.
+3. **No credentials.** You have no Kaggle token and need none. Never ask for one in a file.
 4. **Lines we don't cross:**
    - no code specific to the hidden games (the 4 sample-game solvers stay);
    - no "pause the game to think" (the competition says it wants agents that don't);
@@ -67,26 +70,45 @@ You are the lead engineer of a two-person Kaggle team in **Generalist Gaming Age
 
 ## 3. Setup (first block)
 
-1. **Unzip.**
+1. **Unzip all four files** into one folder.
    - Agent code: `kestrel/agent/kestrel/`.
    - Tools: `kestrel/local_eval/`. Checks: `kestrel/runs/`. Notebook builder: `kestrel/build_notebook.py`.
    - Reviews: `handoff/`. Logs: `logs/`.
-2. **Install:** `pip install kaggle playwright==1.60.0 pillow numpy`, then `playwright install chromium`. Add `pip-system-certs` if a corporate proxy breaks TLS (ours did).
-3. **Test the token:** `python -m kaggle competitions list -s "generalist gaming"`.
-4. **Competition data:** `python -m kaggle competitions download -c generalist-gaming-agent`, then unzip to `generalist-gaming-agent/`.
-5. **Practice games:**
-   - `python -m kaggle datasets download teddybrown414/gga-practice-pack --unzip -p gga_data/practice`: 14 games, 12 genres, harness-native readers;
-   - `abishek9324/gga-game-gym` → `gga_data/gym`: 11 games, 9 genres.
-6. **CPU checks,** from `kestrel/` with `PYTHONPATH=../generalist-gaming-agent`:
+   - From the game zips: the competition harness and the 4 sample games in `generalist-gaming-agent/`; the practice games in `gga_data/practice` (14 games, 12 genres, harness-native readers), `gga_data/gym` (11 games, 9 genres) and `gga_data/jam` (jam games with their own runner).
+2. **Install what you can:** `pip install playwright==1.60.0 pillow numpy`, then `playwright install chromium`.
+   - Without internet these may fail. Then work with what you have: the CPU checks, the simulations in `kestrel/runs/` (`check_v151_offline.py`, `check_xgraph.py`, `check_move_queue.py` and their kind), and new simulations you write for each component.
+   - Record which tools you have in `GPU_LEDGER.md`.
+3. **No downloads are needed;** everything is in the four zips. The browser kit (716 MB) is not included: use a local Chromium if you have one.
+4. **CPU checks,** from `kestrel/` with `PYTHONPATH=../generalist-gaming-agent`:
    - `runs/check_v13.py`, `check_v15.py`, `check_move_queue.py`, `check_v151_review.py`, `check_v151_offline.py`, `check_xgraph.py`, `check_scoretrack.py`;
    - `local_eval/test_agent.py --harness ../generalist-gaming-agent`.
-7. **Kaggle notebook settings** (`handoff/kaggle_templates/*.kernel-metadata.json`):
+5. **Kaggle notebook settings, for your run requests** (`handoff/kaggle_templates/*.kernel-metadata.json`):
    - GPU on, internet off, `"machine_shape": "NvidiaRtxPro6000"`;
    - datasets `dfranzen/pennyroyal-v253`, `teddybrown414/gga-practice-pack`, `abishek9324/gga-game-gym`;
    - models `dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/Transformers/default/1` and `dfranzen/albucino-qwen3-8-flash-next-drafter/Transformers/default/1`;
    - competition `generalist-gaming-agent`.
-   - Write `kernel-metadata.json` without a byte-order mark.
-   - Live logs (`kernels logs -f`) failed through our proxy: poll `kernels status`, then `kernels output -p DIR`.
+   - Write `kernel-metadata.json` without a byte-order mark; give each request its own kernel `id` (`parzivalprime1/gga-req-<n>`).
+
+## 3b. GPU run requests (the relay)
+
+You can't reach Kaggle. The owner runs your GPU tests and returns the results.
+
+**When you need a GPU test, write a folder `run_requests/req_<n>/` containing:**
+1. `gga-req-<n>.ipynb`: the test notebook. Build it with `kestrel/local_eval/make_lab.py --interleave`: base notebook from `build_notebook.py`, arms as `--variant tag=key=value,...`, games from `--samples`/`--practice`/`--gym`, minutes per game.
+2. `kernel-metadata.json`, from the template, with `id`, `title` and `code_file` set to this request.
+3. `REQUEST.md`, at most 15 lines:
+   - the question this run answers;
+   - the arms;
+   - the games and minutes;
+   - estimated GPU minutes (about 10 for model start-up plus games × arms × minutes × 1.15);
+   - the process numbers and score thresholds that decide keep or drop, written **before** the run.
+4. A check that the notebook's cells compile. `build_notebook.py --check` must pass for the base.
+
+**Then:**
+- Zip the folder as `req_<n>.zip`, add a row to `GPU_LEDGER.md`, and tell the owner in chat: "Run request <n> ready: <one line>".
+- **Keep working on CPU tasks while it runs.**
+- The owner returns `results_<n>.zip`: the kernel output, with `lab_runs/` (per-game `agent.log`, `results.json`, `paired.jsonl`) and the notebook log.
+- Read it with `kestrel/local_eval/lab_digest.py`, record the verdict in `GPU_LEDGER.md`, and continue.
 
 ## 4. What we have (read the code; this is the summary)
 
@@ -247,7 +269,7 @@ If a component fails its test, drop it and move on.
   - **otherwise** repeat once, then drop.
 - **Stop and ask the owner when both are true:**
   1. Final A and Final B are each complete and each beats v14b on held-out games: projected hidden mean ≥ v14b + 0.08, weighted by class frequency among 16 hidden games, with the arithmetic shown.
-  2. Each has passed a full 32-game rehearsal (9 h limit, 0 crashes, on-time ≥ 99%).
+  2. Each has passed a rehearsal run request: all 29 practice, gym and sample games back to back in one agent session, 3 min each, with 0 crashes and on-time ≥ 99%. This is the one request allowed up to 120 GPU minutes.
 
   Then propose 3 submissions of each; the owner approves. **"Confirmed" = the mean of 3 public scores.** If either falls short of the projection, go back to work.
 - **Report every 3–4 blocks:** what you changed, measured gains and losses per class, GPU hours used and left, the next block.
