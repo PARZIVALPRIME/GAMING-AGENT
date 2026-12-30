@@ -640,7 +640,8 @@ class KestrelAgent:
         tempo = b.tempo if b is not None else None
         if self.talk is None or not self.talk.available():
             return False
-        play = tempo in ("WAIT", "SLOW") or (tempo is None and g.brief.turn_based and g.phase == "play")
+        play_tempos = ("WAIT", "SLOW") if self.cfg.get("simple_slow", True) else ("WAIT",)
+        play = tempo in play_tempos or (tempo is None and g.brief.turn_based and g.phase == "play")
         if play and g.ctl is not None and self._stick():
             play = False                                # a board kernel reads its game (2048, Tetris): it plays
         if g.t < g.lane_flip_until and self.cfg.get("lane_flip", True):

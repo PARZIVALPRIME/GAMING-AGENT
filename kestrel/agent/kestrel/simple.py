@@ -21,7 +21,7 @@ import urllib.error
 
 from PIL import Image
 
-from . import act
+from . import act, marks
 from .coach import DSL_DOC, Coach, data_url, grid_image
 from .turnq import MoveQueue, split_moves
 
@@ -150,6 +150,9 @@ class SimpleLane:
         self.moves_planned = 0
         self.last_reply = {}
         self.dropped = 0
+        self.marks: list = []
+        self.mark_uses = 0
+        self.mark_misses = 0
 
     def wants_ask(self) -> bool:
         return self.q is None and not self.talk.busy
@@ -170,6 +173,15 @@ class SimpleLane:
             lines.append(f"Note: {event}")
         if facts:
             lines.append(facts)
+        self.marks = []
+        if self.cfg.get("use_marks"):
+            try:
+                self.marks = marks.find(image, int(self.cfg.get("marks_max", 40)))
+            except Exception as e:  # noqa: BLE001
+                self.log(f"marks error: {type(e).__name__}: {e}"[:200])
+            if self.marks:
+                image = marks.draw(image, self.marks)
+                lines.append(marks.MARKS_NOTE)
         lines.append("This is the screen now. Reply in the required format.")
         ok = self.talk.ask([image], "\n".join(lines), {"t": t, "think": think, "why": "simple"})
         if ok:
@@ -185,6 +197,16 @@ class SimpleLane:
         self.replies += 1
         self.last_reply = f
         plan = str(f.get("PLAN") or "")
+        if self.marks:
+            n_hash = plan.count("#")
+            plan, bad = marks.resolve(plan, self.marks)
+            self.mark_uses += n_hash
+            self.mark_misses += bad
+            lp = str(f.get("LOOP") or "")
+            if "#" in lp:
+                lp, _ = marks.resolve(lp, self.marks)
+                m = _LOOP.search(lp)
+                f["LOOP_XY"] = (int(m.group(1)), int(m.group(2))) if m else None
         if not self.allow_drag:
             kept = [p for p in re.split(r"[;\n]+", plan) if p.strip() and not p.strip().lower().startswith("drag")]
             self.dropped += plan.count("drag") - sum(p.count("drag") for p in kept)
@@ -230,4 +252,5 @@ class SimpleLane:
 
     def summary(self) -> str:
         return (f"asks {self.asks}, replies {self.replies}, moves {self.moves_made}/{self.moves_planned}, "
-                f"loop clicks {self.loop_clicks}, drags dropped {self.dropped}")
+                f"loop clicks {self.loop_clicks}, drags dropped {self.dropped}, marks used {self.mark_uses} "
+                f"(unknown {self.mark_misses})")

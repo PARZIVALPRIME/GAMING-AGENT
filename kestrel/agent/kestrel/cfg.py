@@ -155,6 +155,9 @@ DEFAULTS = {
     "simple_reply_tokens": 400,
     "simple_memory_turns": 12,
     "simple_timeout_s": 60.0,
+    "simple_slow": True,         # the simple lane also plays SLOW games (False: v14b's players keep them; req_1 canvas_td)
+    "use_marks": False,           # marks.py: numbered boxes on the simple lane's screenshot; the model answers '#N'
+    "marks_max": 40,
     "simple_loop_hz": 6.0,        # CPU clicks per second on the LOOP spot (idle / clicker games)
     "use_cut_guard": False,       # v16 (teammate): a reply cut at the length limit no longer removes the program in play
     "coach_retry_tokens": 1800,   # with use_cut_guard: room for the answer when thinking used up the budget (v14: 1100)

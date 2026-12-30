@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 REF = HERE.parent / "ref_workbooks" / "gga-v55-predictive-credited.ipynb"
 AGENT = HERE / "agent"
 MODULES = ["__init__", "cfg", "vis", "looks", "brief", "act", "merge", "kernels", "nav", "turnq", "xgraph", "wm", "coach", "card",
-           "judge", "ledger", "basics", "simple", "core"]
+           "judge", "ledger", "basics", "marks", "simple", "core"]
 SOLVERS = ["__init__", "dispatch", "generic", "asteroid_capitalist", "blarglike", "cavebots", "off_line"]
 
 
