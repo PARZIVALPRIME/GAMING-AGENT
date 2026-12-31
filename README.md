@@ -35,6 +35,7 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 | v13 (= v13-safe) | 0.374 | v13 with sensor and contest off, 2 server slots: score fix, tactic gate, kernel trial |
 | v14 (teammate) | 0.356 | v13-safe + 10 fixes (menu/late code, error decay, show source, brief words, quick restart, calm guard, units fix, wide gate) |
 | v16 (teammate) | 0.352 | v14 + coach memory, table of tried programs, cut-off guard, honest eyes (player named only with evidence). Not the v16 of `handoff/`. See `raju_claude/` |
+| v19 candidate | 0.327 | v14b settings (v14 line, v15/v19 switches off) + link ban + 2048 crash fix; the only build with 3 server slots (all others 2) |
 | v15 architecture | candidate (experiments/v15-architecture.ipynb) | game card, named-object tracker (looks), skills, code gate (dry run), judge (measured trials), move queue, score sensor; 3 slots. Lab 7 first |
 
 All 10 Kestrel scores: mean 0.352, sd 0.025. A public study of the same design family (63 submissions) found mean 0.360, sd 0.019 and no version measurably better: one submission cannot rank changes smaller than ~0.05.

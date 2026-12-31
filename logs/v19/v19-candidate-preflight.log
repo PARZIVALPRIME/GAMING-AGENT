@@ -1,0 +1,86 @@
+[{"stream_name":"stderr","time":4.253159061,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":4.253187431,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":4.831113635,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":4.831129045,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":4.831130745,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":4.831132105,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":5.17384405,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":5.17386516,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":5.17386706,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":5.17386851,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":5.904429579,"data":"Run mode: pre-flight only\n"}
+,{"stream_name":"stdout","time":7.363089351,"data":"generalist-gaming-agent -\u003e /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py\n"}
+,{"stream_name":"stdout","time":7.363106031,"data":"dfranzen/pennyroyal-v253/versions/1 -\u003e /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock\n"}
+,{"stream_name":"stdout","time":7.363108121,"data":"dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.363109991,"data":"dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.363111331,"data":"All 4 inputs are mounted.\n"}
+,{"stream_name":"stdout","time":7.580903891,"data":"rerun=False\n"}
+,{"stream_name":"stdout","time":7.580924671,"data":"wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253\n"}
+,{"stream_name":"stdout","time":7.580926651,"data":"flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1\n"}
+,{"stream_name":"stdout","time":7.580928181,"data":"draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1\n"}
+,{"stream_name":"stdout","time":9.90806723,"data":"common setup done at 3s\n"}
+,{"stream_name":"stdout","time":10.069587347,"data":"server interpreter: /usr/bin/python3.12 (3, 12, True)\n"}
+,{"stream_name":"stdout","time":10.069601747,"data":"commit run (not a competition rerun): the model server starts only in the rerun\n"}
+,{"stream_name":"stdout","time":10.108920518,"data":"{\"use_starter\": true, \"use_explorer\": true, \"use_brief_binding\": true, \"use_llm\": true, \"use_kernels\": true, \"use_code\": true, \"use_turn_mode\": true, \"use_fast_turns\": false, \"use_turn_recovery\": false, \"use_live_review\": false, \"use_v6_scoring\": false, \"use_menu_stack\": true, \"use_unstick\": true, \"use_jump_kernel\": true, \"use_blocks_kernel\": true, \"use_ctl_hold\": true, \"use_merge_deep\": true, \"use_kernel_stick\": true, \"use_paddle_kernel\": true, \"use_score_fix\": true, \"use_tactic_gate\": true, \"use_score_sensor\": false, \"use_epoch_bandit\": false, \"use_card\": false, \"use_looks\": false, \"use_skills\": false, \"use_code_gate\": false, \"use_judge\": false, \"use_judge_fix2\": false, \"use_move_queue\": false, \"use_nav\": false, \"use_tournament\": true, \"use_lead\": true, \"use_solvers\": true, \"use_actor\": true, \"use_soft_sandbox\": true, \"use_lenient_code\": true, \"use_reject_feedback\": true, \"use_path_guard\": true, \"use_tracker_fixes\": true, \"use_attempt_tournament\": true, \"use_free_code_prompt\": false, \"use_compound_agency\": false, \"use_probe_pulses\": false, \"use_colour_lock\": false, \"play_published\": true}\n"}
+,{"stream_name":"stdout","time":10.122689739,"data":"Writing /kaggle/working/kestrel/__init__.py\n"}
+,{"stream_name":"stdout","time":10.1390476,"data":"Writing /kaggle/working/kestrel/cfg.py\n"}
+,{"stream_name":"stdout","time":10.15503634,"data":"Writing /kaggle/working/kestrel/vis.py\n"}
+,{"stream_name":"stdout","time":10.171053301,"data":"Writing /kaggle/working/kestrel/looks.py\n"}
+,{"stream_name":"stdout","time":10.185945822,"data":"Writing /kaggle/working/kestrel/brief.py\n"}
+,{"stream_name":"stdout","time":10.201133112,"data":"Writing /kaggle/working/kestrel/act.py\n"}
+,{"stream_name":"stdout","time":10.215425513,"data":"Writing /kaggle/working/kestrel/merge.py\n"}
+,{"stream_name":"stdout","time":10.249189824,"data":"Writing /kaggle/working/kestrel/kernels.py\n"}
+,{"stream_name":"stdout","time":10.265910165,"data":"Writing /kaggle/working/kestrel/nav.py\n"}
+,{"stream_name":"stdout","time":10.280576266,"data":"Writing /kaggle/working/kestrel/turnq.py\n"}
+,{"stream_name":"stdout","time":10.296431146,"data":"Writing /kaggle/working/kestrel/xgraph.py\n"}
+,{"stream_name":"stdout","time":10.311116807,"data":"Writing /kaggle/working/kestrel/wm.py\n"}
+,{"stream_name":"stdout","time":10.330660128,"data":"Writing /kaggle/working/kestrel/coach.py\n"}
+,{"stream_name":"stdout","time":10.345793869,"data":"Writing /kaggle/working/kestrel/card.py\n"}
+,{"stream_name":"stdout","time":10.361530029,"data":"Writing /kaggle/working/kestrel/judge.py\n"}
+,{"stream_name":"stdout","time":10.37847097,"data":"Writing /kaggle/working/kestrel/ledger.py\n"}
+,{"stream_name":"stdout","time":10.395039961,"data":"Writing /kaggle/working/kestrel/basics.py\n"}
+,{"stream_name":"stdout","time":10.409825651,"data":"Writing /kaggle/working/kestrel/marks.py\n"}
+,{"stream_name":"stdout","time":10.425743862,"data":"Writing /kaggle/working/kestrel/simple.py\n"}
+,{"stream_name":"stdout","time":10.461090563,"data":"Writing /kaggle/working/kestrel/core.py\n"}
+,{"stream_name":"stdout","time":10.500246445,"data":"Writing /kaggle/working/solvers/__init__.py\n"}
+,{"stream_name":"stdout","time":10.514624686,"data":"Writing /kaggle/working/solvers/dispatch.py\n"}
+,{"stream_name":"stdout","time":10.528667456,"data":"Writing /kaggle/working/solvers/generic.py\n"}
+,{"stream_name":"stdout","time":10.545735337,"data":"Writing /kaggle/working/solvers/asteroid_capitalist.py\n"}
+,{"stream_name":"stdout","time":10.562726828,"data":"Writing /kaggle/working/solvers/blarglike.py\n"}
+,{"stream_name":"stdout","time":10.580045158,"data":"Writing /kaggle/working/solvers/cavebots.py\n"}
+,{"stream_name":"stdout","time":10.597151909,"data":"Writing /kaggle/working/solvers/off_line.py\n"}
+,{"stream_name":"stdout","time":10.61191362,"data":"Writing /kaggle/working/agent.py\n"}
+,{"stream_name":"stderr","time":11.114454281,"data":"[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor\n"}
+,{"stream_name":"stderr","time":11.114476201,"data":"\n"}
+,{"stream_name":"stderr","time":11.114478131,"data":"[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor\n"}
+,{"stream_name":"stderr","time":11.139338412,"data":"[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}\n"}
+,{"stream_name":"stderr","time":11.139348692,"data":"\n"}
+,{"stream_name":"stderr","time":11.139350492,"data":"[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}\n"}
+,{"stream_name":"stderr","time":11.361572862,"data":"[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': ['yellow'], 'bad': ['red'], 'foe': None, 'path': None, 'aim': False, 'fire':\n"}
+,{"stream_name":"stderr","time":11.361581242,"data":"\n"}
+,{"stream_name":"stderr","time":11.361582762,"data":"[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': ['yellow'], 'bad': ['red'], 'foe': None, 'path': None, 'aim': False, 'fire':\n"}
+,{"stream_name":"stderr","time":11.385002302,"data":"[kestrel] sample game: playing with solvers.off_line\n"}
+,{"stream_name":"stderr","time":11.385006372,"data":"\n"}
+,{"stream_name":"stderr","time":11.385007482,"data":"[kestrel] sample game: playing with solvers.off_line\n"}
+,{"stream_name":"stderr","time":11.388156653,"data":"[kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}\n"}
+,{"stream_name":"stderr","time":11.388160173,"data":"\n"}
+,{"stream_name":"stderr","time":11.388161283,"data":"[kestrel] === game 2: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={'bad': ['red'], 'good': ['yellow']}\n"}
+,{"stream_name":"stdout","time":11.402067543,"data":"smoke ok: 40 steps, slowest step 56 ms\n"}
+,{"stream_name":"stdout","time":11.402072363,"data":"embedded files: 28/28 identical to the build\n"}
+,{"stream_name":"stdout","time":11.402073663,"data":"sandbox ok: ordinary Python runs, the file system is refused, runaway code is cut off\n"}
+,{"stream_name":"stdout","time":11.402078413,"data":"solvers ok: solvers.off_line\n"}
+,{"stream_name":"stderr","time":23.910215893,"data":"[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor\n"}
+,{"stream_name":"stderr","time":23.910238203,"data":"\n"}
+,{"stream_name":"stderr","time":23.910240523,"data":"[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor\n"}
+,{"stream_name":"stdout","time":24.016026717,"data":"serving at 16s\n"}
+,{"stream_name":"stdout","time":24.016047677,"data":"[GGA InferenceServer] Loaded agent: KestrelAgent\n"}
+,{"stream_name":"stdout","time":24.023395597,"data":"[GGA InferenceServer] Not a rerun; wrote placeholder /kaggle/working/submission.parquet so this notebook version can be submitted. The scored submission is written by the gateway during the competition rerun.\n"}
+,{"stream_name":"stderr","time":27.834163189,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":27.834179969,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":27.920808292,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":27.920820502,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":28.316197969,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":28.368305511,"data":"[NbConvertApp] Writing 774864 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":29.586246033,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":30.622435687,"data":"[NbConvertApp] Writing 3494495 bytes to __results__.html\n"}
+]
