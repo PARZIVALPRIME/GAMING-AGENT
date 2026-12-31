@@ -1,0 +1,99 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_simple, use_marks, use_cut_guard, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=True start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] simple lane on at 1.4s (tempo None)
+[kestrel] simple (0.5s): SCREEN=playing SCORE=0 PLAN=click 89 128 LOOP=None
+[kestrel] simple (3.8s): SCREEN=playing SCORE=0 PLAN=drag 773 512 363 418; click 89 128 LOOP=None
+[kestrel] simple (3.6s): SCREEN=playing SCORE=0 PLAN=drag 636 482 225 367; click 89 128 LOOP=None
+[kestrel] simple (4.9s): SCREEN=playing SCORE=0 PLAN=drag 636 450 89 353; click 89 128 LOOP=None
+[kestrel] simple (8.6s): SCREEN=playing SCORE=0 PLAN=click 89 128 LOOP=None
+[kestrel] simple (8.5s): SCREEN=playing SCORE=0 PLAN=click 89 128 LOOP=None
+[kestrel] watchdog: stuck at 43.0s (tempo None, first play None, start vetoes 0, no-ops 5/10, score 0.0, events ['43s stuck'])
+[kestrel] simple (3.5s): SCREEN=playing SCORE=0 PLAN=click 85 120; wait 400 LOOP=None
+[kestrel] simple (4.3s): SCREEN=playing SCORE=0 PLAN=drag 222 120 636 410; drag 222 395 775 450; click 85 120 LOOP=None
+[kestrel] simple (5.9s): SCREEN=playing SCORE=0 PLAN=click 85 120 LOOP=None
+[kestrel] simple (2.3s): SCREEN=playing SCORE=0 PLAN=drag 222 120 363 410; click 85 120 LOOP=None
+[kestrel] simple (6.1s): SCREEN=playing SCORE=0 PLAN=drag 499 451 363 482; click 85 120 LOOP=None
+[kestrel] simple (3.3s): SCREEN=playing SCORE=0 PLAN=click 85 120 LOOP=None
+[kestrel] simple (2.3s): SCREEN=playing SCORE=0 PLAN=click 85 120 LOOP=None
+[kestrel] basics: in play at 84.6s (input)
+[kestrel] simple (2.6s): SCREEN=playing SCORE=0 PLAN=click 85 120 LOOP=None
+[kestrel] simple (5.2s): SCREEN=playing SCORE=0 PLAN=drag 363 512 499 420; click 85 120 LOOP=None
+[kestrel] simple (2.3s): SCREEN=playing SCORE=0 PLAN=drag 224 126 89 367; click 85 120 LOOP=None
+[kestrel] simple (1.7s): SCREEN=playing SCORE=0 PLAN=tap d; wait 500 LOOP=None
+[kestrel] simple (3.7s): SCREEN=playing SCORE=0 PLAN=drag 636 482 909 545; drag 773 512 499 451; click 85 120 LOOP=None
+[kestrel] simple (3.1s): SCREEN=playing SCORE=0 PLAN=drag 224 126 225 367; click 85 120 LOOP=None
+[kestrel] simple (3.3s): SCREEN=playing SCORE=0 PLAN=click 85 120 LOOP=None
+[kestrel] simple (7.0s): SCREEN=playing SCORE=0 PLAN=drag 773 482 499 483; click 85 120 LOOP=None
+[kestrel] simple (3.3s): SCREEN=playing SCORE=0 PLAN=click 89 128 LOOP=None
+[kestrel] simple (9.7s): SCREEN=playing SCORE=0 PLAN=click 89 128; wait 300 LOOP=None
+[kestrel] watchdog: stuck at 149.4s (tempo None, first play 84.6, start vetoes 0, no-ops 16/38, score 0.0, events ['43s stuck', '149s stuck'])
+[kestrel] simple (8.2s): SCREEN=playing SCORE=0 PLAN=click 89 128; wait 300 LOOP=None
+[kestrel] simple (3.2s): SCREEN=playing SCORE=0 PLAN=drag 499 513 224 126; tap d; wait 400 LOOP=None
+[kestrel] watchdog: lane at 163.0s (tempo None, first play 84.6, start vetoes 0, no-ops 18/41, score 0.0, events ['43s stuck', '149s stuck', '163s lane'])
+[kestrel] simple (2.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 363 418; tap d; wait 400 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=drag 499 128 499 451; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 89 353 225 367; tap d; wait 400 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=drag 499 451 636 482; tap d; wait 400 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=click 89 128; wait 400 LOOP=None
+[kestrel] simple (0.7s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.8s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 450; wait 400 LOOP=None
+[kestrel] simple (0.8s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 490; wait 400 LOOP=None
+[kestrel] simple (0.8s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: stuck at 198.8s (tempo None, first play 84.6, start vetoes 0, no-ops 33/57, score 0.0, events ['43s stuck', '149s stuck', '163s lane', '199s stuck'])
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 500; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: stuck at 218.8s (tempo None, first play 84.6, start vetoes 0, no-ops 41/65, score 0.0, events ['149s stuck', '163s lane', '199s stuck', '219s stuck'])
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: lane at 223.0s (tempo None, first play 84.6, start vetoes 0, no-ops 43/67, score 0.0, events ['163s lane', '199s stuck', '219s stuck', '223s lane'])
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: stuck at 238.8s (tempo None, first play 84.6, start vetoes 0, no-ops 49/73, score 0.0, events ['199s stuck', '219s stuck', '223s lane', '239s stuck'])
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 626 450 773 500; wait 400 LOOP=None
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: stuck at 258.8s (tempo None, first play 84.6, start vetoes 0, no-ops 53/77, score 0.0, events ['219s stuck', '223s lane', '239s stuck', '259s stuck'])
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 490 390 355 350; wait 400 LOOP=None
+[kestrel] simple (0.9s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] watchdog: stuck at 278.8s (tempo None, first play 84.6, start vetoes 0, no-ops 58/82, score 0.0, events ['223s lane', '239s stuck', '259s stuck', '279s stuck'])
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] watchdog: lane at 283.0s (tempo None, first play 84.6, start vetoes 0, no-ops 58/82, score 0.0, events ['239s stuck', '259s stuck', '279s stuck', '283s lane'])
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] xgraph: 'drag 224 126 773 512' did nothing on this board twice; not sent again
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None
+[kestrel] watchdog: stuck at 298.8s (tempo None, first play 84.6, start vetoes 0, no-ops 58/82, score 0.0, events ['259s stuck', '279s stuck', '283s lane', '299s stuck'])
+[kestrel] simple (1.0s): SCREEN=playing SCORE=0 PLAN=drag 224 126 773 512; wait 400 LOOP=None

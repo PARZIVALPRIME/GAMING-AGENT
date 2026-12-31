@@ -58,7 +58,11 @@ for gi, (game, hroot, hargs) in enumerate(JOBS):
         out = RUNS / tag / game
         cmd = [sys.executable, str(LAB / 'run_eval.py'), '--harness', str(hroot), *hargs, '--agent', AGENTS[tag], '--games', game,
                '--minutes', str(MINUTES), '--blind', '--browsers', '/tmp/browsers', '--out', str(out)] + TRUTH_ARGS
-        subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False)
+        try:
+            subprocess.run(cmd, env=dict(env, KESTREL_SET=SETS.get(tag, '')), check=False,
+                           timeout=MINUTES * 60 * 1.5 + 600)
+        except subprocess.TimeoutExpired:
+            print('RUN TIMED OUT', tag, game, flush=True)
         try:
             r = json.loads((out / 'results.json').read_text())
         except Exception as e:
@@ -175,7 +179,9 @@ def build(base: Path, out: Path, minutes: float, games: str | None, also: list[s
             "                'from gga_practice.install import install; install(harness=Path(sys.argv[2]), target=Path(sys.argv[3]))',\n"
             "                str(PACK), str(Path(harness)), str(TWIN)], check=True)\n"
             f"PRACTICE = {practice!r}\n"
-            "names = list(json.loads((PACK / 'games.json').read_text())['games']) if PRACTICE == 'all' else PRACTICE.split(',')\n"
+            "known = list(json.loads((PACK / 'games.json').read_text())['games'])\n"
+            "names = known if PRACTICE == 'all' else [g for g in PRACTICE.split(',') if g in known]\n"
+            "print('NOT IN THE PRACTICE PACK (skipped):', [g for g in PRACTICE.split(',') if g not in known and PRACTICE != 'all'])\n"
             "JOBS += [(g, TWIN, ['--practice', str(PACK)]) for g in names]\n"
             "print('practice games:', names)\n")))
     if gym:

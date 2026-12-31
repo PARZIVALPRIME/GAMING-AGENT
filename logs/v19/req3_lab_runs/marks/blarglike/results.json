@@ -1,0 +1,67 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "blarglike",
+  "minutes": 5.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/marks/blarglike",
+  "agent_env": [],
+  "truth_every": 25,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "blarglike": {
+   "n": 1,
+   "mean": 0.0011098779134295228,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0011098779134295228,
+ "episodes": [
+  {
+   "game": "blarglike",
+   "repeat": 0,
+   "steps": 1499,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1499
+   },
+   "elapsed_s": 300.0,
+   "score": 0.0011098779134295228,
+   "raw_best": 2,
+   "wall_s": 316.0,
+   "speed": 1.0,
+   "best_by_minute": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cadence": {
+    "replies": 1499,
+    "refused": 0,
+    "skipped": 1335,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 11.1,
+   "think_ms_p95": 21.1,
+   "think_ms_max": 51.4,
+   "on_time": 1.0
+  }
+ ]
+}

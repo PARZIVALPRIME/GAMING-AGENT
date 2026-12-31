@@ -1,0 +1,45 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_score_fix, use_tactic_gate, use_xgraph, use_basics, use_simple, use_marks, use_cut_guard, use_menu_code, use_late_code, use_error_decay, use_show_source, use_brief_release, use_brief_words, use_quick_restart, use_calm_guard, use_units_fix, use_wide_gate, use_actor
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['r'] pointer=False aim=False turn=True start=['tap Space'] restart=['tap r'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 1.6s
+[kestrel] simple lane on at 1.8s (tempo None)
+[kestrel] coach: model server is up
+[kestrel] basics: in play at 3.2s (moving)
+[kestrel] basics: 'tap Space' led into play (moving); remembered as the way out of that screen
+[kestrel] simple (1.3s): SCREEN=menu SCORE=? PLAN=tap Enter LOOP=None
+[kestrel] simple (8.4s): SCREEN=playing — Floor 1, Battery 50/50, Nutrients 0. Pla SCORE=? PLAN=tap ArrowDown;  tap ArrowDown;  tap ArrowDown LOOP=None
+[kestrel] watchdog: stuck at 24.0s (tempo None, first play 3.2, start vetoes 0, no-ops 0/6, score None, events ['24s stuck'])
+[kestrel] simple (8.8s): SCREEN=playing — Floor 1, Battery 47/50, Nutrients 1. Pla SCORE=1 PLAN=tap ArrowLeft;  tap ArrowUp LOOP=None
+[kestrel] simple (7.5s): SCREEN=playing — Floor 1, Battery 45/50, Nutrients 1. Pla SCORE=1 PLAN=tap ArrowUp;  tap ArrowLeft LOOP=None
+[kestrel] simple (3.3s): SCREEN=playing — Floor 1, Battery 43/50, Nutrients 2. Pla SCORE=2 PLAN=tap ArrowUp;  tap ArrowLeft;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown LOOP=None
+[kestrel] simple (2.6s): SCREEN=playing — Floor 1, Battery 38/50, Nutrients 2. Pla SCORE=2 PLAN=tap ArrowUp;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowDow LOOP=None
+[kestrel] simple (13.3s): SCREEN=playing — Floor 1, Battery 32/50, Nutrients 3. Pla SCORE=2 PLAN=tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown LOOP=None
+[kestrel] watchdog: stuck at 75.2s (tempo None, first play 3.2, start vetoes 0, no-ops 0/25, score 2.0, events ['24s stuck', '75s stuck'])
+[kestrel] simple (12.2s): SCREEN=playing — Floor 2, Battery 28/50, Nutrients 3. Pla SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowU LOOP=None
+[kestrel] simple (4.6s): SCREEN=playing — Floor 2, Battery 26/50, Nutrients 3. Pla SCORE=2 PLAN=tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowUp;  tap Arro LOOP=None
+[kestrel] simple (15.0s): SCREEN=playing — Floor 2, Battery 20/50, Nutrients 3. Pla SCORE=2 PLAN=tap ArrowRight;  tap ArrowDown;  tap ArrowDown;  tap ArrowLeft;  tap ArrowLeft;  tap Arrow LOOP=None
+[kestrel] simple (6.0s): SCREEN=playing — Floor 2, Battery 14/50, Nutrients 3. Pla SCORE=2 PLAN=tap ArrowDown;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap Ar LOOP=None
+[kestrel] watchdog: stuck at 140.4s (tempo None, first play 3.2, start vetoes 0, no-ops 0/52, score 2.0, events ['24s stuck', '75s stuck', '140s stuck'])
+[kestrel] simple (11.4s): SCREEN=playing — Floor 2, Battery 7/50 (critical), Nutrie SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowDown LOOP=None
+[kestrel] simple (2.5s): SCREEN=playing — Floor 2, Battery 3/50 (critical), Nutrie SCORE=2 PLAN=tap ArrowRight;  tap ArrowDown LOOP=None
+[kestrel] simple (3.7s): SCREEN=playing — Floor 2, Battery 1/50 (critical), Nutrie SCORE=2 PLAN=tap ArrowUp;  tap ArrowUp;  tap ArrowUp;  tap ArrowLeft;  tap ArrowUp LOOP=None
+[kestrel] simple (2.6s): SCREEN=playing — Floor 2, Battery 0/50, Nutrients 1. Bott SCORE=2 PLAN=tap r LOOP=None
+[kestrel] simple (3.1s): SCREEN=playing — Fresh run: Battery 50/50, Nutrients 0, F SCORE=2 PLAN=tap ArrowUp;  tap ArrowUp;  tap ArrowUp;  tap ArrowLeft;  tap ArrowUp;  tap ArrowUp LOOP=None
+[kestrel] simple (2.3s): SCREEN=playing — Floor 1, Battery 44/50, Nutrients 1, run SCORE=2 PLAN=tap ArrowLeft;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight LOOP=None
+[kestrel] simple (3.4s): SCREEN=playing — Floor 1, Battery 45/50, Nutrients 2, Sco SCORE=2 PLAN=tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowDown;  tap ArrowDown;  tap Arr LOOP=None
+[kestrel] watchdog: stuck at 183.0s (tempo None, first play 3.2, start vetoes 0, no-ops 5/78, score 2.0, events ['24s stuck', '75s stuck', '140s stuck', '183s stuck'])
+[kestrel] simple (2.1s): SCREEN=playing — Floor 1, Battery 43/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowDown;  tap ArrowDown;  tap ArrowLeft;  tap ArrowDown;  tap ArrowDown;  tap ArrowL LOOP=None
+[kestrel] simple (3.4s): SCREEN=playing — Floor 1, Battery 37/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowDown;  tap ArrowD LOOP=None
+[kestrel] simple (3.2s): SCREEN=playing — Floor 1, Battery 30/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowLeft;  tap ArrowLeft;  tap ArrowD LOOP=None
+[kestrel] simple (3.5s): SCREEN=playing — Floor 1, Battery 24/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowDown;  tap ArrowDown;  tap ArrowLeft;  tap ArrowL LOOP=None
+[kestrel] simple (3.0s): SCREEN=playing — Floor 2, Battery 17/50, Nutrients 0, run SCORE=2 PLAN=tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowDown;  tap Ar LOOP=None
+[kestrel] simple (6.9s): SCREEN=playing — Floor 2, Battery 7/50 (critical), Nutrie SCORE=2 PLAN=tap ArrowLeft;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowDown;  tap ArrowR LOOP=None
+[kestrel] simple (1.8s): SCREEN=gameover — Floor 2, Battery 0/50; "Mission: SUCCES SCORE=2 PLAN=tap r LOOP=None
+[kestrel] simple (4.0s): SCREEN=playing — Fresh run: Battery 50/50, Nutrients 0, F SCORE=2 PLAN=tap ArrowRight;  tap ArrowDown;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap Ar LOOP=None
+[kestrel] simple (3.1s): SCREEN=playing — Floor 1, Battery 40/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowRight;  tap ArrowUp;  tap ArrowLeft;  tap ArrowDown;  tap ArrowLeft;  tap ArrowLe LOOP=None
+[kestrel] watchdog: stuck at 268.6s (tempo None, first play 3.2, start vetoes 0, no-ops 5/137, score 2.0, events ['75s stuck', '140s stuck', '183s stuck', '269s stuck'])
+[kestrel] simple (3.4s): SCREEN=playing — Floor 1, Battery 35/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap A LOOP=None
+[kestrel] simple (2.7s): SCREEN=playing — Floor 1, Battery 27/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowRight;  tap ArrowRight;  tap ArrowRight;  tap ArrowDown;  tap ArrowRight;  tap Ar LOOP=None
+[kestrel] simple (2.2s): SCREEN=playing — Floor 1, Battery 21/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowUp;  tap ArrowUp;  tap ArrowLeft;  tap ArrowLeft; LOOP=None
+[kestrel] simple (1.8s): SCREEN=playing — Floor 1, Battery 14/50, Nutrients 2, run SCORE=2 PLAN=tap ArrowLeft;  tap ArrowLeft;  tap ArrowDown;  tap ArrowLeft LOOP=None

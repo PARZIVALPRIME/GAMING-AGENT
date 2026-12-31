@@ -5,26 +5,26 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "handoff" / "gga_handoff_v19.zip"
+OUT = ROOT / "handoff" / "zips" / "gga_handoff_v19.zip"
 SKIP_DIRS = {"__pycache__", "_nobrowsers", ".git"}
 SKIP_SUFFIX = (".pyc",)
 SECRET = re.compile(rb"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|KGAT_[A-Za-z0-9]{16,}|"
                     rb"KAGGLE_KEY\s*=\s*\S{8,}|\"key\"\s*:\s*\"[0-9a-f]{32}\"")
 
 ITEMS = [  # (source relative to ROOT, name in zip, glob or None for one file)
-    ("handoff/COWORK_PROMPT_v19.md", "COWORK_PROMPT_v19.md", None),
-    ("handoff/v18_architecture.md", "handoff/v18_architecture.md", None),
-    ("handoff/IDEAS_PROMPT_v18.md", "handoff/IDEAS_PROMPT_v18.md", None),
+    ("handoff/prompts/COWORK_PROMPT_v19.md", "COWORK_PROMPT_v19.md", None),
+    ("handoff/reviews/v18_architecture.md", "handoff/v18_architecture.md", None),
+    ("handoff/prompts/IDEAS_PROMPT_v18.md", "handoff/IDEAS_PROMPT_v18.md", None),
     ("handoff/kaggle_templates", "handoff/kaggle_templates", "*.json"),
-    ("handoff/v16_architecture.md", "handoff/v16_architecture.md", None),
-    ("handoff/v14_ledger_review.md", "handoff/v14_ledger_review.md", None),
-    ("handoff/ARCHITECT_PROMPT_v16.md", "handoff/ARCHITECT_PROMPT_v16.md", None),
-    ("handoff/v151_review.md", "handoff/v151_review.md", None),
-    ("handoff/v15b_audit.md", "handoff/v15b_audit.md", None),
-    ("handoff/v15_review.md", "handoff/v15_review.md", None),
+    ("handoff/reviews/v16_architecture.md", "handoff/v16_architecture.md", None),
+    ("handoff/reviews/v14_ledger_review.md", "handoff/v14_ledger_review.md", None),
+    ("handoff/prompts/ARCHITECT_PROMPT_v16.md", "handoff/ARCHITECT_PROMPT_v16.md", None),
+    ("handoff/reviews/v151_review.md", "handoff/v151_review.md", None),
+    ("handoff/reviews/v15b_audit.md", "handoff/v15b_audit.md", None),
+    ("handoff/reviews/v15_review.md", "handoff/v15_review.md", None),
     ("handoff/benchmark_concentration.py", "handoff/benchmark_concentration.py", None),
     ("README.md", "README.md", None),
-    ("TO_AGENT.md", "TO_AGENT.md", None),
+    ("docs/TO_AGENT.md", "TO_AGENT.md", None),
     ("docs", "docs", "**/*"),
     ("logs", "logs", "**/*"),
     ("kestrel/agent", "kestrel/agent", "**/*"),

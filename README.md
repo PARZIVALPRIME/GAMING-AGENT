@@ -8,10 +8,11 @@ Goal: beat the public leaderboard top score of 0.588. One submission per day.
 |---|---|
 | `submissions/` | Notebooks that were submitted; the number in the name is the public LB score |
 | `drafts/` | Notebooks that were never scored |
-| `experiments/` | Lab notebooks (score the agent on 12 open-source games without a submission), the next candidate, the game pool dataset zip |
-| `logs/` | Kaggle logs of submissions and labs |
-| `docs/` | Competition rules and scoring |
-| `kestrel/` | Agent source (`agent/`), notebook builder, local evaluation tools (`local_eval/`) |
+| `experiments/` | Lab notebooks, base notebooks for tests, `run_requests/` (Kaggle GPU test requests req_N) |
+| `logs/` | Kaggle logs of submissions and labs; `logs/v19/` = v19 GPU tests (reqN.log + reqN_lab_runs/) |
+| `docs/` | Competition rules and scoring, TO_AGENT.md, Forge file list |
+| `handoff/` | Work for outside reviewers: `prompts/`, `reviews/` (their answers and designs), `zips/` (packages, `make_zip.py` writes here), `v19_block1/` (v19 block 1 report and GPU ledger), `kaggle_templates/` |
+| `kestrel/` | Agent source (`agent/`), notebook builder, local evaluation tools (`local_eval/`), checks (`runs/`) |
 | `ref_workbooks/` | Public reference notebooks |
 | `raju_claude/` | Daily updates of the v14/v16 line (one file per day) |
 
@@ -49,5 +50,8 @@ All 10 Kestrel scores: mean 0.352, sd 0.025. A public study of the same design f
 | lab5 | v12: base 0.291, v12b 0.217 (avg 0.254); v11: 0.191, 0.217 (avg 0.204). 2048 0.71 vs 0.42; weak everywhere: flappy, hextris, pacman, T-Rex, A Dark Room, pong (<0.15) |
 | lab6 | v13 full 0.249, no contest 0.216, v13-safe 0.269, v12 0.265 (logs/lab6-v13.log) |
 | lab7 | v15 vs v14, each twice, on 8 kernel-free pool games + 3 sample games blind (experiments/lab7-v15.ipynb): pending |
+| v19 req_1 (GPU) | Final A (simple lane) 0.198 vs v14b 0.212 on 5 games, 5 min |
+| v19 req_2 (CPU) | basics without model 0.097 vs 0.107 on 14 games |
+| v19 req_3 (GPU) | marks (numbered boxes) vs v14b: blarglike 0.001 vs 0.003, klondike 0.000 vs 0.019; then hung on fair_mines (not a practice game; run_eval never exited) until cancelled at ~8 h |
 
 Run-to-run noise: labs 3-5 had arms with identical settings; identical code differs by 0.03-0.07 in pool mean and up to 0.6 on one game.

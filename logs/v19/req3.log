@@ -1,0 +1,185 @@
+[{"stream_name":"stderr","time":4.433209187,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":4.433235597,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":5.010594248,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":5.010613728,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":5.010615458,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":5.010616758,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":5.329322959,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":5.329345529,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":5.329347579,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":5.329348959,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":6.033855183,"data":"Run mode: pre-flight only\n"}
+,{"stream_name":"stdout","time":7.743328934,"data":"generalist-gaming-agent -\u003e /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py\n"}
+,{"stream_name":"stdout","time":7.811266243,"data":"dfranzen/pennyroyal-v253/versions/1 -\u003e /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock\n"}
+,{"stream_name":"stdout","time":7.811278033,"data":"dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.811280653,"data":"dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -\u003e /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json\n"}
+,{"stream_name":"stdout","time":7.811282363,"data":"All 4 inputs are mounted.\n"}
+,{"stream_name":"stdout","time":8.007030403,"data":"rerun=False\n"}
+,{"stream_name":"stdout","time":8.007053333,"data":"wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253\n"}
+,{"stream_name":"stdout","time":8.007055273,"data":"flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1\n"}
+,{"stream_name":"stdout","time":8.007056733,"data":"draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1\n"}
+,{"stream_name":"stdout","time":10.370918206,"data":"common setup done at 3s\n"}
+,{"stream_name":"stdout","time":10.593124385,"data":"server interpreter: /usr/bin/python3.12 (3, 12, True)\n"}
+,{"stream_name":"stdout","time":10.593151485,"data":"Precaching: Started...\n"}
+,{"stream_name":"stdout","time":14.406190763,"data":"Precaching: loaded 211 files (6.70 GB) in 3.67 seconds.\n"}
+,{"stream_name":"stdout","time":14.406209223,"data":"\n"}
+,{"stream_name":"stdout","time":14.406211043,"data":"=== installing Pennyroyal (offline) ===\n"}
+,{"stream_name":"stdout","time":14.406212473,"data":"$ /tmp/sgl-intel/bin/uv venv --python /usr/bin/python3.12 /tmp/sgl-intel/venv\n"}
+,{"stream_name":"stdout","time":14.639272183,"data":"$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels -r /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock\n"}
+,{"stream_name":"stdout","time":17.205146086,"data":"$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels --reinstall --no-deps /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels/sglang-0.5.19+gd00d88efc8d6-cp312-cp312-linux_x86_64.whl\n"}
+,{"stream_name":"stdout","time":17.205165656,"data":"$ /tmp/sgl-intel/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc --version\n"}
+,{"stream_name":"stdout","time":17.205167626,"data":"nvcc: NVIDIA (R) Cuda compiler driver\n"}
+,{"stream_name":"stdout","time":17.205168906,"data":"Copyright (c) 2005-2025 NVIDIA Corporation\n"}
+,{"stream_name":"stdout","time":17.205169956,"data":"Built on Wed_Aug_20_01:58:59_PM_PDT_2025\n"}
+,{"stream_name":"stdout","time":17.205171026,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
+,{"stream_name":"stdout","time":17.205172046,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
+,{"stream_name":"stdout","time":17.205173116,"data":"Host compiler: g++-13\n"}
+,{"stream_name":"stdout","time":17.205174186,"data":"$ /tmp/sgl-intel/venv/bin/python -c 'import sglang, torch; print('\"'\"'sglang'\"'\"', sglang.__version__, '\"'\"'| torch'\"'\"', torch.__version__); assert torch.cuda.is_available(), '\"'\"'CUDA unavailable'\"'\"'; print('\"'\"'GPU:'\"'\"', torch.cuda.get_device_name(0), '\"'\"'capability:'\"'\"', torch.cuda.get_device_capability(0))'\n"}
+,{"stream_name":"stdout","time":56.773757739,"data":"sglang 0.5.19+gd00d88efc8d6 | torch 2.13.0+cu130\n"}
+,{"stream_name":"stdout","time":56.773775209,"data":"GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition capability: (12, 0)\n"}
+,{"stream_name":"stdout","time":56.954722828,"data":"Target: /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 | shards: 38 | PLE dtype: checkpoint default (typically BF16)\n"}
+,{"stream_name":"stdout","time":56.954737418,"data":"Draft source: /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1\n"}
+,{"stream_name":"stdout","time":56.954739968,"data":"SGLang draft view: /tmp/sgl-intel/draft-view-746747f37bf36968 (2 linked weight shards)\n"}
+,{"stream_name":"stdout","time":56.954741698,"data":"\n"}
+,{"stream_name":"stdout","time":56.954744788,"data":"/tmp/sgl-intel/venv/bin/sglang serve --model-path /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 --load-format safetensors --model-loader-extra-config '{\"enable_multithread_load\":false}' --served-model-name flashnext --host 127.0.0.1 --port 8001 --tensor-parallel-size 1 --dtype bfloat16 --quantization auto-round --kv-cache-dtype fp8_e4m3 --mem-fraction-static 0.94 --context-length 65536 --page-size 64 --max-running-requests 3 --chunked-prefill-size 8192 --max-prefill-tokens 16384 --cuda-graph-max-bs-decode 3 --cuda-graph-bs-decode 1 2 3 --mamba-ssm-dtype bfloat16 --max-mamba-cache-size 24 --mamba-radix-cache-strategy extra_buffer --mamba-track-interval 64 --mamba-backend flashinfer --linear-attn-decode-backend flashinfer --linear-attn-prefill-backend flashinfer --moe-runner-backend auto --ple-offload-embedding --trust-remote-code --mm-feature-transport cpu --image-processor-backend pil --reasoning-parser qwen3 --tool-call-parser qwen3_coder --default-chat-template-kwargs '{\"preserve_thinking\":true}' --watchdog-timeout 1800 --schedule-policy lpm --warmups structured_output --enable-cache-report --enable-metrics --enable-request-time-stats-logging --weight-loader-prefetch-checkpoints --weight-loader-drop-cache-after-load --chat-template /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/chat_template.jinja --gdn-mtp-cache-mode none --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --speculative-draft-model-path /tmp/sgl-intel/draft-view-746747f37bf36968 --speculative-draft-model-quantization compressed-tensors --speculative-moe-runner-backend auto --speculative-draft-kv-cache-dtype fp8_e4m3 --speculative-accept-threshold-single 1.0 --speculative-accept-threshold-acc 1.0 --speculative-token-map /kaggle/input/datasets/dfranzen/pennyroyal-v253/hot_tokens_64k.pt\n"}
+,{"stream_name":"stdout","time":56.954755688,"data":"\n"}
+,{"stream_name":"stdout","time":56.954756858,"data":"Precaching: Started...\n"}
+,{"stream_name":"stdout","time":56.954758028,"data":"SGLang pid 751 -\u003e /kaggle/working/serve.log (launched at 49s)\n"}
+,{"stream_name":"stdout","time":57.053095733,"data":"{\"use_starter\": true, \"use_explorer\": true, \"use_brief_binding\": true, \"use_llm\": true, \"use_kernels\": true, \"use_code\": true, \"use_turn_mode\": true, \"use_fast_turns\": false, \"use_turn_recovery\": false, \"use_live_review\": false, \"use_v6_scoring\": false, \"use_menu_stack\": true, \"use_unstick\": true, \"use_jump_kernel\": true, \"use_blocks_kernel\": true, \"use_ctl_hold\": true, \"use_merge_deep\": true, \"use_kernel_stick\": true, \"use_paddle_kernel\": true, \"use_score_fix\": true, \"use_tactic_gate\": true, \"use_score_sensor\": false, \"use_epoch_bandit\": false, \"use_card\": false, \"use_looks\": false, \"use_skills\": false, \"use_code_gate\": false, \"use_judge\": false, \"use_judge_fix2\": false, \"use_move_queue\": false, \"use_nav\": false, \"use_tournament\": true, \"use_lead\": true, \"use_solvers\": true, \"use_actor\": true, \"use_soft_sandbox\": true, \"use_lenient_code\": true, \"use_reject_feedback\": true, \"use_path_guard\": true, \"use_tracker_fixes\": true, \"use_attempt_tournament\": true, \"use_free_code_prompt\": false, \"use_compound_agency\": false, \"use_probe_pulses\": false, \"use_colour_lock\": false, \"play_published\": true}\n"}
+,{"stream_name":"stdout","time":57.070915264,"data":"Writing /kaggle/working/kestrel/__init__.py\n"}
+,{"stream_name":"stdout","time":57.090064095,"data":"Writing /kaggle/working/kestrel/cfg.py\n"}
+,{"stream_name":"stdout","time":57.108386166,"data":"Writing /kaggle/working/kestrel/vis.py\n"}
+,{"stream_name":"stdout","time":57.127327317,"data":"Writing /kaggle/working/kestrel/looks.py\n"}
+,{"stream_name":"stdout","time":57.144745718,"data":"Writing /kaggle/working/kestrel/brief.py\n"}
+,{"stream_name":"stdout","time":57.160923939,"data":"Writing /kaggle/working/kestrel/act.py\n"}
+,{"stream_name":"stdout","time":57.176467789,"data":"Writing /kaggle/working/kestrel/merge.py\n"}
+,{"stream_name":"stdout","time":57.210699341,"data":"Writing /kaggle/working/kestrel/kernels.py\n"}
+,{"stream_name":"stdout","time":57.228051792,"data":"Writing /kaggle/working/kestrel/nav.py\n"}
+,{"stream_name":"stdout","time":57.244048773,"data":"Writing /kaggle/working/kestrel/turnq.py\n"}
+,{"stream_name":"stdout","time":57.261179854,"data":"Writing /kaggle/working/kestrel/xgraph.py\n"}
+,{"stream_name":"stdout","time":57.276737794,"data":"Writing /kaggle/working/kestrel/wm.py\n"}
+,{"stream_name":"stdout","time":57.297205945,"data":"Writing /kaggle/working/kestrel/coach.py\n"}
+,{"stream_name":"stdout","time":57.313564996,"data":"Writing /kaggle/working/kestrel/card.py\n"}
+,{"stream_name":"stdout","time":57.330136977,"data":"Writing /kaggle/working/kestrel/judge.py\n"}
+,{"stream_name":"stdout","time":57.347889838,"data":"Writing /kaggle/working/kestrel/ledger.py\n"}
+,{"stream_name":"stdout","time":57.364979939,"data":"Writing /kaggle/working/kestrel/basics.py\n"}
+,{"stream_name":"stdout","time":57.380918489,"data":"Writing /kaggle/working/kestrel/marks.py\n"}
+,{"stream_name":"stdout","time":57.39777887,"data":"Writing /kaggle/working/kestrel/simple.py\n"}
+,{"stream_name":"stdout","time":57.433366642,"data":"Writing /kaggle/working/kestrel/core.py\n"}
+,{"stream_name":"stdout","time":57.475948054,"data":"Writing /kaggle/working/solvers/__init__.py\n"}
+,{"stream_name":"stdout","time":57.491402115,"data":"Writing /kaggle/working/solvers/dispatch.py\n"}
+,{"stream_name":"stdout","time":57.506680596,"data":"Writing /kaggle/working/solvers/generic.py\n"}
+,{"stream_name":"stdout","time":57.524720207,"data":"Writing /kaggle/working/solvers/asteroid_capitalist.py\n"}
+,{"stream_name":"stdout","time":57.542210187,"data":"Writing /kaggle/working/solvers/blarglike.py\n"}
+,{"stream_name":"stdout","time":57.560481588,"data":"Writing /kaggle/working/solvers/cavebots.py\n"}
+,{"stream_name":"stdout","time":57.578645729,"data":"Writing /kaggle/working/solvers/off_line.py\n"}
+,{"stream_name":"stdout","time":57.59400677,"data":"Writing /kaggle/working/agent.py\n"}
+,{"stream_name":"stdout","time":57.631205692,"data":"lab tools written; agents: {'base': '/kaggle/working/agent.py', 'marks': '/kaggle/working/agent.py'} settings: {'marks': 'use_basics=true,use_xgraph=true,use_simple=true,use_cut_guard=true,simple_slow=false,use_marks=true'}\n"}
+,{"stream_name":"stdout","time":66.175922266,"data":"pool sources: /kaggle/working/pool_src_none\n"}
+,{"stream_name":"stdout","time":66.175940356,"data":"pool built at /kaggle/working/pool: blarglike\n"}
+,{"stream_name":"stdout","time":71.938825132,"data":"practice games: ['klondike', 'fair_mines', 'g2048', 'canvas_td', 'a_dark_room']\n"}
+,{"stream_name":"stdout","time":443.799320065,"data":"Precaching: loaded 62 files (185.40 GB) in 386.60 seconds.\n"}
+,{"stream_name":"stdout","time":443.801989555,"data":"\n"}
+,{"stream_name":"stdout","time":633.992454576,"data":"model healthy after 626s from notebook start\n"}
+,{"stream_name":"stdout","time":635.358691814,"data":"agent loaded in 0.9s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":635.559710814,"data":"agent loaded in 0.9s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":956.167432724,"data":"blarglike              r0 score= 0.003 raw=4 steps=1499 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":956.171646094,"data":"\n"}
+,{"stream_name":"stdout","time":956.171655204,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":956.171657344,"data":"  blarglike              0.003\n"}
+,{"stream_name":"stdout","time":956.171668074,"data":"mean over the 1 scored games: 0.0033\n"}
+,{"stream_name":"stdout","time":956.171669834,"data":"results: /kaggle/working/lab_runs/base/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":956.210551342,"data":"blarglike              r0 score= 0.003 raw=4 steps=1499 refused=0 on_time=100% p50=10ms p95=12ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":956.210568352,"data":"\n"}
+,{"stream_name":"stdout","time":956.210570352,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":956.210572092,"data":"  blarglike              0.003\n"}
+,{"stream_name":"stdout","time":956.210573482,"data":"mean over the 1 scored games: 0.0033\n"}
+,{"stream_name":"stdout","time":956.210574732,"data":"results: /kaggle/working/lab_runs/base/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":956.210576082,"data":"===== blarglike base: score 0.003329633740288568 | coach replies 31, p50 6.2s\n"}
+,{"stream_name":"stdout","time":956.461246962,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":956.662650984,"data":"agent loaded in 0.2s; local readers: ['asteroid_capitalist', 'blarglike', 'off_line']; blind=True\n"}
+,{"stream_name":"stdout","time":1272.452402988,"data":"blarglike              r0 score= 0.001 raw=2 steps=1499 refused=0 on_time=100% p50=11ms p95=21ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1272.458639548,"data":"\n"}
+,{"stream_name":"stdout","time":1272.458649618,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1272.458651848,"data":"  blarglike              0.001\n"}
+,{"stream_name":"stdout","time":1272.458653538,"data":"mean over the 1 scored games: 0.0011\n"}
+,{"stream_name":"stdout","time":1272.458655018,"data":"results: /kaggle/working/lab_runs/marks/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":1272.493158697,"data":"blarglike              r0 score= 0.001 raw=2 steps=1499 refused=0 on_time=100% p50=11ms p95=21ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1272.493175267,"data":"\n"}
+,{"stream_name":"stdout","time":1272.493177337,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1272.493179047,"data":"  blarglike              0.001\n"}
+,{"stream_name":"stdout","time":1272.493180717,"data":"mean over the 1 scored games: 0.0011\n"}
+,{"stream_name":"stdout","time":1272.493182027,"data":"results: /kaggle/working/lab_runs/marks/blarglike/results.json\n"}
+,{"stream_name":"stdout","time":1272.493183347,"data":"===== blarglike marks: score 0.0011098779134295228 | coach replies 0, p50 nans\n"}
+,{"stream_name":"stderr","time":1272.944755269,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1272.944759369,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stdout","time":1273.145535275,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1273.145898035,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":1273.145902095,"data":"\n"}
+,{"stream_name":"stderr","time":1273.145903505,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1588.815724561,"data":"klondike               r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=4ms p95=7ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1588.821304511,"data":"\n"}
+,{"stream_name":"stdout","time":1588.821308311,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1588.821310141,"data":"  klondike               0.000\n"}
+,{"stream_name":"stdout","time":1588.821311701,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":1588.821313101,"data":"results: /kaggle/working/lab_runs/marks/klondike/results.json\n"}
+,{"stream_name":"stdout","time":1588.853196891,"data":"klondike               r0 score= 0.000 raw=0 steps=1499 refused=0 on_time=100% p50=4ms p95=7ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1588.853206491,"data":"\n"}
+,{"stream_name":"stdout","time":1588.853208751,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1588.853210481,"data":"  klondike               0.000\n"}
+,{"stream_name":"stdout","time":1588.853211971,"data":"mean over the 1 scored games: 0.0000\n"}
+,{"stream_name":"stdout","time":1588.853213421,"data":"results: /kaggle/working/lab_runs/marks/klondike/results.json\n"}
+,{"stream_name":"stdout","time":1588.853214991,"data":"===== klondike marks: score 0.0 | coach replies 0, p50 nans\n"}
+,{"stream_name":"stdout","time":1589.058787588,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1589.059018408,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1589.262918464,"data":"agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1589.263248634,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stderr","time":1589.263250724,"data":"\n"}
+,{"stream_name":"stderr","time":1589.263252044,"data":"klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. \n"}
+,{"stream_name":"stdout","time":1904.918806427,"data":"klondike               r0 score= 0.019 raw=1 steps=1499 refused=0 on_time=100% p50=4ms p95=6ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1904.924262277,"data":"\n"}
+,{"stream_name":"stdout","time":1904.924273407,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1904.924275457,"data":"  klondike               0.019\n"}
+,{"stream_name":"stdout","time":1904.924277047,"data":"mean over the 1 scored games: 0.0192\n"}
+,{"stream_name":"stdout","time":1904.924278537,"data":"results: /kaggle/working/lab_runs/base/klondike/results.json\n"}
+,{"stream_name":"stdout","time":1904.956032676,"data":"klondike               r0 score= 0.019 raw=1 steps=1499 refused=0 on_time=100% p50=4ms p95=6ms speed=1.0 ok\n"}
+,{"stream_name":"stdout","time":1904.956051666,"data":"\n"}
+,{"stream_name":"stdout","time":1904.956053806,"data":"per game (mean over repeats; sd):\n"}
+,{"stream_name":"stdout","time":1904.956055486,"data":"  klondike               0.019\n"}
+,{"stream_name":"stdout","time":1904.956056886,"data":"mean over the 1 scored games: 0.0192\n"}
+,{"stream_name":"stdout","time":1904.956058146,"data":"results: /kaggle/working/lab_runs/base/klondike/results.json\n"}
+,{"stream_name":"stdout","time":1904.956059506,"data":"===== klondike base: score 0.019230769230769232 | coach replies 40, p50 4.7s\n"}
+,{"stream_name":"stdout","time":1905.204567503,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1905.205849983,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":1905.206090643,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 257, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":1905.206093933,"data":"    main()\n"}
+,{"stream_name":"stderr","time":1905.206095103,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":1905.206096173,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 147, in main\n"}
+,{"stream_name":"stderr","time":1905.206097353,"data":"    game = Game(game_id)\n"}
+,{"stream_name":"stderr","time":1905.206098433,"data":"  File \"/tmp/gga_practice_root/gga/game.py\", line 136, in __init__\n"}
+,{"stream_name":"stderr","time":1905.206099563,"data":"    raise ValueError(error)\n"}
+,{"stream_name":"stderr","time":1905.206100603,"data":"ValueError: unknown game 'fair_mines'; did you mean off_line?\n"}
+,{"stream_name":"stderr","time":1905.206101733,"data":"game ids: a_dark_room, asteroid_capitalist, black_hole_square, blarglike, bounce_back, canvas_cruiser, canvas_td, cavebots, elematter, g2048, klondike, off_line, progress_knight, pulsegrid, puttlab, radius_raid, space_huggers, zero_volt_x\n"}
+,{"stream_name":"stdout","time":1905.40592896,"data":"agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True\n"}
+,{"stream_name":"stderr","time":1905.40688411,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":1905.40688822,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 257, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":1905.40689017,"data":"    main()\n"}
+,{"stream_name":"stderr","time":1905.40689152,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":1905.40689251,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 147, in main\n"}
+,{"stream_name":"stderr","time":1905.40689379,"data":"    game = Game(game_id)\n"}
+,{"stream_name":"stderr","time":1905.40689483,"data":"  File \"/tmp/gga_practice_root/gga/game.py\", line 136, in __init__\n"}
+,{"stream_name":"stderr","time":1905.40689593,"data":"    raise ValueError(error)\n"}
+,{"stream_name":"stderr","time":1905.40689694,"data":"ValueError: unknown game 'fair_mines'; did you mean off_line?\n"}
+,{"stream_name":"stderr","time":1905.40689833,"data":"game ids: a_dark_room, asteroid_capitalist, black_hole_square, blarglike, bounce_back, canvas_cruiser, canvas_td, cavebots, elematter, g2048, klondike, off_line, progress_knight, pulsegrid, puttlab, radius_raid, space_huggers, zero_volt_x\n"}
+,{"stream_name":"stderr","time":1905.40689985,"data":"\n"}
+,{"stream_name":"stderr","time":1905.40690106,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":1905.40690217,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 257, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":1905.40690347,"data":"    main()\n"}
+,{"stream_name":"stderr","time":1905.40690444,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":1905.4069055,"data":"  File \"/kaggle/working/lab/run_eval.py\", line 147, in main\n"}
+,{"stream_name":"stderr","time":1905.40690686,"data":"    game = Game(game_id)\n"}
+,{"stream_name":"stderr","time":1905.40690793,"data":"  File \"/tmp/gga_practice_root/gga/game.py\", line 136, in __init__\n"}
+,{"stream_name":"stderr","time":1905.406909,"data":"    raise ValueError(error)\n"}
+,{"stream_name":"stderr","time":1905.40691511,"data":"ValueError: unknown game 'fair_mines'; did you mean off_line?\n"}
+,{"stream_name":"stderr","time":1905.4069164,"data":"game ids: a_dark_room, asteroid_capitalist, black_hole_square, blarglike, bounce_back, canvas_cruiser, canvas_td, cavebots, elematter, g2048, klondike, off_line, progress_knight, pulsegrid, puttlab, radius_raid, space_huggers, zero_volt_x\n"}
+]

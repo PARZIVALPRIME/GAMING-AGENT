@@ -4,7 +4,7 @@
     python local_eval/make_request.py --n 1 --base ../experiments/v19_base.ipynb --request-md REQ1.md \
         [--cpu] -- <make_lab.py arguments after --base/--out>
 
-Writes run_requests/req_<n>/{gga-req-<n>.ipynb, kernel-metadata.json, REQUEST.md} and run_requests/req_<n>.zip.
+Writes experiments/run_requests/req_<n>/{gga-req-<n>.ipynb, kernel-metadata.json, REQUEST.md} and experiments/run_requests/req_<n>.zip.
 Checks: every code cell of the lab notebook parses (magics outside %%writefile are refused), REQUEST.md is at most
 15 lines, kernel-metadata.json has no byte-order mark.
 """
@@ -46,7 +46,7 @@ def main():
     ap.add_argument("lab_args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     lab_args = [x for x in a.lab_args if x != "--"]
-    out = ROOT / "run_requests" / f"req_{a.n}"
+    out = ROOT / "experiments" / "run_requests" / f"req_{a.n}"
     out.mkdir(parents=True, exist_ok=True)
     nb = out / f"gga-req-{a.n}.ipynb"
     cmd = [sys.executable, str(HERE / "make_lab.py"), "--base", a.base, "--out", str(nb)] + lab_args + (
@@ -63,7 +63,7 @@ def main():
     assert len(md) <= 15, f"REQUEST.md has {len(md)} lines (max 15)"
     (out / "REQUEST.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     assert not (out / "kernel-metadata.json").read_bytes().startswith(b"\xef\xbb\xbf")
-    z = ROOT / "run_requests" / f"req_{a.n}.zip"
+    z = ROOT / "experiments" / "run_requests" / f"req_{a.n}.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in sorted(out.iterdir()):
             zf.write(p, f"req_{a.n}/{p.name}")
