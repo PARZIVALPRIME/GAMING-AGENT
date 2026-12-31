@@ -1,0 +1,38 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] === game 1: 1600x1000 | move={} action=['Enter', 'Escape', '1'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (3.1s, age 3.2s, first look): STATE=menu MODE=live SCORE=0 ACT=click 118 142 KERNEL=none CODE=none
+[kestrel] coach: model server is up
+[kestrel] actor (0.43s, 1 used, 0 errors): click 16 127; click 16 127; click 16 127; click 16 127; click 16 127; click 16 127
+[kestrel] coach (13.9s, age 12.0s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1; click 250 210; tap 1; click 650 210; tap Enter KERNEL=none CODE=none
+[kestrel] actor (0.44s, 26 used, 0 errors): click 65 925; click 700 210; click 750 210; click 800 210; click 850 210
+[kestrel] coach (18.6s, age 16.0s, routine): STATE=playing MODE=live SCORE=0 ACT=click 70 925; click 250 200; click 70 925; click 450 200; click 70 925 KERNEL=none CODE=none
+[kestrel] coach (10.8s, age 9.4s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 1500; tap 1; click 250 210; wait 300; tap 1; click 450 210 KERNEL=none CODE=none
+[kestrel] coach (12.5s, age 10.8s, routine): STATE=playing MODE=live SCORE=? ACT=wait 2000; click 65 925; click 250 210; wait 800; click 65 925; click  KERNEL=none CODE=none
+[kestrel] coach (5.4s, age 4.6s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 250 210; wait 1000; click 65 925; click 615 210; w KERNEL=none CODE=none
+[kestrel] coach (11.1s, age 9.8s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 210; wait 700; click 65 925; click 150 210; wa KERNEL=none CODE=none
+[kestrel] coach (4.3s, age 3.8s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 210; wait 400; click 65 925; click 150 210; wa KERNEL=none CODE=none
+[kestrel] coach (6.9s, age 6.6s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 350; wait 400; click 65 925; click 550 350; wa KERNEL=none CODE=none
+[kestrel] coach (6.2s, age 6.2s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 250 400; wait 300; click 65 925; click 450 400; wa KERNEL=none CODE=none
+[kestrel] actor (0.48s, 51 used, 0 errors): click 65 925; click 350 350; wait 400; click 65 925; click 550 350; wait 400
+[kestrel] coach (6.5s, age 6.6s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 250 460; wait 300; click 65 925; click 450 460; wa KERNEL=none CODE=none
+[kestrel] coach (6.7s, age 6.4s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 250 580; wait 250; click 65 925; click 450 580; wa KERNEL=none CODE=none
+[kestrel] coach (6.5s, age 6.6s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 250 580; wait 200; click 65 925; click 450 580; wa KERNEL=none CODE=none
+[kestrel] coach (5.7s, age 5.8s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 500; wait 200; click 65 925; click 550 500; wa KERNEL=none CODE=none
+[kestrel] coach (4.2s, age 4.4s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 460; wait 180; click 65 925; click 550 460; wa KERNEL=none CODE=none
+[kestrel] coach (4.2s, age 4.4s, routine): STATE=playing MODE=live SCORE=? ACT=click 65 925; click 350 460; wait 150; click 65 925; click 450 460; wa KERNEL=none CODE=none
+[kestrel] coach (2.6s, age 2.6s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 250; tap Enter; wait 250; tap Enter; wait 250; tap Ent KERNEL=none CODE=none
+[kestrel] actor (0.45s, 76 used, 0 errors): tap Enter; wait 250; tap Enter; wait 250; tap Enter; wait 250; tap Enter; wait 250; tap En
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (2.9s, age 3.0s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=? ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] attempt 6: 152.8 s, the longest so far
+[kestrel] attempt 6: 152.8 s, played by none
+[kestrel] coach (4.9s, age 5.0s, routine): STATE=playing MODE=live SCORE=? ACT=tap 4; click 690 214; tap Enter; wait 200; tap Enter; wait 200; tap En KERNEL=none CODE=none
+[kestrel] coach (4.3s, age 4.0s, routine): STATE=menu MODE=live SCORE=229 ACT=click 118 140; wait 300; tap =; tap Enter; wait 200; tap Enter; wait 2 KERNEL=none CODE=none
+[kestrel] coach (4.2s, age 3.8s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=tap 1; click 200 200; tap Enter; wait 200; tap Enter; wait 200; tap En KERNEL=none CODE=none
+[kestrel] coach (2.4s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.2s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none
+[kestrel] coach (1.9s, age 1.8s, routine): STATE=playing MODE=live SCORE=0 ACT=tap Enter; wait 200; tap Enter; wait 200; tap Enter; wait 200; tap Ent KERNEL=none CODE=none

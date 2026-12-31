@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent_off/agent.py",
+  "games": "klondike",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/off/klondike",
+  "agent_env": [],
+  "truth_every": 0,
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "klondike": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0,
+ "episodes": [
+  {
+   "game": "klondike",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.0,
+   "raw_best": 0,
+   "wall_s": 195.7,
+   "speed": 1.0,
+   "best_by_minute": [
+    0,
+    0,
+    0
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 873,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 3.8,
+   "think_ms_p95": 5.6,
+   "think_ms_max": 25.5,
+   "on_time": 1.0
+  }
+ ]
+}

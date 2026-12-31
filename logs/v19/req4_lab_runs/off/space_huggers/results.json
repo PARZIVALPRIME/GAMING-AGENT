@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent_off/agent.py",
+  "games": "space_huggers",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/off/space_huggers",
+  "agent_env": [],
+  "truth_every": 0,
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.1,
+ "summary": {
+  "space_huggers": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0,
+ "episodes": [
+  {
+   "game": "space_huggers",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.0,
+   "raw_best": 100,
+   "wall_s": 196.4,
+   "speed": 1.0,
+   "best_by_minute": [
+    100,
+    100,
+    100
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 662,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 30.9,
+   "think_ms_p95": 36.5,
+   "think_ms_max": 74.0,
+   "on_time": 1.0
+  }
+ ]
+}

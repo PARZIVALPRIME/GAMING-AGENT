@@ -1,0 +1,32 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Enter' left the screen (change 1.00) at 5.2s
+[kestrel] coach: model server is up
+[kestrel] actor (0.37s, 1 used, 0 errors): click 575 300
+[kestrel] attempt 5: 7.0 s, the longest so far
+[kestrel] attempt 5: 7.0 s, played by none
+[kestrel] start: 'tap Enter' no longer leaves that screen; forgotten
+[kestrel] coach (24.1s, age 23.8s, first look): STATE=playing MODE=live SCORE=1 (wave 1/20) ACT=click 940 30; click 587 650 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (30.1s, age 30.2s, routine): STATE=playing MODE=live SCORE=2 ACT=click 537 616 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.8s, age 13.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 950 28; click 902 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (28.3s, age 27.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 950 28; click 903 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.6s, age 10.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 930 28; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.5s, age 7.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 930 28; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (5.6s, age 5.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 287 719; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (5.4s, age 5.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 560 25; click 890 966; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=playing MODE=live SCORE=2 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.9s, age 5.0s, routine): STATE=playing MODE=live SCORE=5 ACT=click 267 358; click 560 25; click 890 966; click 560 25; click 890 96 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.8s, age 4.0s, screen frozen): STATE=playing MODE=live SCORE=5 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=20 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=keep

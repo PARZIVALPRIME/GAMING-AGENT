@@ -1,0 +1,65 @@
+{
+ "args": {
+  "harness": "/tmp/gga_practice_root",
+  "agent": "/kaggle/working/agent.py",
+  "games": "progress_knight",
+  "minutes": 3.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": null,
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/progress_knight",
+  "agent_env": [],
+  "truth_every": 0,
+  "practice": "/kaggle/input/datasets/teddybrown414/gga-practice-pack"
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "progress_knight": {
+   "n": 1,
+   "mean": 0.06,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.06,
+ "episodes": [
+  {
+   "game": "progress_knight",
+   "repeat": 0,
+   "steps": 899,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 899
+   },
+   "elapsed_s": 180.0,
+   "score": 0.06,
+   "raw_best": 24,
+   "wall_s": 199.2,
+   "speed": 0.983,
+   "best_by_minute": [
+    17,
+    19,
+    24
+   ],
+   "cadence": {
+    "replies": 899,
+    "refused": 0,
+    "skipped": 846,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 2.9,
+   "think_ms_p95": 7.7,
+   "think_ms_max": 17.9,
+   "on_time": 1.0
+  }
+ ]
+}

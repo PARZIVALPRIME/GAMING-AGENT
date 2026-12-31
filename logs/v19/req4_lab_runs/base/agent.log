@@ -1,0 +1,275 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Enter'] pointer=True aim=True turn=False start=['@button', 'click 500 500'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] coach (25.4s, age 25.4s, first look): STATE=playing MODE=live SCORE=0 ACT=move 500 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (12.5s, age 12.6s, routine): STATE=playing MODE=live SCORE=35 ACT=move 500 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.6s, age 10.8s, routine): STATE=playing MODE=live SCORE=70 ACT=move 500 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.9s, age 14.0s, routine): STATE=playing MODE=live SCORE=90 ACT=move 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.5s, age 19.6s, routine): STATE=playing MODE=live SCORE=135 ACT=move 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.2s, age 11.4s, routine): STATE=playing MODE=live SCORE=185 ACT=move 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.3s, age 10.4s, routine): STATE=playing MODE=live SCORE=240 ACT=move 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.3s, age 19.4s, routine): STATE=playing MODE=live SCORE=260 ACT=move 500 450 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.5s, age 4.6s, screen frozen): STATE=gameover MODE=live SCORE=275 ACT=click 500 700 KERNEL=none CODE=none
+[kestrel] coach (6.2s, age 6.2s, screen frozen): STATE=gameover MODE=live SCORE=275 ACT=click 500 700 KERNEL=none CODE=none
+[kestrel] coach (3.2s, age 3.2s, routine): STATE=playing MODE=live SCORE=10 (best 275) ACT=move 561 383 KERNEL=none CODE=keep
+[kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=45 (best 275) ACT=move 406 309 KERNEL=none CODE=keep
+[kestrel] tournament: back to the better controller (82.7/min vs -268.7/min)
+[kestrel] controller: code
+[kestrel] coach (3.3s, age 3.4s, routine): STATE=playing MODE=live SCORE=90 (best 275 — already banked) ACT=hold d+w+Mouse 615 772 KERNEL=none CODE=keep
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=True aim=False turn=False start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.33s, 1 used, 0 errors): hold ArrowLeft 800
+[kestrel] coach (18.8s, age 19.0s, first look): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned; flag: learned
+[kestrel] controller: code
+[kestrel] coach (6.6s, age 6.8s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.5s, age 6.6s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned; flag: learned
+[kestrel] controller: code
+[kestrel] coach (5.6s, age 5.8s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (8.3s, age 8.4s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+ArrowUp+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (7.1s, age 7.2s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+ArrowUp+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned; flag: learned
+[kestrel] controller: code
+[kestrel] coach (8.2s, age 8.2s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (5.9s, age 6.0s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (6.1s, age 6.2s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+ArrowUp+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (14.8s, age 15.0s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowLeft+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=gameover MODE=live SCORE=100 ACT=tap Enter; tap Space KERNEL=none CODE=yes
+[kestrel] coach (6.0s, age 6.0s, routine): STATE=menu MODE=live SCORE=100 ACT=tap Space; hold ArrowRight+Z KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] coach (5.2s, age 5.4s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z; tap C; tap C KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Z; tap C; tap C KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=['Enter', 'Escape', '1'] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach (3.8s, age 3.8s, first look): STATE=menu MODE=live SCORE=? ACT=click 118 142 KERNEL=none CODE=none
+[kestrel] coach: model server is up
+[kestrel] actor (0.85s, 1 used, 0 errors): click 118 142; click 118 142; click 118 142; click 118 142; click 118 142; click 118 142
+[kestrel] coach (16.9s, age 14.6s, routine): STATE=playing MODE=live SCORE=0 ACT=tap 1; click 150 240; tap 1; click 300 240; tap =; tap Enter KERNEL=none CODE=none
+[kestrel] objects: laser_btn: learned; cash: learned
+[kestrel] actor (0.37s, 26 used, 0 errors): press 1; click 250 240; press 1; click 350 240; press =; press Enter
+[kestrel] coach (24.3s, age 22.2s, routine): STATE=playing MODE=live SCORE=? ACT=tap =; tap 1; click 400 170 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.0s, age 19.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 500 240; tap 1; click 500 450; click 350 240; click 70 92 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (18.1s, age 18.2s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 250 250; tap 1; click 450 250; tap 1; click 650 250 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.4s, age 11.6s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 45 975; wait 400; click 118 142; wait 400; tap = KERNEL=none CODE=yes
+[kestrel] coach (19.6s, age 19.6s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 40 972; wait 700; click 966 972; wait 700; click 118 142; wait 7 KERNEL=none CODE=yes
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (8.4s, age 8.6s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 40 972; wait 600; click 966 970; wait 600; click 118 142; wait 7 KERNEL=none CODE=yes
+[kestrel] coach (10.3s, age 10.4s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 500 500; wait 200; click 966 955; wait 600; click 40 970; wait 6 KERNEL=none CODE=yes
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (6.4s, age 6.6s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 48 971; wait 500; click 964 968; wait 500; click 964 940; wait 5 KERNEL=none CODE=none
+[kestrel] coach (9.6s, age 9.8s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 30 971; wait 300; click 50 971; wait 300; click 70 971; wait 300 KERNEL=none CODE=yes
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (7.2s, age 7.2s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 45 962; wait 250; click 25 962; wait 250; click 65 962; wait 250 KERNEL=none CODE=none
+[kestrel] coach (4.3s, age 4.4s, screen frozen): STATE=gameover MODE=live SCORE=179 ACT=click 69 954; wait 400; click 69 954; wait 400; click 959 941; wait 40 KERNEL=none CODE=none
+[kestrel] objects: playagain: learned; reset: learned
+[kestrel] coach (4.2s, age 4.4s, screen frozen): STATE=menu MODE=live SCORE=179 ACT=click 118 142; wait 500; tap =; wait 200; tap 1; click 300 240; tap 1; KERNEL=none CODE=yes
+[kestrel] coach (2.6s, age 2.8s, routine): STATE=playing MODE=live SCORE=179 ACT=tap =; tap Enter KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=179 ACT=tap = KERNEL=none CODE=none
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=False start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.31s, 1 used, 0 errors): click 546 333
+[kestrel] coach (21.2s, age 20.2s, first look): STATE=playing MODE=live SCORE=4 ACT=drag 650 850 650 350 ; click 600 200 ; click 780 200 ; click 920 200 KERNEL=none CODE=none
+[kestrel] objects: beggarbar: learned
+[kestrel] coach (4.6s, age 4.8s, routine): STATE=playing MODE=live SCORE=7 ACT=drag 650 850 650 150 ; drag 650 850 650 150 ; drag 650 850 650 150 KERNEL=none CODE=none
+[kestrel] coach (9.2s, age 8.8s, routine): STATE=playing MODE=live SCORE=7 ACT=click 388 433 ; click 690 340 ; click 690 600 ; drag 150 900 150 200 KERNEL=none CODE=none
+[kestrel] coach (6.1s, age 6.0s, routine): STATE=playing MODE=live SCORE=8 ACT=drag 550 800 550 150 ; drag 550 800 550 150 ; drag 550 800 550 150 ; d KERNEL=none CODE=none
+[kestrel] coach (6.4s, age 6.2s, routine): STATE=playing MODE=live SCORE=8 ACT=drag 900 400 200 400 ; drag 900 400 200 400 ; click 92 42 KERNEL=none CODE=none
+[kestrel] coach (5.8s, age 5.6s, routine): STATE=playing MODE=live SCORE=8 ACT=click 444 167 ; click 700 167 ; click 250 167 KERNEL=none CODE=none
+[kestrel] coach (7.0s, age 6.8s, routine): STATE=playing MODE=live SCORE=8 ACT=wait 5000 KERNEL=none CODE=none
+[kestrel] coach (3.8s, age 4.0s, routine): STATE=playing MODE=live SCORE=8 ACT=click 37 375 KERNEL=none CODE=none
+[kestrel] coach (3.5s, age 3.6s, screen frozen): STATE=playing MODE=live SCORE=8 ACT=click 35 372 ; wait 1500 ; click 35 372 KERNEL=none CODE=none
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=10 ACT=wait 4000 KERNEL=none CODE=none
+[kestrel] actor (0.20s, 26 used, 0 errors): wait 5000
+[kestrel] coach (3.8s, age 3.8s, routine): STATE=playing MODE=live SCORE=10 ACT=click 25 380 ; wait 5000 KERNEL=none CODE=none
+[kestrel] coach (3.8s, age 4.0s, routine): STATE=playing MODE=live SCORE=10 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (9.1s, age 9.2s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=click 25 380 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.9s, age 3.0s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=click 25 380 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (6.5s, age 6.6s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=click 22 382 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (3.3s, age 3.4s, routine): STATE=playing MODE=live SCORE=10 ACT=click 22 382 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.8s, age 2.8s, screen frozen): STATE=playing MODE=live SCORE=10 ACT=click 30 372 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=11 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (3.3s, age 3.4s, routine): STATE=playing MODE=live SCORE=11 ACT=click 30 372 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.2s, age 2.2s, screen frozen): STATE=playing MODE=live SCORE=11 ACT=click 30 372 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=11 ACT=click 30 372 ; wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.4s, age 2.4s, screen frozen): STATE=playing MODE=live SCORE=11 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=11 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=12 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.1s, age 2.2s, routine): STATE=playing MODE=live SCORE=12 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.8s, age 2.0s, routine): STATE=playing MODE=live SCORE=12 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=12 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=13 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=13 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=13 ACT=wait 6000 KERNEL=none CODE=none
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=13 ACT=wait 5000 KERNEL=none CODE=none
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=True start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] coach (15.4s, age 15.4s, first look): STATE=playing MODE=turns SCORE=0 ACT=drag 632 430 90 380; drag 768 470 362 440; click 90 129 KERNEL=none CODE=none
+[kestrel] coach (12.0s, age 12.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 632 430 226 400; click 90 129 KERNEL=none CODE=none
+[kestrel] coach (3.6s, age 3.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 90 129 KERNEL=none CODE=none
+[kestrel] coach (2.3s, age 2.4s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 90 129 KERNEL=none CODE=none
+[kestrel] coach (5.7s, age 5.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 90 129 KERNEL=none CODE=none
+[kestrel] coach (5.3s, age 5.4s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 90 129 KERNEL=none CODE=none
+[kestrel] coach (2.8s, age 2.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=tap d KERNEL=none CODE=none
+[kestrel] coach (3.7s, age 3.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 773 511 500 430 KERNEL=none CODE=none
+[kestrel] coach (4.0s, age 4.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 90 129 KERNEL=none CODE=none
+[kestrel] coach (6.5s, age 6.6s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 773 480 500 470; drag 215 111 226 380 KERNEL=none CODE=none
+[kestrel] coach (5.2s, age 5.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 638 482 910 511; click 89 129 KERNEL=none CODE=none
+[kestrel] coach (9.5s, age 9.6s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (4.1s, age 4.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (3.9s, age 4.0s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (1.8s, age 1.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=tap d KERNEL=none CODE=none
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (2.0s, age 2.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (2.7s, age 2.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 89 354 490 450 KERNEL=none CODE=none
+[kestrel] coach (4.9s, age 5.0s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 89 354 490 470 KERNEL=none CODE=none
+[kestrel] coach (4.2s, age 4.2s, your move): STATE=playing MODE=turns SCORE=0 ACT=clicks 89 354 2 KERNEL=none CODE=none
+[kestrel] objects: waste: learned
+[kestrel] coach (7.7s, age 7.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=move 89 354 120; hold Mouse 89 354; move 490 465 350; wait 200 KERNEL=none CODE=none
+[kestrel] objects: waste: learned
+[kestrel] coach (3.8s, age 4.0s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 89 354 490 465 KERNEL=none CODE=none
+[kestrel] objects: waste: learned
+[kestrel] coach (2.4s, age 2.4s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] objects: waste: learned
+[kestrel] coach (3.6s, age 3.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] objects: waste: learned
+[kestrel] coach (1.9s, age 2.0s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (1.9s, age 2.0s, your move): STATE=playing MODE=turns SCORE=0 ACT=tap d; click 89 129 KERNEL=none CODE=none
+[kestrel] coach (2.6s, age 2.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=click 89 129 KERNEL=none CODE=none
+[kestrel] coach (2.6s, age 2.8s, your move): STATE=playing MODE=turns SCORE=0 ACT=drag 226 127 497 129 KERNEL=none CODE=none
+[kestrel] coach (5.3s, age 5.4s, your move): STATE=playing MODE=turns SCORE=1 ACT=tap d; click 89 129 KERNEL=none CODE=none
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space'] pointer=True aim=True turn=False start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Space' left the screen (change 0.32) at 2.8s
+[kestrel] brief-bound kernel: field {'type': 'field', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'good': None, 'bad': None, 'foe': None, 'path': None, 'aim': True, 'fire': 'mouse'}
+[kestrel] coach (22.3s, age 22.4s, first look): STATE=playing MODE=live SCORE=0 ACT=hold d; click 930 495 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold d; click 750 550 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (9.9s, age 10.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold d+w; click 740 190 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (8.9s, age 9.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+d; click 640 120 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (12.3s, age 12.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold d+w+Space KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+a; click 370 100 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (10.7s, age 10.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold d+w; tap Space KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (24.6s, age 24.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold a+w; tap Space KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (14.2s, age 14.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold s; click 500 506 KERNEL=none CODE=yes
+[kestrel] objects: player: learned; exit: learned
+[kestrel] controller: code
+[kestrel] coach (8.2s, age 8.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold s+a; tap Space KERNEL=none CODE=yes
+[kestrel] objects: player: learned
+[kestrel] controller: code
+[kestrel] coach (5.7s, age 5.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold s+d; tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.8s, age 5.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w; tap Space; tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.5s, age 3.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold w+a; tap Space; tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=[] pointer=True aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] coach: model server is up
+[kestrel] start: 'tap Enter' left the screen (change 1.00) at 5.2s
+[kestrel] coach: model server is up
+[kestrel] actor (0.37s, 1 used, 0 errors): click 575 300
+[kestrel] attempt 5: 7.0 s, the longest so far
+[kestrel] attempt 5: 7.0 s, played by none
+[kestrel] start: 'tap Enter' no longer leaves that screen; forgotten
+[kestrel] coach (24.1s, age 23.8s, first look): STATE=playing MODE=live SCORE=1 (wave 1/20) ACT=click 940 30; click 587 650 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (30.1s, age 30.2s, routine): STATE=playing MODE=live SCORE=2 ACT=click 537 616 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.8s, age 13.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 950 28; click 902 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (28.3s, age 27.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 950 28; click 903 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.6s, age 10.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 930 28; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.5s, age 7.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 930 28; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (5.6s, age 5.8s, routine): STATE=playing MODE=live SCORE=2 ACT=click 287 719; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (5.4s, age 5.6s, routine): STATE=playing MODE=live SCORE=2 ACT=click 560 25; click 890 966; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=playing MODE=live SCORE=2 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.9s, age 5.0s, routine): STATE=playing MODE=live SCORE=5 ACT=click 267 358; click 560 25; click 890 966; click 560 25; click 890 96 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.8s, age 4.0s, screen frozen): STATE=playing MODE=live SCORE=5 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=20 ACT=click 560 25; click 890 966; click 560 25; click 890 966 KERNEL=none CODE=keep
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor, use_contract, use_reflect, use_memory, use_objects, use_endgame
+[kestrel] === game 1: 1600x1000 | move={} action=['Space'] pointer=True aim=True turn=False start=['@button', 'click 500 500', 'tap Space'] restart=['tap Space'] roles={}
+[kestrel] start: 'click 553 801' left the screen (change 0.82) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.36s, 1 used, 0 errors): drag 115 535 215 535
+[kestrel] actor (0.35s, 26 used, 0 errors): drag 885 535 835 535; wait 1500
+[kestrel] coach (28.0s, age 28.2s, first look): STATE=playing MODE=live SCORE=0 ACT=drag 115 536 14 633 KERNEL=none CODE=none
+[kestrel] coach (23.9s, age 24.0s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap Space; wait 1500 KERNEL=none CODE=none
+[kestrel] coach (16.7s, age 16.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap R; wait 1200 KERNEL=none CODE=none
+[kestrel] coach (15.0s, age 15.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap R; wait 1000; drag 115 535 25 760; wait 2500 KERNEL=none CODE=none
+[kestrel] actor (0.22s, 51 used, 0 errors): hold r
+[kestrel] coach (11.2s, age 11.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 599 568 440 720; wait 2500 KERNEL=none CODE=none
+[kestrel] coach (12.5s, age 12.6s, screen frozen): STATE=gameover MODE=live SCORE=0 ACT=tap R; wait 1000; drag 115 535 20 630; wait 2500 KERNEL=none CODE=none
+[kestrel] coach (6.0s, age 6.0s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 814 664 764 750; wait 2000 KERNEL=none CODE=none
+[kestrel] coach (6.7s, age 6.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 870 734 856 864; wait 2200 KERNEL=none CODE=none
+[kestrel] coach (4.8s, age 5.0s, routine): STATE=playing MODE=live SCORE=0 ACT=drag 803 219 775 108; wait 2200 KERNEL=none CODE=none
+[kestrel] coach (3.2s, age 3.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 803 219 771 91; wait 2200 KERNEL=none CODE=none
+[kestrel] coach (15.7s, age 15.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 803 219 790 70; wait 2500 KERNEL=none CODE=none
+[kestrel] coach (9.0s, age 9.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 125 562 70 660; wait 2200 KERNEL=none CODE=none
+[kestrel] coach (4.0s, age 4.0s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 378 235 252 159; wait 2500 KERNEL=none CODE=none
+[kestrel] coach (4.6s, age 4.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 382 223 247 138; wait 2500 KERNEL=none CODE=none
+[kestrel] coach (3.8s, age 3.8s, routine): STATE=playing MODE=live SCORE=0 ACT=drag 961 444 985 415; wait 2200 KERNEL=none CODE=none
+[kestrel] coach (3.6s, age 3.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=drag 961 444 982 418; wait 2000; tap Space KERNEL=none CODE=none
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 2000; tap Space KERNEL=none CODE=none
