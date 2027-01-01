@@ -1,18 +1,40 @@
-# Prompt for Claude: find the breakthrough for the Kaggle "Generalist Gaming Agent" (target: beat 0.588 public)
+# Prompt for Claude: the breakthrough for the Kaggle "Generalist Gaming Agent" (target: beat 0.588)
 
-You are getting the whole project folder `gamingtest/`. Read this prompt fully before you open anything. It tells
-you what exists, what was measured, and what NOT to repeat. Twenty-plus versions were built by "switching
-switches" on one architecture; none moved the score beyond noise. We need a real breakthrough: an agent that can
-play any browser game in the world, not one more switch.
+You are getting the whole project folder `gamingtest/`. Read this prompt fully before you open anything else.
 
-Work rules (hard):
-- You have no access to Kaggle. Everything you do runs locally (CPU, local Chrome, offline tests, replays).
-  GPU runs (labs with the real model) and submissions are done by the owner from notebooks you prepare.
-- The owner's GPU time is scarce (about 6-9 h left). Ask for a GPU run only for model-dependent questions, with a
-  written hypothesis, a pass/fail rule decided in advance, a time cap, and a per-run timeout. One GPU run of ours
-  once hung 8 h on a wrong game id.
+Who you are here: the best game-AI engineer in the world, working to take first place. Not a reviewer, not an
+advisor. You own the result. Think the way the person holding 0.588 thinks: what structural insight makes an agent
+score on ANY browser game it has never seen, in 10 minutes, with one GPU and no internet?
+
+The situation: twenty-plus versions were built by switching switches on one architecture (VLM coach + fast actor +
+model-written controllers). Nothing moved the score beyond noise. Earlier prompts to reviewers (in
+`handoff/prompts/`, answers in `handoff/reviews/`) produced more layers on the same recipe; every one was neutral
+or negative when measured (section 4). Do not produce another layer. Produce the different thing.
+
+Hard constraints:
+- Nobody will run anything for you. No Kaggle access, no GPU runs by the owner, no submissions during your work.
+  Your evidence is: the logs and results already in this folder, the reference notebooks, the game source code in
+  the folder, and whatever you can run yourself on CPU (if your environment can run Python / a browser, use it;
+  if not, reason from code and logs and say so).
+- Therefore the design must be verifiable without the model: everything that decides the score should be code you
+  can test offline (perception, control, solvers, search), with the model only where it is indispensable, and
+  with a safe fallback when the model is slow or wrong.
+- Budget: USD 200 of your usage. Spend it on thinking and building, not on re-reading. Follow the budget plan in
+  section 0. Notebooks are large single-line JSON (up to 700 KB): never read one whole; grep it or extract only the
+  cells you need.
 - Never touch `.env` (secrets) and never print tokens.
-- Prefer one big idea tested properly over ten small ones tested badly.
+
+## 0. Budget plan (USD 200)
+
+| Phase | Share | What |
+|---|---|---|
+| Orientation | ~10% | this prompt, `README.md`, section 4-5 facts below; skim `handoff/reviews/v15b_audit.md` and `v18_architecture.md` only for their game analysis |
+| Evidence | ~20% | lab logs in `logs/` (per-game replies, controllers, scores), game sources in the local game zips, 3-4 key reference notebooks (by grep) |
+| Design | ~20% | taxonomy, architecture, predicted score per game family (section 6) |
+| Build | ~40% | code + offline tests + notebook builder |
+| Report | ~10% | `handoff/reviews/v20_breakthrough.md` |
+
+If you are past half the budget without a clear architecture, stop exploring and commit to the best one.
 
 ---
 
@@ -165,40 +187,50 @@ different. Your job is to find what.
 
 ## 6. What we want from you
 
-1. Diagnose (short): why does the common recipe plateau at h ~0.15-0.25? Use the logs in `logs/` (lab logs show
-   per-game coach replies, controllers, scores) and the game sets in the local data (section 7) to estimate, per
-   game genre, where points are lost: never leaving the menu, wrong controls, slow reactions, no strategy, no
-   restart, wrong score target.
-2. Consider every kind of game in the world that can appear as a small open-source browser game (js13k entries,
-   jam games, classic clones): arcade action, shooters, platformers, runners, flappy, racing, paddle/ball, Tetris,
+1. Diagnose, with numbers from the logs: why does the common recipe plateau at h ~0.15-0.25? For each game in our
+   labs (logs/lab1-lab7, logs/v19/req1-req4 lab_runs, logs/testbed), classify where the points were lost: never left
+   the menu, wrong controls, too slow, no strategy, no restart, wrong score target, precision (clicks/drags).
+   Which losses would a different architecture recover, and how much?
+2. Consider every game in the world that can appear as a small open-source browser game (js13k entries, jam
+   games, classic clones): arcade action, shooters, platformers, runners, flappy, racing, paddle/ball, Tetris,
    2048/merge, match-3, Snake, Minesweeper, Sokoban, solitaire/cards, board games (chess/checkers/reversi/go),
    puzzles (sliding, lights-out, nonograms, sudoku), word games, idle/clicker/incremental, tycoon/management,
    tower defence, RTS-lite, roguelikes/dungeon crawlers, adventure/point-and-click, rhythm, physics/golf/angry-birds,
-   typing games, quiz, drawing, fishing, pinball, breakout variants ... For each family: how a generalist gets
-   points in 10 minutes, what is detectable from pixels + brief, which part a model must do and which part code can do.
-3. Propose ONE architecture that can realistically reach h >= 0.45 (or explain credibly the best achievable and
-   why). Candidates to weigh (not prescriptions):
+   typing, quiz, drawing, fishing, pinball ... For each family: how a generalist gets points in 10 minutes, what is
+   detectable from pixels + brief, which part needs a model and which part code can do, and an estimated score a
+   strong generalist gets there. The 32 competition games were chosen to span ~10 genres (their games.json lists
+   genres for the samples; the practice pack mirrors the style). Every hidden game must get a real attempt.
+3. Design ONE architecture for h >= 0.45 on unseen games, or show credibly the best reachable and what it takes.
+   Give a table: game family -> expected share of hidden games -> expected score now -> expected score with your
+   design -> why. The weighted sum is your prediction; be honest about uncertainty.
+   Directions worth weighing (not prescriptions; find better ones if they exist):
    - A large library of CPU genre solvers/skills (Tetris and 2048 showed 0.03 -> 0.8), with the VLM only
      classifying the genre and binding parameters (board box, keys, colours) once, then code plays at 20 Hz.
      How many families cover most of the games? How to detect the family reliably from brief + first frames?
    - Model-free closed-loop control from pixels (optical-flow agency + bandit over primitives, as in the public
      UCB1 notebook) for all real-time games, so latency is ~0, with the VLM only for menus and goals.
    - Using the 10 minutes as a learning budget: the score is the BEST value reached, deaths are free, so
-     systematic exploration / self-play / evolutionary search over controller parameters per game (restart,
-     try, keep the best) may beat one-shot reasoning. Search over CODE written by the model, scored by the
-     game's own progress signal (score read from the HUD, survival time, screen novelty).
+     systematic exploration / evolutionary search over controller parameters per game (restart, try, keep the
+     best) may beat one-shot reasoning. Search over CODE written by the model, scored by the game's own progress
+     signal (score read from the HUD, survival time, screen novelty).
    - A world model / simulator fit online from frames for simple games (grid games, falling objects).
-   - Reading the score from the HUD reliably (OCR on the digits region) as the fitness signal for all of the above.
-   - Faster perception-action: everything real-time in code at 20 fps; model calls only asynchronously.
-4. Plan the evidence: which experiments, on which games, with which sample sizes, detect the effect you predict.
-   Use CPU/local Chrome first (the practice pack, gym and jam games run locally with score readers). GPU only for
-   model-dependent parts, capped.
-5. Build it in the repo (new package is fine, e.g. `agent2/`), with offline tests, a notebook builder that reuses
-   the serving cells of `submissions/version-12-0.392.ipynb` (that notebook's model/server/pre-flight cells are
-   proven in the scored rerun), and a lab request. Keep the public sample solvers (they are in `v12plus/agent/solvers/`).
+   - Reading the score from the HUD reliably (digit OCR on the score region) as the fitness signal for all of it.
+   - Everything real-time in code at 20 fps; model calls only asynchronously and only for what code cannot do.
+4. Build it, completely:
+   - code in a new package `agent2/` (reuse anything from `kestrel/` or `v12plus/` that is proven: starter,
+     crop, commit window, attribution fix, sample solvers in `v12plus/agent/solvers/`, Tetris/2048 kernels);
+   - offline tests that prove each component on recorded or synthetic frames (and on real games if you can run a
+     browser: the practice/gym/jam games have score readers and run locally without the model);
+   - a mock model server or recorded replies so the full agent loop is exercised without a GPU;
+   - a notebook builder that produces a submission-ready notebook reusing the model-server and pre-flight cells
+     of `submissions/version-12-0.392.ipynb` unchanged (they are proven in the scored rerun), 2 server slots,
+     startup well under 15 min, and a pre-flight cell that fails the notebook if the agent cannot load or act.
+5. A kill list: which parts of today's Kestrel to drop, and why.
 
-Deliverables: `handoff/reviews/v20_breakthrough.md` (diagnosis, game taxonomy, architecture, predicted gains per
-family with reasoning, experiment plan), the code, the tests, and the GPU lab request(s). No submission.
+Definition of done: the owner can take the notebook, submit it, and it runs all 32 games without crashing, never
+misses the 90 s decision limit, leaves every menu, restarts after every game over, and plays every hidden game
+with a real plan. Deliver `handoff/reviews/v20_breakthrough.md` (diagnosis, taxonomy, architecture, predicted
+score table, what you verified and how, what remains unverified), the code, the tests, the notebook.
 
 ## 7. The folder and the tools
 
@@ -244,17 +276,18 @@ Game data for local runs (also zipped in `handoff/zips/gga_games_v19_*.zip`):
   hextris, pong, breakout, pacman, a dark room ...), packed as `experiments/gga_pool_src.zip`.
 - Tuning vs held-out split used in v19 (`handoff/v19_block1/GPU_LEDGER.md`): never tune on the held-out games.
 
-Local run (Windows, Chrome): `python kestrel/local_eval/winrun.py --harness generalist-gaming-agent --agent <agent.py>
---games <ids> --minutes N --blind` (set PYTHONPATH to the harness and the agent dir). Offline checks need
+Local run (Windows, Chrome), if your environment allows it: `python kestrel/local_eval/winrun.py --harness
+generalist-gaming-agent --agent <agent.py> --games <ids> --minutes N --blind` (set PYTHONPATH to the harness and the
+agent dir; `use_llm=false` via env `KESTREL_SET` runs Kestrel without a model). Offline checks need
 `PYTHONPATH=generalist-gaming-agent;<agent dir>`.
-
-GPU labs: build the lab notebook with `kestrel/local_eval/make_lab.py` / `make_request.py` (output in
-`experiments/run_requests/req_N/`); the owner runs it and gives you back the logs.
 
 ## 8. Final reminders
 
 - The final rank is the private board: 16 hidden games, no samples. Optimise hidden-game play.
-- A change is real only if it is large or measured on many games with paired runs. Predict the effect size first.
+- Switch-tuning is exhausted. Small prompt or timing changes cannot reach 0.588; only a structural change can.
+- Predict effect sizes before building; reject ideas whose best case is below +0.05 on the hidden mean.
 - Keep what is proven: start step, crop, commit window, attribution fix, sample solvers, Tetris/2048 kernels,
   2 server slots, the v12 serving cells.
-- Say clearly what you are unsure about. If 0.588 is not reachable with this hardware and model, say what is.
+- Robustness is score: a crash, a stuck menu or a missed restart is a 0 on that game.
+- Say clearly what you verified, how, and what you could not. If 0.588 is not reachable with this hardware and
+  model, say what is, and build that.
