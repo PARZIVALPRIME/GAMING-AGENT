@@ -231,7 +231,7 @@ Proven (measured, keep unless you replace them with something better):
 | 2 server slots, v12 serving cells | the only serving setup proven in scored reruns | `submissions/version-12-0.392.ipynb` |
 
 Partly proven (worked in a narrow test, never shown on the board):
-| Ingredient | Evidence |
+| Component | Evidence |
 |---|---|
 | Appearance tracker (coach boxes objects, code finds them) | 147/158 vs 56/158 exact boxes; 12-run mean 0.380 vs 0.364 |
 | Survival tournament: keep the controller whose attempts last longest | works mechanically; no board result |
