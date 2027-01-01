@@ -49,6 +49,8 @@ Five earlier prompts (`handoff/prompts/`) got thoughtful answers (`handoff/revie
   games from the brief and the first frames (check `docs/RULES AND OVERVIEW.txt` for what is allowed, and stay
   within the rules); something we have not thought of. Rank them by expected gain and how much of it you can
   verify.
+- Do not anchor on the public notebooks or on our agent. They all sit at ~0.36 on average; their best scores
+  (0.41-0.43) are luck. Think from the games and the score function upward, as if nothing existed yet.
 - Look at the actual games. The practice, gym, jam and pool games in `games/` are real open-source browser games
   of the kind the hidden set contains. Their source code tells you exactly what the controls, the score and the
   game-over conditions are, and how a player that gets points would have to behave.
@@ -162,6 +164,11 @@ Lessons:
 
 ## 5. The public field (reference notebooks, all in `ref_workbooks/`)
 
+Read this section as background, not as a guide. These notebooks are not the bar: their 0.41-0.43 scores are lucky
+single draws of a family whose real average is ~0.36 (78 submissions, sd 0.02). Beating them means nothing; our
+target is 0.588, far above anything public. Borrow a component only if it clearly serves your design; do not
+inherit their architecture, their assumptions or their ceiling.
+
 Family "ozertuu / kindasomethin Turn Mode v2" (most public scores come from here):
 - `gga-agent-0-429.ipynb`, `gga-generalist-agent-baseline.ipynb`, `generalist-gaming-agent-graph-loop.ipynb`:
   public 0.429. Start step (menu bypass) + fast 1-image actor called every ~0.25 s (no thinking, one DSL line) +
@@ -204,7 +211,7 @@ Family "ozertuu / kindasomethin Turn Mode v2" (most public scores come from here
 
 Conclusion of the field: everyone (us included) sits at 0.35-0.43 with the same recipe "VLM coach + fast actor +
 model-written controllers". 0.588 is ~10 sd above that mean. Whoever has 0.588 does something structurally
-different. Your job is to find what.
+different. Your job is to find what, and go past it. Copying or tuning the public recipe cannot get there.
 
 ## 6. What we want from you
 
