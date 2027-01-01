@@ -1,40 +1,29 @@
 # Prompt for Claude: the breakthrough for the Kaggle "Generalist Gaming Agent" (target: beat 0.588)
 
-You are getting the whole project folder `gamingtest/`. Read this prompt fully before you open anything else.
+You are getting a zip, `gga_handoff_v20.zip`, with our whole project (what is inside: section 9). Read this prompt
+first; it tells you what exists, what was measured and what we learned, so you do not pay to rediscover it.
 
 Who you are here: the best game-AI engineer in the world, working to take first place. Not a reviewer, not an
-advisor. You own the result. Think the way the person holding 0.588 thinks: what structural insight makes an agent
-score on ANY browser game it has never seen, in 10 minutes, with one GPU and no internet?
+advisor: you own the result. Think the way whoever holds 0.588 thinks: what insight makes an agent score on ANY
+browser game it has never seen, in 10 minutes, with one GPU and no internet?
 
 The situation: twenty-plus versions were built by switching switches on one architecture (VLM coach + fast actor +
 model-written controllers). Nothing moved the score beyond noise. Earlier prompts to reviewers (in
 `handoff/prompts/`, answers in `handoff/reviews/`) produced more layers on the same recipe; every one was neutral
-or negative when measured (section 4). Do not produce another layer. Produce the different thing.
+or negative when measured (section 4). We want a breakthrough. If after looking at the evidence you believe the
+existing recipe can still be pushed far, argue it with evidence; otherwise build the different thing.
 
-Hard constraints:
-- Nobody will run anything for you. No Kaggle access, no GPU runs by the owner, no submissions during your work.
-  Your evidence is: the logs and results already in this folder, the reference notebooks, the game source code in
-  the folder, and whatever you can run yourself on CPU (if your environment can run Python / a browser, use it;
-  if not, reason from code and logs and say so).
-- Therefore the design must be verifiable without the model: everything that decides the score should be code you
-  can test offline (perception, control, solvers, search), with the model only where it is indispensable, and
-  with a safe fallback when the model is slow or wrong.
-- Budget: USD 200 of your usage. Spend it on thinking and building, not on re-reading. Follow the budget plan in
-  section 0. Notebooks are large single-line JSON (up to 700 KB): never read one whole; grep it or extract only the
-  cells you need.
-- Never touch `.env` (secrets) and never print tokens.
+You decide the method, the order, the depth and how long you work. The only limits:
+- Do not consume more than USD 200.
+- Nobody will run anything for you: no Kaggle access, no GPU runs, no submissions during your work. Your evidence
+  is what is in the zip (logs, results, reference notebooks, game source code) and whatever you can run yourself.
+  If your environment runs Python or a browser, use it as much as you like; if it does not, reason from code and
+  logs and say so. Since the model cannot be run, prefer designs whose score-deciding parts you can verify
+  offline, and give the model a safe fallback when it is slow or wrong.
+- Never print secrets (there are none in the zip; if you find one, ignore it).
 
-## 0. Budget plan (USD 200)
-
-| Phase | Share | What |
-|---|---|---|
-| Orientation | ~10% | this prompt, `README.md`, section 4-5 facts below; skim `handoff/reviews/v15b_audit.md` and `v18_architecture.md` only for their game analysis |
-| Evidence | ~20% | lab logs in `logs/` (per-game replies, controllers, scores), game sources in the local game zips, 3-4 key reference notebooks (by grep) |
-| Design | ~20% | taxonomy, architecture, predicted score per game family (section 6) |
-| Build | ~40% | code + offline tests + notebook builder |
-| Report | ~10% | `handoff/reviews/v20_breakthrough.md` |
-
-If you are past half the budget without a clear architecture, stop exploring and commit to the best one.
+Practical tip: notebooks are large single-line JSON (up to 700 KB). Extracting the cells you need is far cheaper
+than reading them whole.
 
 ---
 
@@ -187,6 +176,9 @@ different. Your job is to find what.
 
 ## 6. What we want from you
 
+The outcome we want is an agent that plays every hidden game well and reaches 0.588 or beyond. How you get there
+is yours to decide; below is what we think matters, use it as a starting point, not a checklist.
+
 1. Diagnose, with numbers from the logs: why does the common recipe plateau at h ~0.15-0.25? For each game in our
    labs (logs/lab1-lab7, logs/v19/req1-req4 lab_runs, logs/testbed), classify where the points were lost: never left
    the menu, wrong controls, too slow, no strategy, no restart, wrong score target, precision (clicks/drags).
@@ -234,6 +226,8 @@ score table, what you verified and how, what remains unverified), the code, the 
 
 ## 7. The folder and the tools
 
+This is our full repository; the zip holds most of it (section 9 lists what is in and out).
+
 ```
 gamingtest/
   README.md                 scoreboard and labs table
@@ -267,13 +261,13 @@ gamingtest/
   raju_claude/              teammate's daily notes
 ```
 
-Game data for local runs (also zipped in `handoff/zips/gga_games_v19_*.zip`):
+Game data for local runs (in the zip under `games/`):
 - practice pack (Kaggle dataset `teddybrown414/gga-practice-pack`): 14 games with readers: g2048, black_hole_square,
   radius_raid, zero_volt_x, space_huggers, bounce_back, elematter, canvas_td, a_dark_room, progress_knight,
   klondike, canvas_cruiser, puttlab, pulsegrid.
 - gym (`abishek9324/gga-game-gym`): 11 more (e.g. fair_mines, marble_maze, paddle_duel ...).
 - jam test set (`alexchilton/gga-open-jam-games-test-set`), pool (12 GitHub classics: 2048, tetris, flappy, t-rex,
-  hextris, pong, breakout, pacman, a dark room ...), packed as `experiments/gga_pool_src.zip`.
+  hextris, pong, breakout, pacman, a dark room ...), packed as `games/gga_pool_src.zip`.
 - Tuning vs held-out split used in v19 (`handoff/v19_block1/GPU_LEDGER.md`): never tune on the held-out games.
 
 Local run (Windows, Chrome), if your environment allows it: `python kestrel/local_eval/winrun.py --harness
@@ -284,10 +278,29 @@ agent dir; `use_llm=false` via env `KESTREL_SET` runs Kestrel without a model). 
 ## 8. Final reminders
 
 - The final rank is the private board: 16 hidden games, no samples. Optimise hidden-game play.
-- Switch-tuning is exhausted. Small prompt or timing changes cannot reach 0.588; only a structural change can.
-- Predict effect sizes before building; reject ideas whose best case is below +0.05 on the hidden mean.
-- Keep what is proven: start step, crop, commit window, attribution fix, sample solvers, Tetris/2048 kernels,
-  2 server slots, the v12 serving cells.
+- Switch-tuning looks exhausted: small prompt or timing changes have never shown up on the board. Aim for the big
+  effect, and estimate its size before investing in it.
+- What has held up so far: start step, crop, commit window, attribution fix, sample solvers, Tetris/2048 kernels,
+  2 server slots, the v12 serving cells. Keep them unless you have a better reason.
 - Robustness is score: a crash, a stuck menu or a missed restart is a 0 on that game.
 - Say clearly what you verified, how, and what you could not. If 0.588 is not reachable with this hardware and
   model, say what is, and build that.
+
+## 9. What is in the zip
+
+`gga_handoff_v20.zip` is our repository without the 700 MB Chromium kit and without old handoff packages:
+- `BREAKTHROUGH_PROMPT_v20.md` (this file), `README.md` (scoreboard), `docs/` (rules, scoring picture).
+- `generalist-gaming-agent/`: the competition harness code (`gga/`, `kaggle_evaluation/`, `games.json`) and the 4
+  sample games (`assets/`). The browser kit (`kit/`) is left out: install Playwright + Chromium if you want to run
+  games (`pip install playwright && playwright install chromium`).
+- `games/`: `gga_games_v19_competition.zip`, `gga_games_v19_practice.zip` (14 practice games with score readers),
+  `gga_games_v19_gym_jam.zip` (gym and jam games), `gga_pool_src.zip` (12 GitHub classics): the open games we test on.
+- `kestrel/`: our agent source (`agent/`), notebook builder, local evaluation tools (`local_eval/`), checks (`runs/`),
+  design notes (REPORT, FINAL_NOTES, HANDOFF_*).
+- `v12plus/`: the v12 agent (our best score) plus 5 switches, and its notebook builder.
+- `submissions/`: every notebook we submitted, public score in the file name.
+- `drafts/v12plus.ipynb`: the unsubmitted v12+ notebook.
+- `logs/`: Kaggle logs of submissions (commit runs) and every lab, including per-game agent logs and scores.
+- `ref_workbooks/`: the 37 public and team notebooks summarised in section 5.
+- `handoff/prompts/`, `handoff/reviews/`, `handoff/v19_block1/`: earlier prompts, reviewers' answers, the last GPU ledger.
+- `raju_claude/`: a teammate's notes.
