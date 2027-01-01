@@ -25,6 +25,38 @@ You decide the method, the order, the depth and how long you work. The only limi
 Practical tip: notebooks are large single-line JSON (up to 700 KB). Extracting the cells you need is far cheaper
 than reading them whole.
 
+## Why our earlier prompts failed (learn from this first)
+
+Five earlier prompts (`handoff/prompts/`) got thoughtful answers (`handoff/reviews/`) and none moved the score:
+1. They asked how to improve the existing agent, so every answer was another layer on the same recipe (game card,
+   appearance tracker, judge, move queue, patient lane, marks ...). Each was plausible; none was big.
+2. Nobody tied the design to the arithmetic. 0.588 needs a hidden-game mean of ~0.45; none of the answers showed,
+   game family by game family, where that 0.45 would come from.
+3. The model stayed the player. Most ideas improved how we talk to the model, but the model is a weak, slow player
+   (section 4, lesson 2). The big wins we ever had came from code that plays (Tetris, 2048, sample solvers).
+4. Decisions were made on lab scores whose noise (up to 0.6 on one game) was larger than the effects measured.
+5. The output was mostly documents and switches, not a finished, verified agent.
+
+## How to think about this (what a top-1% competitor does)
+
+- Start from the score function, not from the agent. Score = best value reached in 10 min, normalised between
+  "do nothing" and a human reference, capped at 1. Ask where points are cheap: which metrics reward survival
+  time, which reward any progress at all, how a game over costs nothing, what a human reference of e.g. 902 or
+  5760 (see `generalist-gaming-agent/games.json`) implies about how far a good player gets in 10 minutes.
+- Form explicit hypotheses about how 0.588 is achieved and test each against the evidence. For example: much more
+  code and far less model in the play loop; a large library of genre players; search with restarts using the
+  score as fitness; heavy model thinking only where games wait for input; recognising well-known open-source
+  games from the brief and the first frames (check `docs/RULES AND OVERVIEW.txt` for what is allowed, and stay
+  within the rules); something we have not thought of. Rank them by expected gain and how much of it you can
+  verify.
+- Look at the actual games. The practice, gym, jam and pool games in `games/` are real open-source browser games
+  of the kind the hidden set contains. Their source code tells you exactly what the controls, the score and the
+  game-over conditions are, and how a player that gets points would have to behave.
+- Do a pre-mortem before you build: assume your design scored 0.36 on the board; what are the three most likely
+  reasons? Fix those first.
+- Robustness first, cleverness second: on 16 unseen games a crash, a frozen menu or a wrong key map is a zero,
+  and zeros dominate the mean.
+
 ---
 
 ## 1. The competition (facts, from `docs/RULES AND OVERVIEW.txt`)
