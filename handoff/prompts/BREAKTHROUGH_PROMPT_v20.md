@@ -162,6 +162,61 @@ Lessons:
    (+0.05 h or more) are detectable, and only those matter for 0.588 anyway.
 5. Process failures cost us: wrong game lists, no per-run timeouts, labs that never started the model.
 
+### 4b. Every per-game score we ever measured (all Kestrel versions, all labs; 3-10 min runs)
+
+This is the ground truth of where the points are and are not. Mean over all runs (n), best single run.
+
+| Game (family) | n | mean | best |
+|---|---|---|---|
+| elematter (tower defence) | 6 | 1.000 | 1.000 |
+| pool_breakout (paddle, paddle kernel) | 44 | 0.487 | 1.000 |
+| fair_mines (minesweeper-like) | 6 | 0.513 | 0.550 |
+| pool_2048 / g2048 (merge, expectimax kernel) | 44 / 18 | 0.423 / 0.369 | 0.730 / 0.648 |
+| canvas_td (tower defence) | 18 | 0.361 | 0.458 |
+| pool_tetris (blocks kernel) | 44 | 0.346 | 0.878 |
+| pool_racer | 44 | 0.229 | 0.374 |
+| asteroid_capitalist (sample, without its solver) | 12 | 0.203 | 0.363 |
+| brick_breaker | 6 | 0.187 | 0.191 |
+| pool_pong | 44 | 0.182 | 0.556 |
+| pool_asteroids | 44 | 0.174 | 0.344 |
+| pool_platformer | 44 | 0.164 | 0.300 |
+| off_line (sample, without its solver) | 11 | 0.125 | 0.222 |
+| pool_hextris | 44 | 0.114 | 0.743 |
+| pool_adarkroom (incremental) | 44 | 0.101 | 0.262 |
+| black_hole_square (puzzle) | 3 | 0.083 | 0.083 |
+| pool_trex (runner) | 44 | 0.082 | 0.149 |
+| pool_pacman | 44 | 0.080 | 0.200 |
+| progress_knight (idle) | 6 | 0.069 | 0.077 |
+| zero_volt_x (shooter) | 3 | 0.030 | 0.030 |
+| klondike (cards) | 24 | 0.019 | 0.058 |
+| falling_blocks | 6 | 0.019 | 0.021 |
+| pool_flappy | 44 | 0.015 | 0.033 |
+| radius_raid (shooter) | 15 | 0.010 | 0.015 |
+| blarglike (sample, without its solver) | 30 | 0.002 | 0.006 |
+| space_huggers (platformer), a_dark_room, bounce_back (action), puttlab (golf), pulsegrid (rhythm), bullet_storm | 6-15 each | 0.000 | 0.000 |
+
+Read it this way: where a code player exists (paddle, 2048, Tetris, tower defence by clicking fast) the score is
+0.35-1.0; where the model has to play, it is ~0-0.1. Half of all the games we tried score nearly zero. 0.588
+requires turning most of these zeros into real scores on games nobody has seen before.
+
+### 4c. What h ~0.45 means concretely
+
+Over 16 hidden games, h = 0.45 is for example: 6 games at ~0.9, 5 at ~0.4, 5 at ~0.1. So roughly a third of the
+unseen games must be played near human reference level, and almost none may stay at zero. That does not happen by
+playing slightly better everywhere; it happens by being able to really solve many different games. Your design has
+to explain how unseen games get solved, not merely attempted.
+
+### 4d. Resources almost nobody uses fully
+
+- The GPU sits mostly idle: two requests at a time, and MAXREQ 4 serving is shown to work
+  (`gga-c3lite-serving-bench.ipynb`). 96 GB, one 6B-active model: many parallel calls are affordable.
+- 10 minutes per game is ~40 coach-length model calls or hundreds of short ones, and the game restarts for free:
+  enough for an iterative write-test-measure loop per game, if a progress signal exists.
+- Each observation carries the recent `frames` (not just one image), the held input state, and the outcome of the
+  previous action (`obs.last_action`: frame it landed on, errors). `sequence` programs run up to 200 steps without
+  any model call.
+- The CPU can run perception, search and simulation at 20 fps between model replies.
+
 ## 5. The public field (reference notebooks, all in `ref_workbooks/`)
 
 Read this section as background, not as a guide. These notebooks are not the bar: their 0.41-0.43 scores are lucky
@@ -217,6 +272,11 @@ different. Your job is to find what, and go past it. Copying or tuning the publi
 
 The outcome we want is an agent that plays every hidden game well and reaches 0.588 or beyond. How you get there
 is yours to decide; below is what we think matters, use it as a starting point, not a checklist.
+
+Before building anything big, write your prediction table (item 3). If its weighted total is far below 0.45, the
+missing idea has not been found yet; keep looking for it before coding. That search is the most valuable thing you
+can spend the budget on. Use the per-game table in 4b to check every claim: which of those zeros does your design
+turn into real points, and why would it work on a game it has never seen?
 
 1. Diagnose, with numbers from the logs: why does the common recipe plateau at h ~0.15-0.25? For each game in our
    labs (logs/lab1-lab7, logs/v19/req1-req4 lab_runs, logs/testbed), classify where the points were lost: never left
