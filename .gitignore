@@ -9,3 +9,5 @@ kestrel/runs/*2.txt
 kestrel/runs/*2_run.txt
 
 kestrel/runs/marks_out/
+
+.env
