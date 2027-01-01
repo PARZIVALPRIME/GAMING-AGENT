@@ -217,6 +217,58 @@ to explain how unseen games get solved, not merely attempted.
   any model call.
 - The CPU can run perception, search and simulation at 20 fps between model replies.
 
+### 4e. The ingredients we know (the pantry; you are the chef)
+
+Proven (measured, keep unless you replace them with something better):
+| Ingredient | Evidence | Where |
+|---|---|---|
+| Scripted sample-game solvers | ~0.8-1.0 on the 4 samples (public board only) | `v12plus/agent/solvers/` |
+| Start step: leave title/menu/game-over from the brief's inputs + screen change, remember what worked | +0.18 locally (public table); menu decisions 52-153 -> ~10 | `kestrel/agent/kestrel/core.py` `_starter` |
+| Code players for known game types | Tetris 0.03 -> 0.86; 2048 0.42 -> 0.71; paddle (Breakout up to 1.0) | `kernels.py` (BlocksKernel, PaddleKernel), `merge.py` |
+| Fast CPU clicking for TD / clicker | Canvas TD 0.42 reflex vs 0.28 model; elematter 1.0 | kernels ClickKernel, explorer |
+| Game-area crop, 1.5 s program commit window, input/effect attribution | part of every 0.36+ stack | `core.py` `_perceive`, `_credit_input` |
+| Background model call, never on the step path | every step answered on time (100% on-time in all our labs) | `coach.py` |
+| 2 server slots, v12 serving cells | the only serving setup proven in scored reruns | `submissions/version-12-0.392.ipynb` |
+
+Partly proven (worked in a narrow test, never shown on the board):
+| Ingredient | Evidence |
+|---|---|
+| Appearance tracker (coach boxes objects, code finds them) | 147/158 vs 56/158 exact boxes; 12-run mean 0.380 vs 0.364 |
+| Survival tournament: keep the controller whose attempts last longest | works mechanically; no board result |
+| Failure notes after a game over | local 7/10 jam wins |
+| Player finding by agency (what moves with the keys) | works on two-colour sprites and decoys offline |
+
+Raw, never cooked properly (the most promising, untested):
+- A progress signal for every game (HUD digit reading, survival time, screen novelty) so the agent can measure
+  its own play during the 10 minutes. Without it nothing can be searched or learned; with it, everything can.
+- Search during the game: restart is free and the score is the best value reached, so many attempts with varied
+  controllers/parameters, keeping the best, is allowed and cheap.
+- Model as programmer, not player: it writes and repairs code players, judged by the progress signal.
+- Many parallel model calls (GPU mostly idle).
+- A broad library of code players per game family, bound to an unseen game by the model in one call.
+- Model-free control from optical flow and action-response agency (public UCB1 notebook).
+
+Things that burn the dish (measured harm or zero):
+- Extra layers of prompting around a model that plays directly; deeper or shallower thinking; more switches.
+- Anything costing >50 ms per step on the step path (v15 looks: 130 ms, on-time fell to 92%, scores halved).
+- A third server slot (only our worst submission used 3).
+- Trusting one lab run or one submission to decide anything.
+
+You are not limited to this pantry. If the winning dish needs an ingredient nobody here has, invent it.
+
+### 4f. How the best in the world would attack this
+
+- Study the test distribution before the model: what kinds of games a benchmark like this picks (the 4 samples
+  and the practice pack show the style: small open-source jam/js13k games, about ten genres, simple controls,
+  a numeric score), and what a human does in the first 30 seconds of each.
+- Exploit the metric honestly: best value within 10 minutes, free restarts, normalised to a human reference.
+  Find for each family the cheapest behaviour that reaches a large fraction of that reference.
+- Build the measuring instrument first (a progress signal you trust), then the player.
+- Prefer one mechanism that solves many games over many mechanisms that each solve one.
+- Make failure impossible before making success likely: every game must leave its menu, get inputs that do
+  something, restart, and never crash.
+- Be ruthless: drop anything that does not serve the 0.45 arithmetic, including our code.
+
 ## 5. The public field (reference notebooks, all in `ref_workbooks/`)
 
 Read this section as background, not as a guide. These notebooks are not the bar: their 0.41-0.43 scores are lucky
