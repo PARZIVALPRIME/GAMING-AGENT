@@ -217,10 +217,10 @@ to explain how unseen games get solved, not merely attempted.
   any model call.
 - The CPU can run perception, search and simulation at 20 fps between model replies.
 
-### 4e. The ingredients we know (the pantry; you are the chef)
+### 4e. What we know works, partly works, is untested, or hurts
 
 Proven (measured, keep unless you replace them with something better):
-| Ingredient | Evidence | Where |
+| Component | Evidence | Where |
 |---|---|---|
 | Scripted sample-game solvers | ~0.8-1.0 on the 4 samples (public board only) | `v12plus/agent/solvers/` |
 | Start step: leave title/menu/game-over from the brief's inputs + screen change, remember what worked | +0.18 locally (public table); menu decisions 52-153 -> ~10 | `kestrel/agent/kestrel/core.py` `_starter` |
@@ -238,7 +238,7 @@ Partly proven (worked in a narrow test, never shown on the board):
 | Failure notes after a game over | local 7/10 jam wins |
 | Player finding by agency (what moves with the keys) | works on two-colour sprites and decoys offline |
 
-Raw, never cooked properly (the most promising, untested):
+Untested, and in our view the most promising:
 - A progress signal for every game (HUD digit reading, survival time, screen novelty) so the agent can measure
   its own play during the 10 minutes. Without it nothing can be searched or learned; with it, everything can.
 - Search during the game: restart is free and the score is the best value reached, so many attempts with varied
@@ -248,16 +248,17 @@ Raw, never cooked properly (the most promising, untested):
 - A broad library of code players per game family, bound to an unseen game by the model in one call.
 - Model-free control from optical flow and action-response agency (public UCB1 notebook).
 
-Things that burn the dish (measured harm or zero):
+Measured harm or zero effect:
 - Extra layers of prompting around a model that plays directly; deeper or shallower thinking; more switches.
 - Anything costing >50 ms per step on the step path (v15 looks: 130 ms, on-time fell to 92%, scores halved).
 - A third server slot (only our worst submission used 3).
 - Trusting one lab run or one submission to decide anything.
 
-You are not limited to this pantry. If the winning dish needs an ingredient nobody here has, invent it.
+This list is what we know, not a limit. If the winning design needs something nobody here has tried, invent it.
 
-### 4f. How the best in the world would attack this
+### 4f. Some ways a top competitor might approach this (optional)
 
+These are thoughts, not a procedure. Use them, ignore them or replace them with your own approach.
 - Study the test distribution before the model: what kinds of games a benchmark like this picks (the 4 samples
   and the practice pack show the style: small open-source jam/js13k games, about ten genres, simple controls,
   a numeric score), and what a human does in the first 30 seconds of each.
