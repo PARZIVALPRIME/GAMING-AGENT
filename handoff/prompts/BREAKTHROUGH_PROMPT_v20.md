@@ -6,10 +6,11 @@ switches" on one architecture; none moved the score beyond noise. We need a real
 play any browser game in the world, not one more switch.
 
 Work rules (hard):
-- Do NOT submit anything to Kaggle. The owner submits, only after you show evidence.
-- GPU time is scarce (about 6-9 h left on Kaggle). Do everything that can be done on CPU first (local Chrome,
-  offline tests, replays). Every GPU run must have a written hypothesis, a pass/fail rule decided in advance, a
-  time cap, and a per-run timeout (see section 7). One GPU run of ours once hung 8 h on a wrong game id.
+- You have no access to Kaggle. Everything you do runs locally (CPU, local Chrome, offline tests, replays).
+  GPU runs (labs with the real model) and submissions are done by the owner from notebooks you prepare.
+- The owner's GPU time is scarce (about 6-9 h left). Ask for a GPU run only for model-dependent questions, with a
+  written hypothesis, a pass/fail rule decided in advance, a time cap, and a per-run timeout. One GPU run of ours
+  once hung 8 h on a wrong game id.
 - Never touch `.env` (secrets) and never print tokens.
 - Prefer one big idea tested properly over ten small ones tested badly.
 
@@ -247,10 +248,8 @@ Local run (Windows, Chrome): `python kestrel/local_eval/winrun.py --harness gene
 --games <ids> --minutes N --blind` (set PYTHONPATH to the harness and the agent dir). Offline checks need
 `PYTHONPATH=generalist-gaming-agent;<agent dir>`.
 
-Kaggle (owner's machine only; you prepare, the owner runs): `python -m kaggle kernels push -p <dir>`, then poll
-`kernels status`, then `kernels output -p <dir>`; live logs are not readable through the proxy. Kernel metadata
-template: `handoff/kaggle_templates/`. Machine `NvidiaRtxPro6000`, internet off, datasets pennyroyal + practice +
-gym, the two model sources above.
+GPU labs: build the lab notebook with `kestrel/local_eval/make_lab.py` / `make_request.py` (output in
+`experiments/run_requests/req_N/`); the owner runs it and gives you back the logs.
 
 ## 8. Final reminders
 
