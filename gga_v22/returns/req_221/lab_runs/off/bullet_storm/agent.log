@@ -1,0 +1,47 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=False, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=False aim=False turn=False start=[] restart=[] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.34s, 1 used, 0 errors): hold Z 5000
+[kestrel] coach (28.0s, age 28.2s, first look): STATE=playing MODE=live SCORE=0 ACT=hold z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (31.5s, age 31.6s, routine): STATE=playing MODE=live SCORE=50 ACT=hold z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.7s, age 13.8s, routine): STATE=playing MODE=live SCORE=50 ACT=hold z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.1s, age 20.2s, routine): STATE=playing MODE=live SCORE=50 ACT=hold ArrowRight+ArrowDown+z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.5s, age 4.6s, routine): STATE=playing MODE=live SCORE=250 ACT=hold z KERNEL=none CODE=keep
+[kestrel] coach (8.5s, age 8.6s, routine): STATE=playing MODE=live SCORE=250 ACT=hold ArrowLeft+ArrowUp+z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (17.8s, age 18.0s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold ArrowLeft+ArrowUp+z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold z KERNEL=none CODE=keep
+[kestrel] coach (11.1s, age 11.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (2.9s, age 3.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowLeft+ArrowUp+z KERNEL=none CODE=keep
+[kestrel] coach (14.7s, age 14.8s, routine): STATE=playing MODE=live SCORE=50 ACT=hold z KERNEL=none CODE=none
+[kestrel] coach (3.4s, age 3.6s, routine): STATE=playing MODE=live SCORE=150 ACT=hold z KERNEL=none CODE=keep
+[kestrel] coach (2.5s, age 2.6s, routine): STATE=playing MODE=live SCORE=200 ACT=hold z KERNEL=none CODE=keep
+[kestrel] tournament: back to the better controller (594.1/min vs 236.2/min)
+[kestrel] controller: code
+[kestrel] coach (18.5s, age 18.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowLeft+z KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] coach (14.0s, age 14.0s, routine): STATE=playing MODE=live SCORE=100 ACT=hold z KERNEL=none CODE=none
+[kestrel] actor (0.25s, 26 used, 0 errors): hold ArrowUp+z 600
+[kestrel] actor (0.27s, 51 used, 0 errors): hold ArrowUp+z 600
+[kestrel] coach (36.9s, age 37.0s, routine): STATE=playing MODE=live SCORE=200 ACT=hold z KERNEL=none CODE=none
+[kestrel] actor (0.25s, 76 used, 0 errors): hold ArrowUp+z 600
+[kestrel] coach (10.7s, age 10.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown+z KERNEL=none CODE=none
+[kestrel] actor (0.27s, 101 used, 0 errors): hold ArrowDown+z 600
+[kestrel] coach (19.4s, age 19.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown+z KERNEL=none CODE=none
+[kestrel] coach (10.1s, age 10.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold z KERNEL=none CODE=none
+[kestrel] actor (0.24s, 126 used, 0 errors): hold ArrowUp+z 600
+[kestrel] coach (17.3s, age 17.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp+z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.5s, age 7.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown+z KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] coach (7.6s, age 7.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown+z KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (2.7s, age 2.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp+z KERNEL=none CODE=keep

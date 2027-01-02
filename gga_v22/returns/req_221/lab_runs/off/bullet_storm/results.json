@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "bullet_storm",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/off/bullet_storm",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "bullet_storm": {
+   "n": 1,
+   "mean": 0.4166666666666667,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.4166666666666667,
+ "episodes": [
+  {
+   "game": "bullet_storm",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.4166666666666667,
+   "raw_best": 500,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    50,
+    500,
+    500,
+    500,
+    500,
+    500
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1455,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 7.4,
+   "think_ms_p95": 19.4,
+   "think_ms_max": 68.1,
+   "on_time": 1.0
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "polarity_gates",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/polarity_gates",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "polarity_gates": {
+   "n": 1,
+   "mean": 0.14634146341463414,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.14634146341463414,
+ "episodes": [
+  {
+   "game": "polarity_gates",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.14634146341463414,
+   "raw_best": 6,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    1,
+    4,
+    6,
+    6,
+    6,
+    6
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 749,
+    "replaced": 5,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 11.5,
+   "think_ms_p95": 14.7,
+   "think_ms_max": 32.6,
+   "on_time": 1.0
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "vector_rocks",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/vector_rocks",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "vector_rocks": {
+   "n": 1,
+   "mean": 0.0931174089068826,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0931174089068826,
+ "episodes": [
+  {
+   "game": "vector_rocks",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.0931174089068826,
+   "raw_best": 460,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    400,
+    460,
+    460,
+    460,
+    460,
+    460
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1374,
+    "replaced": 10,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 8.7,
+   "think_ms_p95": 11.6,
+   "think_ms_max": 29.9,
+   "on_time": 1.0
+  }
+ ]
+}

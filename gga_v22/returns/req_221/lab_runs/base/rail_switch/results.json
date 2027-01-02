@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "rail_switch",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/rail_switch",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "rail_switch": {
+   "n": 1,
+   "mean": 0.007575757575757576,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.007575757575757576,
+ "episodes": [
+  {
+   "game": "rail_switch",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.007575757575757576,
+   "raw_best": 4,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    3,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 604,
+    "replaced": 33,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 8.9,
+   "think_ms_p95": 11.0,
+   "think_ms_max": 26.9,
+   "on_time": 1.0
+  }
+ ]
+}

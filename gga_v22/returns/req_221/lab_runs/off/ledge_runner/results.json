@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "ledge_runner",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/off/ledge_runner",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "ledge_runner": {
+   "n": 1,
+   "mean": 0.25380710659898476,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.25380710659898476,
+ "episodes": [
+  {
+   "game": "ledge_runner",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.25380710659898476,
+   "raw_best": 50,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1520,
+    "replaced": 0,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 7.5,
+   "think_ms_p95": 9.3,
+   "think_ms_max": 22.5,
+   "on_time": 1.0
+  }
+ ]
+}

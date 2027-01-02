@@ -1,0 +1,69 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 'Enter'] pointer=False aim=False turn=False start=['tap Enter'] restart=['tap Enter'] roles={}
+[kestrel] atlas: arms K, run_jump_12, run_jump_24, tap_8, run_jumphold, jump_zigzag
+[kestrel] start: 'tap Enter' left the screen (change 0.12) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.19s, 1 used, 0 errors): hold ArrowUp 400
+[kestrel] coach (32.6s, age 32.8s, first look): STATE=playing MODE=live SCORE=? ACT=move 10 480 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 44.8s gain=0.0 hud=15 nov/s=5.12 alive=45s deaths=0 (time)
+[kestrel] atlas: slot run_jump_12        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] atlas: slot run_jump_24        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (26.7s, age 26.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=move 183 489 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot tap_8              5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] atlas: slot K                  8.0s gain=0.0 hud=0 nov/s=0.00 alive=32s deaths=0 (time)
+[kestrel] atlas: slot run_jumphold       5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (31.0s, age 31.0s, screen frozen): STATE=gameover MODE=live SCORE=0 ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] coach (8.9s, age 9.0s, screen frozen): STATE=gameover MODE=live SCORE=0 ACT=tap Enter; wait 500; tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 1: 105.2 s, the longest so far
+[kestrel] attempt 1: 105.2 s, played by code:f0777305
+[kestrel] attempt 2: 1.4 s, played by code:f0777305
+[kestrel] start: 'tap Enter' no longer leaves that screen; forgotten
+[kestrel] coach (12.1s, age 12.2s, routine): STATE=playing MODE=live SCORE=3 ACT=tap Space KERNEL=none CODE=yes
+[kestrel] hold: score rose 0 -> 3 under the controller in play; new one not installed
+[kestrel] atlas: slot jump_zigzag        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (6.4s, age 6.6s, routine): STATE=playing MODE=live SCORE=1 ACT=hold ArrowDown KERNEL=keep CODE=keep
+[kestrel] atlas: slot K                 40.0s gain=4.0 hud=20 nov/s=4.57 alive=118s deaths=0 (time)
+[kestrel] coach (33.7s, age 33.8s, routine): STATE=gameover MODE=live SCORE=6 ACT=tap Enter; wait 500; tap Enter KERNEL=none CODE=none
+[kestrel] attempt 3: 68.0 s, played by code:f0777305
+[kestrel] attempt 4: 13.4 s, played by code:f0777305
+[kestrel] coach (32.9s, age 33.0s, screen frozen): STATE=gameover MODE=live SCORE=6 ACT=tap Enter; wait 500; tap Enter KERNEL=none CODE=none
+[kestrel] atlas: slot K                 40.2s gain=2.0 hud=10 nov/s=1.38 alive=158s deaths=0 (time)
+[kestrel] attempt 5: 10.4 s, played by code:f0777305
+[kestrel] attempt 6: 11.6 s, played by code:f0777305
+[kestrel] coach (29.6s, age 29.6s, game over (restarted)): STATE=playing MODE=live SCORE=1 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] attempt 7: 13.8 s, played by code:f0777305
+[kestrel] attempt 8: 9.8 s, played by code:f0777305
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=37 nov/s=6.28 alive=161s deaths=0 (time)
+[kestrel] attempt 9: 18.8 s, played by code:f0777305
+[kestrel] coach (30.2s, age 30.2s, game over (restarted)): STATE=playing MODE=live SCORE=2 ACT=hold ArrowDown KERNEL=none CODE=keep
+[kestrel] coach (12.8s, age 12.8s, game over (restarted)): STATE=playing MODE=live SCORE=8 ACT=hold ArrowDown KERNEL=none CODE=yes
+[kestrel] hold: score rose 0 -> 8 under the controller in play; new one not installed
+[kestrel] attempt 10: 16.0 s, played by code:f0777305
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=39 nov/s=6.63 alive=161s deaths=0 (time)
+[kestrel] coach (12.9s, age 13.0s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] hold: score rose 0 -> 8 under the controller in play; new one not installed
+[kestrel] attempt 11: 15.4 s, played by code:f0777305
+[kestrel] coach (9.7s, age 9.8s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 12: 9.6 s, played by code:849c1639
+[kestrel] coach (10.8s, age 10.8s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 13: 8.4 s, played by code:849c1639
+[kestrel] coach (9.5s, age 9.6s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 14: 11.6 s, played by code:5b004f23
+[kestrel] atlas: slot K                 40.2s gain=1.0 hud=41 nov/s=7.24 alive=161s deaths=0 (time)
+[kestrel] attempt 15: 8.4 s, played by code:dfeb3d16
+[kestrel] coach (13.5s, age 13.6s, routine): STATE=playing MODE=live SCORE=1 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 16: 11.6 s, played by code:3754d7d4
+[kestrel] coach (10.3s, age 10.4s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.0s, age 7.0s, game over (restarted)): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 17: 14.2 s, played by code:5ea8ca6d
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=31 nov/s=6.90 alive=161s deaths=0 (time)

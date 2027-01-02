@@ -1,0 +1,38 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=False, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 's'] pointer=False aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.35s, 1 used, 0 errors): hold Space 300; hold ArrowUp 400; hold Space 300
+[kestrel] coach (20.1s, age 20.2s, first look): STATE=playing MODE=live SCORE=0 ACT=hold ArrowRight+Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (5.6s, age 5.8s, routine): STATE=gameover MODE=live SCORE=80 ACT=wait 4000; tap Space KERNEL=none CODE=yes
+[kestrel] coach (8.7s, age 8.8s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowRight+Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.2s, age 3.4s, routine): STATE=playing MODE=live SCORE=320 ACT=hold ArrowRight+Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=700 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (3.4s, age 3.4s, routine): STATE=playing MODE=live SCORE=700 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (2.6s, age 2.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.8s, age 1.8s, routine): STATE=menu MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=playing MODE=live SCORE=80 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.3s, age 1.4s, routine): STATE=playing MODE=live SCORE=640 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.9s, age 2.0s, routine): STATE=gameover MODE=live SCORE=1180 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=40 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (2.2s, age 2.4s, routine): STATE=playing MODE=live SCORE=520 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=1060 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=gameover MODE=live SCORE=1060 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=400 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=gameover MODE=live SCORE=640 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=220 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (2.0s, age 2.0s, routine): STATE=playing MODE=live SCORE=1060 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.6s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=menu MODE=live SCORE=0 ACT=tap Space KERNEL=none CODE=keep
+[kestrel] coach (1.4s, age 1.6s, routine): STATE=playing MODE=live SCORE=100 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.4s, age 1.6s, routine): STATE=playing MODE=live SCORE=520 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.7s, age 1.8s, routine): STATE=playing MODE=live SCORE=520 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.6s, age 1.6s, routine): STATE=gameover MODE=live SCORE=760 ACT=wait 5000; tap Space; hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.4s, age 1.4s, routine): STATE=playing MODE=live SCORE=80 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.3s, age 1.4s, routine): STATE=playing MODE=live SCORE=380 ACT=hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.6s, age 1.8s, routine): STATE=gameover MODE=live SCORE=1040 ACT=wait 5000; tap Space; hold ArrowRight+Space KERNEL=none CODE=keep
+[kestrel] coach (1.5s, age 1.6s, routine): STATE=playing MODE=live SCORE=0 ACT=hold ArrowRight+Space KERNEL=none CODE=keep

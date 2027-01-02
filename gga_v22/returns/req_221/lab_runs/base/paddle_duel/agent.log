@@ -1,0 +1,50 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={} action=['1'] pointer=False aim=False turn=False start=['@button'] restart=['@button'] roles={}
+[kestrel] atlas: arms K
+[kestrel] coach: model server is up
+[kestrel] coach (4.1s, age 4.2s, first look): STATE=menu MODE=live SCORE=0 ACT=tap 1 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'mouse': False, 'l CODE=none
+[kestrel] coach: model server is up
+[kestrel] actor (0.31s, 1 used, 0 errors): hold a 600
+[kestrel] coach (2.7s, age 2.8s, screen frozen): STATE=menu MODE=live SCORE=0 ACT=click 600 550; tap 1; wait 400; tap 1 KERNEL=keep CODE=none
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (3.1s, age 3.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 1500 KERNEL=keep CODE=none
+[kestrel] coach (9.9s, age 10.0s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (18.6s, age 18.8s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.3s, age 20.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL={'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'mouse': False, 'l CODE=none
+[kestrel] controller: paddle {'type': 'paddle', 'side': 'left', 'keys': {'minus': 'q', 'plus': 'a'}, 'mouse': False, 'launch': '1'}
+[kestrel] coach (11.0s, age 11.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.5s, age 19.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.5s, age 19.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold q 500 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.8s, age 16.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold q 700 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.8s, age 19.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (18.1s, age 18.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.4s, age 20.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (14.7s, age 14.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (17.0s, age 17.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (28.6s, age 28.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.0s, age 11.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (19.8s, age 20.0s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 50 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (21.5s, age 21.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 50 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (15.0s, age 15.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=hold a 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.7s, age 7.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 50 KERNEL=none CODE=keep
+[kestrel] coach (2.6s, age 2.8s, routine): STATE=playing MODE=live SCORE=1 ACT=wait 50 KERNEL=none CODE=keep
+[kestrel] coach (8.3s, age 8.4s, routine): STATE=playing MODE=live SCORE=1 ACT=wait 50 KERNEL=none CODE=yes
+[kestrel] hold: score rose 0 -> 1 under the controller in play; new one not installed
+[kestrel] coach (1.8s, age 1.8s, routine): STATE=gameover MODE=live SCORE=1 ACT=wait 50 KERNEL=keep CODE=keep

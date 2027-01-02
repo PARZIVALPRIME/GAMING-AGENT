@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "ember_courier",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/ember_courier",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.1,
+ "summary": {
+  "ember_courier": {
+   "n": 1,
+   "mean": 0.28205128205128205,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.28205128205128205,
+ "episodes": [
+  {
+   "game": "ember_courier",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.28205128205128205,
+   "raw_best": 11,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    1,
+    9,
+    9,
+    9,
+    11,
+    11
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1021,
+    "replaced": 3,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 13.9,
+   "think_ms_p95": 15.3,
+   "think_ms_max": 28.2,
+   "on_time": 1.0
+  }
+ ]
+}

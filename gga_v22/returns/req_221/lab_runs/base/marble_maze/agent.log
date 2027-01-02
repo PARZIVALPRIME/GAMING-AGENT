@@ -1,0 +1,90 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=False aim=False turn=False start=[] restart=[] roles={}
+[kestrel] atlas: arms K, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, fire_spin
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.31s, 1 used, 0 errors): hold ArrowRight 800
+[kestrel] coach (27.7s, age 27.8s, first look): STATE=playing MODE=live SCORE=1 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.0s, age 11.2s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=hold ArrowUp KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=1 ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] coach (2.8s, age 3.0s, routine): STATE=playing MODE=live SCORE=1 ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] atlas: slot K                 44.8s gain=0.0 hud=96 nov/s=6.44 alive=45s deaths=0 (time)
+[kestrel] atlas: slot fire_zigzag        8.0s gain=1.0 hud=28 nov/s=6.75 alive=32s deaths=0 (time)
+[kestrel] coach (7.9s, age 8.0s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] hold: score rose 1 -> 2 under the controller in play; new one not installed
+[kestrel] atlas: slot fire_spin_thrust   7.8s gain=0.0 hud=15 nov/s=2.69 alive=31s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_orbit         5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (9.2s, age 9.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowDown 300; hold ArrowRight 300; hold ArrowUp 300 KERNEL=none CODE=yes
+[kestrel] hold: score rose 1 -> 2 under the controller in play; new one not installed
+[kestrel] coach (4.1s, age 4.2s, routine): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 200 KERNEL=keep CODE=keep
+[kestrel] atlas: slot K                  8.0s gain=0.0 hud=24 nov/s=5.81 alive=32s deaths=0 (time)
+[kestrel] atlas: slot fire_sweep_slow    8.0s gain=0.0 hud=14 nov/s=3.06 alive=32s deaths=0 (time)
+[kestrel] coach (8.3s, age 8.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 400 KERNEL=none CODE=yes
+[kestrel] hold: score rose 1 -> 2 under the controller in play; new one not installed
+[kestrel] atlas: slot fire_spin          5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (15.9s, age 16.0s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 400; hold ArrowRight 200; hold ArrowUp 200 KERNEL=none CODE=yes
+[kestrel] hold: score rose 1 -> 2 under the controller in play; new one not installed
+[kestrel] atlas: slot fire_zigzag        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] atlas: no progress for 25s of play: restart probe 1
+[kestrel] atlas: slot fire_zigzag        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+[kestrel] coach (8.4s, age 8.6s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 500; hold ArrowRight 200; hold ArrowUp 300 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.3s, age 6.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 500 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 16.0s gain=0.0 hud=20 nov/s=3.75 alive=64s deaths=0 (time)
+[kestrel] atlas: slot fire_zigzag       11.2s gain=0.0 hud=19 nov/s=3.53 alive=45s deaths=0 (dead screen)
+[kestrel] coach (16.1s, age 16.2s, routine): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 600; hold ArrowRight 200; hold ArrowUp 200 KERNEL=keep CODE=keep
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] coach (11.2s, age 11.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 700; hold ArrowRight 200; hold ArrowUp 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.7s, age 3.8s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 800 KERNEL=none CODE=keep
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot K                 16.2s gain=0.0 hud=29 nov/s=6.42 alive=65s deaths=0 (time)
+[kestrel] coach (16.3s, age 16.4s, routine): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 600 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag       13.4s gain=0.0 hud=18 nov/s=3.10 alive=54s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] coach (7.7s, age 7.8s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 500 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot K                 16.2s gain=0.0 hud=21 nov/s=6.60 alive=65s deaths=0 (time)
+[kestrel] coach (24.1s, age 24.2s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 500 KERNEL=none CODE=yes
+[kestrel] coach (12.9s, age 13.0s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 300 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag       12.6s gain=0.0 hud=17 nov/s=3.06 alive=50s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] coach (18.6s, age 18.8s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot K                 16.2s gain=0.0 hud=27 nov/s=6.94 alive=65s deaths=0 (time)
+[kestrel] coach (15.2s, age 15.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.0s, age 10.2s, routine): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 400 KERNEL=none CODE=yes
+[kestrel] atlas: slot fire_zigzag       11.8s gain=0.0 hud=16 nov/s=3.47 alive=47s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] coach (12.9s, age 13.0s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowLeft 300 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot K                 16.2s gain=0.0 hud=28 nov/s=6.39 alive=65s deaths=0 (time)
+[kestrel] coach (24.4s, age 24.6s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowLeft 350 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        9.8s gain=0.0 hud=15 nov/s=3.37 alive=39s deaths=0 (dead screen)
+[kestrel] coach (6.6s, age 6.6s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowDown 350 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot fire_zigzag        5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+[kestrel] atlas: slot K                 16.2s gain=0.0 hud=16 nov/s=5.59 alive=65s deaths=0 (time)
+[kestrel] coach (30.1s, age 30.2s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowDown 350 KERNEL=none CODE=yes
+[kestrel] coach (3.2s, age 3.2s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 1200; hold ArrowRight 1500 KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] coach (3.2s, age 3.4s, screen frozen): STATE=playing MODE=live SCORE=2 ACT=hold ArrowUp 600; hold ArrowLeft 800 KERNEL=none CODE=none

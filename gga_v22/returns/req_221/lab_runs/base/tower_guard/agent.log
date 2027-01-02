@@ -1,0 +1,60 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={} action=['Space', 'Escape', '1'] pointer=True aim=False turn=False start=['tap Space'] restart=['tap Space'] roles={}
+[kestrel] atlas: arms K, click_movers, click_grid, click_center
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.34s, 1 used, 0 errors): click 888 273
+[kestrel] coach (27.8s, age 18.6s, first look): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 648 137; click 290 350 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.9s, age 8.2s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 250 350; click 250 550 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.8s, age 9.0s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 368 272; tap 1; click 368 368 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (14.0s, age 10.6s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 592 312; tap 1; click 696 312 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 44.8s gain=0.0 hud=37 nov/s=1.35 alive=45s deaths=0 (time)
+[kestrel] coach (17.9s, age 12.4s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 700 168; tap 1; click 700 264; tap 1; click 700 360 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot click_movers       8.0s gain=0.0 hud=6 nov/s=2.44 alive=32s deaths=0 (time)
+[kestrel] atlas: slot click_grid         8.0s gain=0.0 hud=5 nov/s=2.87 alive=32s deaths=0 (time)
+[kestrel] coach (21.0s, age 15.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 450 150; tap 1; click 550 200; tap 1; click 450 250 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot click_center       8.0s gain=0.0 hud=5 nov/s=4.87 alive=32s deaths=0 (time)
+[kestrel] coach (28.9s, age 21.8s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 555 110; tap 1; click 450 200; tap 1; click 555 250 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (28.0s, age 21.0s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 565 130; tap 1; click 255 270 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                  8.0s gain=0.0 hud=11 nov/s=1.37 alive=32s deaths=0 (time)
+[kestrel] coach (27.6s, age 20.6s, routine): STATE=playing MODE=live SCORE=1 ACT=tap R; wait 400; tap 1; click 565 130; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (30.3s, age 22.8s, routine): STATE=gameover MODE=live SCORE=1 ACT=tap R; wait 600; tap Space; wait 600; tap 1; click 565 110 KERNEL=none CODE=yes
+[kestrel] atlas: slot K                 40.0s gain=0.0 hud=76 nov/s=2.05 alive=117s deaths=0 (time)
+[kestrel] coach (29.6s, age 22.2s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 419 172; tap 1; click 321 312; tap Escape; tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=26 nov/s=0.76 alive=157s deaths=0 (time)
+[kestrel] coach (28.6s, age 20.6s, screen frozen): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 216 421; tap 1; click 680 531; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (20.5s, age 15.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 845 383; tap Escape; wait 300; click 845 383; tap U; tap  KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (27.9s, age 20.6s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 845 383; tap Escape; wait 300; click 845 383; tap U; tap  KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=12 nov/s=2.57 alive=161s deaths=0 (time)
+[kestrel] coach (16.3s, age 11.4s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 823 225; tap 1; click 583 377; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (28.9s, age 21.4s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 458 470; wait 200; click 458 470; tap U; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.0s, age 7.4s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 648 187; wait 200; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=41 nov/s=2.11 alive=161s deaths=0 (time)
+[kestrel] coach (9.4s, age 7.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 648 187; wait 200; tap Escape KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (14.7s, age 11.0s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 458 470; wait 200; tap 1; click 648 187; wait 200; tap Es KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=10 nov/s=2.52 alive=161s deaths=0 (time)
+[kestrel] coach (28.2s, age 20.4s, routine): STATE=playing MODE=live SCORE=1 ACT=tap 1; click 390 470; wait 200; tap 1; click 580 470; wait 200; tap Es KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.0s, age 4.4s, screen frozen): STATE=menu MODE=live SCORE=1 ACT=tap 1; click 437 620; wait 300; tap Escape; wait 200; tap Space KERNEL=none CODE=yes
+[kestrel] coach (10.0s, age 7.2s, routine): STATE=playing MODE=live SCORE=1 ACT=click 383 425; tap U; tap Escape; wait 200; tap Space KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.2s, age 2.2s, routine): STATE=playing MODE=live SCORE=1 ACT=click 382 471; tap U; tap Escape; wait 300; tap Space KERNEL=none CODE=keep

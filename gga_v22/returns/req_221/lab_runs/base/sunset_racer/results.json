@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "sunset_racer",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/sunset_racer",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "sunset_racer": {
+   "n": 1,
+   "mean": 1.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 1.0,
+ "episodes": [
+  {
+   "game": "sunset_racer",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 1.0,
+   "raw_best": 16032,
+   "wall_s": 385.4,
+   "speed": 0.974,
+   "best_by_minute": [
+    3759,
+    3759,
+    4454,
+    7958,
+    10405,
+    16014
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1429,
+    "replaced": 5,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 29.8,
+   "think_ms_p95": 35.9,
+   "think_ms_max": 63.8,
+   "on_time": 1.0
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=[] pointer=False aim=False turn=False start=[] restart=[] roles={}
+[kestrel] atlas: arms K, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, fire_spin
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.64s, 1 used, 0 errors): hold Z 1500
+[kestrel] actor (0.26s, 26 used, 0 errors): hold Z+ArrowUp 500
+[kestrel] coach (29.1s, age 29.2s, first look): STATE=playing MODE=live SCORE=0 ACT=hold Z+ArrowUp 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.1s, age 7.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.5s, age 8.6s, routine): STATE=playing MODE=live SCORE=50 ACT=hold Z+ArrowUp 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 44.8s gain=0.0 hud=59 nov/s=4.30 alive=45s deaths=0 (time)
+[kestrel] coach (10.5s, age 10.6s, routine): STATE=playing MODE=live SCORE=50 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_zigzag        8.0s gain=0.0 hud=12 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] atlas: slot fire_spin_thrust   8.0s gain=0.0 hud=13 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] atlas: slot fire_orbit         8.0s gain=0.0 hud=20 nov/s=2.75 alive=32s deaths=0 (time)
+[kestrel] coach (22.6s, age 22.6s, routine): STATE=playing MODE=live SCORE=50 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                  8.0s gain=50.0 hud=24 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] coach (7.3s, age 7.4s, routine): STATE=playing MODE=live SCORE=100 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_sweep_slow    8.0s gain=50.0 hud=26 nov/s=3.12 alive=32s deaths=0 (time)
+[kestrel] coach (7.8s, age 8.0s, routine): STATE=playing MODE=live SCORE=100 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (11.0s, age 11.2s, routine): STATE=playing MODE=live SCORE=208 ACT=hold Z+ArrowLeft 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.0s, age 10.2s, routine): STATE=playing MODE=live SCORE=500 ACT=hold Z+ArrowLeft 150 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot fire_spin          8.0s gain=0.0 hud=19 nov/s=4.50 alive=32s deaths=0 (time)
+[kestrel] coach (4.0s, age 4.0s, routine): STATE=playing MODE=live SCORE=650 ACT=hold Z+ArrowLeft 150 KERNEL=none CODE=keep
+[kestrel] coach (4.0s, age 4.2s, routine): STATE=playing MODE=live SCORE=1000 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=keep
+[kestrel] coach (3.4s, age 3.4s, routine): STATE=playing MODE=live SCORE=1050 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=keep
+[kestrel] coach (4.7s, age 4.8s, routine): STATE=playing MODE=live SCORE=1250 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=keep
+[kestrel] atlas: slot fire_sweep_slow   40.0s gain=550.0 hud=138 nov/s=4.35 alive=133s deaths=0 (time)
+[kestrel] coach (3.1s, age 3.2s, routine): STATE=playing MODE=live SCORE=1400 ACT=hold Z+ArrowRight 150 KERNEL=none CODE=keep
+[kestrel] coach (4.8s, age 5.0s, routine): STATE=playing MODE=live SCORE=1400 ACT=hold Z+ArrowRight 600 KERNEL=none CODE=keep
+[kestrel] coach (4.2s, age 4.4s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Z+ArrowUp 200 KERNEL=none CODE=keep
+[kestrel] atlas: slot fire_sweep_slow   40.2s gain=650.0 hud=152 nov/s=2.85 alive=161s deaths=0 (time)
+[kestrel] coach (3.9s, age 4.0s, routine): STATE=playing MODE=live SCORE=0 ACT=hold Z+ArrowRight 400 KERNEL=none CODE=keep
+[kestrel] coach (3.9s, age 4.0s, routine): STATE=playing MODE=live SCORE=150 ACT=hold Z+ArrowUp 200 KERNEL=none CODE=keep
+[kestrel] coach (4.5s, age 4.6s, routine): STATE=playing MODE=live SCORE=200 ACT=hold Z+ArrowRight+ArrowUp 600 KERNEL=none CODE=keep
+[kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=145 nov/s=2.95 alive=161s deaths=0 (time)
+[kestrel] coach (2.5s, age 2.6s, routine): STATE=playing MODE=live SCORE=400 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.4s, age 2.6s, routine): STATE=playing MODE=live SCORE=642 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] atlas: slot fire_sweep_slow   40.2s gain=400.0 hud=155 nov/s=2.65 alive=161s deaths=0 (time)
+[kestrel] atlas: slot K                 16.2s gain=286.0 hud=68 nov/s=2.81 alive=65s deaths=0 (time)
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=750 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.5s, age 2.6s, routine): STATE=playing MODE=live SCORE=800 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=850 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.6s, age 2.6s, routine): STATE=playing MODE=live SCORE=928 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=1000 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=1200 ACT=hold Z 200 KERNEL=none CODE=keep
+[kestrel] atlas: slot K                 40.2s gain=150.0 hud=148 nov/s=3.52 alive=161s deaths=0 (time)
+[kestrel] coach (2.3s, age 2.4s, routine): STATE=playing MODE=live SCORE=1250 ACT=hold Z 200 KERNEL=none CODE=keep

@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "buoy_run",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/buoy_run",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "buoy_run": {
+   "n": 1,
+   "mean": 0.0,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.0,
+ "episodes": [
+  {
+   "game": "buoy_run",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.0,
+   "raw_best": 0,
+   "wall_s": 375.9,
+   "speed": 1.0,
+   "best_by_minute": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1202,
+    "replaced": 104,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 9.8,
+   "think_ms_p95": 12.4,
+   "think_ms_max": 27.3,
+   "on_time": 1.0
+  }
+ ]
+}

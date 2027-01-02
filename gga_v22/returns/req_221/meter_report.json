@@ -1,0 +1,1022 @@
+[
+ {
+  "tag": "base",
+  "game": "brick_breaker",
+  "truth_n": 359,
+  "truth_last": 1550,
+  "whole": [
+   35,
+   26,
+   31
+  ],
+  "crop": null,
+  "hud_events": 647,
+  "hud_rho": 0.48,
+  "who": [
+   [
+    "K",
+    1362
+   ],
+   [
+    "run_jump_12",
+    262
+   ],
+   [
+    "kestrel",
+    120
+   ],
+   [
+    "run_jump_24",
+    25
+   ]
+  ],
+  "p95_ms": 13.8
+ },
+ {
+  "tag": "base",
+  "game": "bubble_merge",
+  "truth_n": 359,
+  "truth_last": 438,
+  "whole": [
+   19,
+   12,
+   14
+  ],
+  "crop": null,
+  "hud_events": 519,
+  "hud_rho": 0.51,
+  "who": [
+   [
+    "K",
+    1663
+   ],
+   [
+    "click_movers",
+    40
+   ],
+   [
+    "click_center",
+    36
+   ],
+   [
+    "kestrel",
+    30
+   ]
+  ],
+  "p95_ms": 16.8
+ },
+ {
+  "tag": "base",
+  "game": "bullet_storm",
+  "truth_n": 359,
+  "truth_last": 1250,
+  "whole": [
+   31,
+   30,
+   30
+  ],
+  "crop": null,
+  "hud_events": 1131,
+  "hud_rho": 0.64,
+  "who": [
+   [
+    "fire_sweep_slow",
+    862
+   ],
+   [
+    "K",
+    743
+   ],
+   [
+    "fire_zigzag",
+    40
+   ],
+   [
+    "fire_spin_thrust",
+    40
+   ]
+  ],
+  "p95_ms": 28.0
+ },
+ {
+  "tag": "base",
+  "game": "buoy_run",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": [
+   29,
+   29,
+   29
+  ],
+  "crop": null,
+  "hud_events": 406,
+  "hud_rho": null,
+  "who": [
+   [
+    "K",
+    1619
+   ],
+   [
+    "kestrel",
+    70
+   ],
+   [
+    "accel_wiggle",
+    40
+   ],
+   [
+    "accel",
+    38
+   ]
+  ],
+  "p95_ms": 12.4
+ },
+ {
+  "tag": "base",
+  "game": "comet_golf",
+  "truth_n": 359,
+  "truth_last": 54,
+  "whole": [
+   30,
+   30,
+   30
+  ],
+  "crop": null,
+  "hud_events": 162,
+  "hud_rho": 0.24,
+  "who": [
+   [
+    "K",
+    1553
+   ],
+   [
+    "kestrel",
+    48
+   ],
+   [
+    "aim_fire",
+    40
+   ],
+   [
+    "click_movers",
+    40
+   ]
+  ],
+  "p95_ms": 11.1
+ },
+ {
+  "tag": "base",
+  "game": "crane_stack",
+  "truth_n": 359,
+  "truth_last": 14,
+  "whole": [
+   23,
+   23,
+   23
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    1799
+   ]
+  ],
+  "p95_ms": 13.2
+ },
+ {
+  "tag": "base",
+  "game": "echo_vault",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": [
+   30,
+   30,
+   30
+  ],
+  "crop": null,
+  "hud_events": 23,
+  "hud_rho": 0.59,
+  "who": [
+   [
+    "K",
+    1698
+   ],
+   [
+    "click_movers",
+    40
+   ],
+   [
+    "click_grid",
+    25
+   ],
+   [
+    "click_center",
+    25
+   ]
+  ],
+  "p95_ms": 13.5
+ },
+ {
+  "tag": "base",
+  "game": "ember_courier",
+  "truth_n": 359,
+  "truth_last": 5,
+  "whole": [
+   31,
+   29,
+   30
+  ],
+  "crop": null,
+  "hud_events": 546,
+  "hud_rho": 0.63,
+  "who": [
+   [
+    "K",
+    1653
+   ],
+   [
+    "run_jump_12",
+    40
+   ],
+   [
+    "run_jump_24",
+    40
+   ],
+   [
+    "zigzag_10",
+    40
+   ]
+  ],
+  "p95_ms": 15.3
+ },
+ {
+  "tag": "base",
+  "game": "fair_mines",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": [
+   21,
+   2,
+   4
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    1799
+   ]
+  ],
+  "p95_ms": 7.5
+ },
+ {
+  "tag": "base",
+  "game": "falling_blocks",
+  "truth_n": 359,
+  "truth_last": 6010,
+  "whole": [
+   25,
+   5,
+   16
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    1786
+   ],
+   [
+    "K",
+    13
+   ]
+  ],
+  "p95_ms": 7.9
+ },
+ {
+  "tag": "base",
+  "game": "ice_slide",
+  "truth_n": 359,
+  "truth_last": 15,
+  "whole": [
+   24,
+   24,
+   24
+  ],
+  "crop": null,
+  "hud_events": 7,
+  "hud_rho": 0.24,
+  "who": [
+   [
+    "kestrel",
+    1657
+   ],
+   [
+    "K",
+    142
+   ]
+  ],
+  "p95_ms": 7.7
+ },
+ {
+  "tag": "base",
+  "game": "lantern_cave",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": [
+   29,
+   29,
+   29
+  ],
+  "crop": null,
+  "hud_events": 576,
+  "hud_rho": 0.39,
+  "who": [
+   [
+    "K",
+    1667
+   ],
+   [
+    "run_jump_12",
+    40
+   ],
+   [
+    "run_jump_24",
+    40
+   ],
+   [
+    "tap_8",
+    40
+   ]
+  ],
+  "p95_ms": 15.9
+ },
+ {
+  "tag": "base",
+  "game": "ledge_runner",
+  "truth_n": 359,
+  "truth_last": 21,
+  "whole": [
+   54,
+   48,
+   49
+  ],
+  "crop": null,
+  "hud_events": 409,
+  "hud_rho": 0.39,
+  "who": [
+   [
+    "run_jumphold",
+    794
+   ],
+   [
+    "K",
+    663
+   ],
+   [
+    "run_jump_12",
+    210
+   ],
+   [
+    "kestrel",
+    52
+   ]
+  ],
+  "p95_ms": 12.5
+ },
+ {
+  "tag": "base",
+  "game": "marble_maze",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": [
+   49,
+   0,
+   49
+  ],
+  "crop": null,
+  "hud_events": 419,
+  "hud_rho": 0.03,
+  "who": [
+   [
+    "fire_zigzag",
+    890
+   ],
+   [
+    "K",
+    743
+   ],
+   [
+    "fire_sweep_slow",
+    40
+   ],
+   [
+    "fire_spin_thrust",
+    39
+   ]
+  ],
+  "p95_ms": 23.9
+ },
+ {
+  "tag": "base",
+  "game": "moth_watch",
+  "truth_n": 359,
+  "truth_last": 25,
+  "whole": [
+   32,
+   28,
+   31
+  ],
+  "crop": null,
+  "hud_events": 170,
+  "hud_rho": 0.92,
+  "who": [
+   [
+    "K",
+    1605
+   ],
+   [
+    "aim_fire",
+    40
+   ],
+   [
+    "click_grid",
+    40
+   ],
+   [
+    "fire_center",
+    40
+   ]
+  ],
+  "p95_ms": 11.1
+ },
+ {
+  "tag": "base",
+  "game": "orchard_keeper",
+  "truth_n": 359,
+  "truth_last": 9782,
+  "whole": [
+   29,
+   24,
+   27
+  ],
+  "crop": null,
+  "hud_events": 182,
+  "hud_rho": 0.57,
+  "who": [
+   [
+    "K",
+    1672
+   ],
+   [
+    "click_movers",
+    40
+   ],
+   [
+    "click_grid",
+    40
+   ],
+   [
+    "click_center",
+    40
+   ]
+  ],
+  "p95_ms": 15.9
+ },
+ {
+  "tag": "base",
+  "game": "paddle_duel",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": [
+   18,
+   18,
+   18
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    1799
+   ]
+  ],
+  "p95_ms": 12.8
+ },
+ {
+  "tag": "base",
+  "game": "polarity_gates",
+  "truth_n": 359,
+  "truth_last": 2,
+  "whole": [
+   30,
+   30,
+   30
+  ],
+  "crop": null,
+  "hud_events": 217,
+  "hud_rho": 0.57,
+  "who": [
+   [
+    "K",
+    1664
+   ],
+   [
+    "run_jump_12",
+    25
+   ],
+   [
+    "run_jump_24",
+    25
+   ],
+   [
+    "tap_8",
+    25
+   ]
+  ],
+  "p95_ms": 14.7
+ },
+ {
+  "tag": "base",
+  "game": "rail_switch",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": [
+   36,
+   34,
+   34
+  ],
+  "crop": null,
+  "hud_events": 204,
+  "hud_rho": 0.23,
+  "who": [
+   [
+    "click_movers",
+    915
+   ],
+   [
+    "K",
+    697
+   ],
+   [
+    "kestrel",
+    112
+   ],
+   [
+    "click_grid",
+    40
+   ]
+  ],
+  "p95_ms": 11.0
+ },
+ {
+  "tag": "base",
+  "game": "rooftop_runner",
+  "truth_n": 359,
+  "truth_last": 220,
+  "whole": [
+   33,
+   27,
+   27
+  ],
+  "crop": null,
+  "hud_events": 808,
+  "hud_rho": 0.57,
+  "who": [
+   [
+    "K",
+    958
+   ],
+   [
+    "run_jump_12",
+    669
+   ],
+   [
+    "run_jump_24",
+    40
+   ],
+   [
+    "tap_8",
+    40
+   ]
+  ],
+  "p95_ms": 20.0
+ },
+ {
+  "tag": "base",
+  "game": "sunset_racer",
+  "truth_n": 359,
+  "truth_last": 15936,
+  "whole": [
+   30,
+   14,
+   27
+  ],
+  "crop": null,
+  "hud_events": 1369,
+  "hud_rho": 0.78,
+  "who": [
+   [
+    "K",
+    1588
+   ],
+   [
+    "accel_wiggle",
+    40
+   ],
+   [
+    "accel",
+    40
+   ],
+   [
+    "run_jump_12",
+    40
+   ]
+  ],
+  "p95_ms": 36.0
+ },
+ {
+  "tag": "base",
+  "game": "tower_guard",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": [
+   29,
+   29,
+   29
+  ],
+  "crop": null,
+  "hud_events": 291,
+  "hud_rho": null,
+  "who": [
+   [
+    "K",
+    1645
+   ],
+   [
+    "click_movers",
+    40
+   ],
+   [
+    "click_grid",
+    40
+   ],
+   [
+    "click_center",
+    40
+   ]
+  ],
+  "p95_ms": 23.0
+ },
+ {
+  "tag": "base",
+  "game": "vector_rocks",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": [
+   33,
+   33,
+   33
+  ],
+  "crop": null,
+  "hud_events": 86,
+  "hud_rho": 0.31,
+  "who": [
+   [
+    "fire_zigzag",
+    843
+   ],
+   [
+    "K",
+    745
+   ],
+   [
+    "kestrel",
+    45
+   ],
+   [
+    "fire_spin_thrust",
+    40
+   ]
+  ],
+  "p95_ms": 11.6
+ },
+ {
+  "tag": "base",
+  "game": "weigh_house",
+  "truth_n": 359,
+  "truth_last": 22,
+  "whole": [
+   24,
+   24,
+   24
+  ],
+  "crop": null,
+  "hud_events": 12,
+  "hud_rho": 0.35,
+  "who": [
+   [
+    "kestrel",
+    1656
+   ],
+   [
+    "K",
+    143
+   ]
+  ],
+  "p95_ms": 7.7
+ },
+ {
+  "tag": "off",
+  "game": "brick_breaker",
+  "truth_n": 359,
+  "truth_last": 155,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 7.4
+ },
+ {
+  "tag": "off",
+  "game": "bubble_merge",
+  "truth_n": 359,
+  "truth_last": 146,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 15.8
+ },
+ {
+  "tag": "off",
+  "game": "bullet_storm",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 19.5
+ },
+ {
+  "tag": "off",
+  "game": "buoy_run",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 8.4
+ },
+ {
+  "tag": "off",
+  "game": "comet_golf",
+  "truth_n": 359,
+  "truth_last": 30,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 6.3
+ },
+ {
+  "tag": "off",
+  "game": "crane_stack",
+  "truth_n": 359,
+  "truth_last": 5,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 8.2
+ },
+ {
+  "tag": "off",
+  "game": "echo_vault",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 5.7
+ },
+ {
+  "tag": "off",
+  "game": "ember_courier",
+  "truth_n": 359,
+  "truth_last": 9,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 10.8
+ },
+ {
+  "tag": "off",
+  "game": "fair_mines",
+  "truth_n": 359,
+  "truth_last": 12,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 4.5
+ },
+ {
+  "tag": "off",
+  "game": "falling_blocks",
+  "truth_n": 359,
+  "truth_last": 6280,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 9.7
+ },
+ {
+  "tag": "off",
+  "game": "ice_slide",
+  "truth_n": 359,
+  "truth_last": 31,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 7.0
+ },
+ {
+  "tag": "off",
+  "game": "lantern_cave",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 11.7
+ },
+ {
+  "tag": "off",
+  "game": "ledge_runner",
+  "truth_n": 359,
+  "truth_last": 6,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 9.3
+ },
+ {
+  "tag": "off",
+  "game": "marble_maze",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 15.6
+ },
+ {
+  "tag": "off",
+  "game": "moth_watch",
+  "truth_n": 359,
+  "truth_last": 19,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 7.9
+ },
+ {
+  "tag": "off",
+  "game": "orchard_keeper",
+  "truth_n": 359,
+  "truth_last": 11202,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 11.3
+ },
+ {
+  "tag": "off",
+  "game": "paddle_duel",
+  "truth_n": 359,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 7.3
+ },
+ {
+  "tag": "off",
+  "game": "polarity_gates",
+  "truth_n": 359,
+  "truth_last": 4,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 11.0
+ },
+ {
+  "tag": "off",
+  "game": "rail_switch",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 12.1
+ },
+ {
+  "tag": "off",
+  "game": "rooftop_runner",
+  "truth_n": 359,
+  "truth_last": 30,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 16.9
+ },
+ {
+  "tag": "off",
+  "game": "sunset_racer",
+  "truth_n": 359,
+  "truth_last": 269,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 35.1
+ },
+ {
+  "tag": "off",
+  "game": "tower_guard",
+  "truth_n": 359,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 9.2
+ },
+ {
+  "tag": "off",
+  "game": "vector_rocks",
+  "truth_n": 359,
+  "truth_last": 100,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 5.6
+ },
+ {
+  "tag": "off",
+  "game": "weigh_house",
+  "truth_n": 359,
+  "truth_last": 74,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 4.8
+ }
+]

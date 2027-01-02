@@ -1,0 +1,40 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=False, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={} action=['Enter'] pointer=True aim=False turn=False start=['tap Enter'] restart=['tap Enter'] roles={'good': ['green']}
+[kestrel] start: 'tap Enter' left the screen (change 0.52) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.23s, 1 used, 0 errors): click 502 715
+[kestrel] coach (34.2s, age 34.2s, first look): STATE=playing MODE=live SCORE=? ACT=wait 500 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (33.7s, age 33.8s, screen frozen): STATE=gameover MODE=live SCORE=0 ACT=tap Enter KERNEL=none CODE=none
+[kestrel] controller stopped: KeyError: 't'
+[kestrel] actor (0.51s, 26 used, 0 errors): tap Enter; wait 3000; click 352 406; wait 1000; click 529 406; wait 1000; click 706 406; w
+[kestrel] coach (32.4s, age 32.6s, screen frozen): STATE=gameover MODE=live SCORE=0 ACT=tap Enter KERNEL=none CODE=none
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] start: 'tap Enter' left the screen (change 1.00) at 112.8s
+[kestrel] coach (25.7s, age 25.8s, controller error): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 1: 135.0 s, the longest so far
+[kestrel] attempt 1: 135.0 s, played by none
+[kestrel] attempt 2: 1.4 s, played by code:30dc3cc2
+[kestrel] start: 'tap Enter' no longer leaves that screen; forgotten
+[kestrel] coach (25.4s, age 25.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=click 500 406 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (32.4s, age 32.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] actor (0.29s, 51 used, 0 errors): click 672 400; wait 500
+[kestrel] coach (18.1s, age 18.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (10.1s, age 10.2s, routine): STATE=playing MODE=live SCORE=0 ACT=wait 200 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.1s, age 7.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (24.7s, age 24.8s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 300 KERNEL=none CODE=yes
+[kestrel] coach (12.2s, age 12.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (31.3s, age 31.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] coach (25.1s, age 25.2s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] coach (31.6s, age 31.6s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 100 KERNEL=none CODE=yes
+[kestrel] coach (11.3s, age 11.4s, screen frozen): STATE=playing MODE=live SCORE=0 ACT=wait 50 KERNEL=none CODE=yes
+[kestrel] controller: code

@@ -1,0 +1,35 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={} action=[] pointer=True aim=False turn=True start=['@button'] restart=['@button'] roles={}
+[kestrel] atlas: arms K, click_movers, click_grid, click_center
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] coach (18.8s, age 18.8s, first look): STATE=menu MODE=turns SCORE=0 ACT=click 204 259 KERNEL=none CODE=none
+[kestrel] coach (12.4s, age 12.6s, your move): STATE=playing MODE=turns SCORE=1 ACT=click 203 222 KERNEL=none CODE=none
+[kestrel] coach (8.4s, age 8.6s, your move): STATE=playing MODE=turns SCORE=2 ACT=click 166 259 KERNEL=none CODE=none
+[kestrel] coach (17.7s, age 17.8s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 129 371 KERNEL=none CODE=none
+[kestrel] coach (23.1s, age 23.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 278 296 KERNEL=none CODE=none
+[kestrel] coach (7.4s, age 7.4s, your move): STATE=gameover MODE=turns SCORE=25 ACT=click 159 565 KERNEL=none CODE=none
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (3.4s, age 3.4s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 48 113 KERNEL=none CODE=none
+[kestrel] coach (5.4s, age 5.6s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 65 145 KERNEL=none CODE=none
+[kestrel] coach (13.6s, age 13.8s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 119 179 KERNEL=none CODE=none
+[kestrel] coach (6.7s, age 6.8s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 82 179 KERNEL=none CODE=none
+[kestrel] coach (15.1s, age 15.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 119 143 KERNEL=none CODE=none
+[kestrel] coach (21.8s, age 21.8s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 45 215 KERNEL=none CODE=none
+[kestrel] coach (13.9s, age 14.0s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 82 215; click 45 251; click 82 251 KERNEL=none CODE=none
+[kestrel] coach (21.1s, age 21.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 45 251; click 82 107 KERNEL=none CODE=none
+[kestrel] coach (7.3s, age 7.4s, your move): STATE=gameover MODE=turns SCORE=25 ACT=click 159 565 KERNEL=none CODE=none
+[kestrel] coach (4.0s, age 4.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 193 251 KERNEL=none CODE=none
+[kestrel] coach (4.0s, age 4.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 156 251 KERNEL=none CODE=none
+[kestrel] coach (5.5s, age 5.6s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 230 251 KERNEL=none CODE=none
+[kestrel] coach (12.0s, age 12.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 267 251 KERNEL=none CODE=none
+[kestrel] coach (23.5s, age 23.6s, your move): STATE=playing MODE=turns SCORE=25 ACT=rclick 156 215 KERNEL=none CODE=none
+[kestrel] coach (24.3s, age 24.4s, your move): STATE=playing MODE=turns SCORE=25 ACT=rclick 193 288; click 304 251 KERNEL=none CODE=none
+[kestrel] coach (25.4s, age 25.4s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 304 251 KERNEL=none CODE=none
+[kestrel] coach (22.1s, age 22.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=click 341 251 KERNEL=none CODE=none
+[kestrel] coach (1.7s, age 1.8s, your move): STATE=gameover MODE=turns SCORE=25 ACT=click 159 565 KERNEL=none CODE=none
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] coach (2.3s, age 2.4s, your move): STATE=menu MODE=turns SCORE=25 ACT=click 193 251 KERNEL=none CODE=none
+[kestrel] coach (3.1s, age 3.2s, your move): STATE=playing MODE=turns SCORE=25 ACT=wait 1000 KERNEL=none CODE=none
+[kestrel] coach (1.7s, age 1.8s, your move): STATE=playing MODE=turns SCORE=25 ACT=wait 1000 KERNEL=none CODE=none

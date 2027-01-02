@@ -1,0 +1,68 @@
+{
+ "args": {
+  "harness": "/kaggle/working/pool",
+  "agent": "/kaggle/working/agent.py",
+  "games": "marble_maze",
+  "minutes": 6.0,
+  "repeats": 1,
+  "blind": true,
+  "alt_briefs": null,
+  "latency_ms": 0.0,
+  "salt": "local",
+  "lenient": false,
+  "extra_readers": "/kaggle/working/pool/extra_readers.json",
+  "browsers": "/tmp/browsers",
+  "out": "/kaggle/working/lab_runs/base/marble_maze",
+  "agent_env": [],
+  "truth_every": 5,
+  "practice": null
+ },
+ "agent_load_s": 0.2,
+ "summary": {
+  "marble_maze": {
+   "n": 1,
+   "mean": 0.16666666666666666,
+   "sd": null
+  }
+ },
+ "mean_scored": 0.16666666666666666,
+ "episodes": [
+  {
+   "game": "marble_maze",
+   "repeat": 0,
+   "steps": 1799,
+   "refused": 0,
+   "status": "ok",
+   "lag": {
+    "1": 1799
+   },
+   "elapsed_s": 360.0,
+   "score": 0.16666666666666666,
+   "raw_best": 1,
+   "wall_s": 376.0,
+   "speed": 0.999,
+   "best_by_minute": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "cadence": {
+    "replies": 1799,
+    "refused": 0,
+    "skipped": 1424,
+    "replaced": 30,
+    "dropped": 0,
+    "relaunches": 0,
+    "reloads": 0,
+    "behind": 0
+   },
+   "think_ms_p50": 12.0,
+   "think_ms_p95": 23.9,
+   "think_ms_max": 40.3,
+   "on_time": 1.0
+  }
+ ]
+}

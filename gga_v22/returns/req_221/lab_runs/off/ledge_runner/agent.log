@@ -1,0 +1,83 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=False, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 'Enter'] pointer=False aim=False turn=False start=['tap Enter'] restart=['tap Enter'] roles={}
+[kestrel] start: 'tap Enter' left the screen (change 0.27) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.32s, 1 used, 0 errors): hold ArrowRight+Space 800
+[kestrel] coach (18.3s, age 18.4s, first look): STATE=playing MODE=live SCORE=? ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (7.6s, age 7.6s, routine): STATE=playing MODE=live SCORE=3 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.9s, age 14.0s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] coach (8.6s, age 8.6s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 1: 57.6 s, the longest so far
+[kestrel] attempt 1: 57.6 s, played by code:0ad033e8
+[kestrel] coach (5.5s, age 5.6s, routine): STATE=playing MODE=live SCORE=16 (best 50) ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] attempt 2: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 3: 6.2 s, played by code:0ad033e8
+[kestrel] attempt 4: 1.4 s, played by code:0ad033e8
+[kestrel] coach (7.4s, age 7.6s, game over (restarted)): STATE=playing MODE=live SCORE=3 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] hold: score rose 11 -> 16 under the controller in play; new one not installed
+[kestrel] coach (10.9s, age 11.0s, game over (restarted)): STATE=playing MODE=live SCORE=2 (best 50) ACT=hold ArrowRight KERNEL=keep CODE=keep
+[kestrel] coach (7.9s, age 8.0s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] coach (9.7s, age 9.8s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 5: 34.8 s, played by code:0ad033e8
+[kestrel] attempt 6: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 7: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 8: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 9: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 10: 1.4 s, played by code:0ad033e8
+[kestrel] coach (28.9s, age 29.0s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 11: 15.0 s, played by code:0ad033e8
+[kestrel] attempt 12: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 13: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 14: 1.4 s, played by code:0ad033e8
+[kestrel] coach (22.0s, age 22.2s, game over (restarted)): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] coach (22.6s, age 22.6s, game over (restarted)): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 15: 34.8 s, played by code:0ad033e8
+[kestrel] attempt 16: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 17: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 18: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 19: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 20: 1.4 s, played by code:0ad033e8
+[kestrel] coach (21.5s, age 21.6s, screen frozen): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter KERNEL=none CODE=yes
+[kestrel] attempt 21: 7.2 s, played by code:0ad033e8
+[kestrel] attempt 22: 1.4 s, played by code:0ad033e8
+[kestrel] attempt 23: 5.0 s, played by code:0ad033e8
+[kestrel] attempt 24: 1.4 s, played by code:0ad033e8
+[kestrel] coach (15.9s, age 16.0s, game over (restarted)): STATE=playing MODE=live SCORE=11 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (9.9s, age 10.0s, game over (restarted)): STATE=playing MODE=live SCORE=4 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 25: 14.8 s, played by code:224c7bcb
+[kestrel] attempt 26: 10.2 s, played by code:f6f4034e
+[kestrel] coach (33.4s, age 33.6s, routine): STATE=playing MODE=live SCORE=27 (best 50) ACT=hold ArrowRight KERNEL=none CODE=none
+[kestrel] controller: none
+[kestrel] actor (0.25s, 26 used, 0 errors): hold ArrowRight+Space 450
+[kestrel] attempt 27: 31.4 s, played by code:f6f4034e
+[kestrel] coach (11.0s, age 11.2s, game over (restarted)): STATE=gameover MODE=live SCORE=41 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=none
+[kestrel] coach (6.8s, age 7.0s, routine): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=none
+[kestrel] coach (7.4s, age 7.6s, routine): STATE=gameover MODE=live SCORE=17 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=keep
+[kestrel] coach (2.9s, age 3.0s, routine): STATE=playing MODE=live SCORE=19 (best 50) ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] coach (3.9s, age 4.0s, routine): STATE=playing MODE=live SCORE=2 (best 50) ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] coach (3.0s, age 3.2s, routine): STATE=gameover MODE=live SCORE=11 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=keep
+[kestrel] coach (2.7s, age 2.8s, routine): STATE=playing MODE=live SCORE=10 (best 50) ACT=hold ArrowRight KERNEL=none CODE=keep
+[kestrel] actor (0.25s, 51 used, 0 errors): tap Enter; hold ArrowRight 1500
+[kestrel] coach (9.7s, age 9.8s, screen frozen): STATE=gameover MODE=live SCORE=10 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=yes
+[kestrel] start: 'tap Enter' no longer leaves that screen; forgotten
+[kestrel] coach (15.5s, age 15.6s, routine): STATE=playing MODE=live SCORE=8 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] attempt 28: 3.8 s, played by code:3030efa0
+[kestrel] coach (10.1s, age 10.2s, routine): STATE=gameover MODE=live SCORE=21 (best 50) ACT=tap Enter; hold ArrowRight KERNEL=none CODE=yes
+[kestrel] attempt 29: 6.6 s, played by code:3030efa0
+[kestrel] coach (8.4s, age 8.6s, game over (restarted)): STATE=playing MODE=live SCORE=37 (best 50) ACT=hold ArrowRight KERNEL=none CODE=yes
+[kestrel] hold: score rose 21 -> 37 under the controller in play; new one not installed
+[kestrel] attempt 30: 6.8 s, played by code:3030efa0
+[kestrel] coach (3.0s, age 3.2s, game over (restarted)): STATE=playing MODE=live SCORE=16 (best 50) ACT=hold ArrowRight KERNEL=keep CODE=keep
+[kestrel] attempt 31: 3.4 s, played by code:3030efa0
+[kestrel] coach (2.7s, age 2.8s, game over (restarted)): STATE=playing MODE=live SCORE=10 (best 50) ACT=hold ArrowRight KERNEL=keep CODE=keep
+[kestrel] attempt 32: 1.4 s, played by code:3030efa0
+[kestrel] coach (2.8s, age 2.8s, game over (restarted)): STATE=playing MODE=live SCORE=0 (best 50) ACT=hold ArrowRight KERNEL=keep CODE=keep
+[kestrel] attempt 33: 3.6 s, played by code:3030efa0
+[kestrel] coach (2.0s, age 2.2s, game over (restarted)): STATE=playing MODE=live SCORE=16 (best 50) ACT=hold ArrowRight KERNEL=keep CODE=keep

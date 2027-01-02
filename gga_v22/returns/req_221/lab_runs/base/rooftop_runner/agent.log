@@ -1,0 +1,64 @@
+[kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_code, use_reject_feedback, use_tracker_fixes, use_path_guard, use_lead, use_solvers, use_menu_stack, use_unstick, use_jump_kernel, use_blocks_kernel, use_ctl_hold, use_merge_deep, use_kernel_stick, use_paddle_kernel, use_actor
+[kestrel] atlas ready: enabled=True, slot_s=8.0, max_arms=5, read_mode=whole, rewind=False, oracle=False
+[kestrel] === game 1: 1280x800 | move={'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'} action=['Space', 'Enter'] pointer=False aim=False turn=False start=['tap Enter'] restart=['tap Enter'] roles={}
+[kestrel] atlas: arms K, run_jump_12, run_jump_24, tap_8, run_jumphold, jump_zigzag
+[kestrel] start: 'tap Enter' left the screen (change 0.22) at 0.8s
+[kestrel] coach: model server is up
+[kestrel] coach: model server is up
+[kestrel] actor (0.32s, 1 used, 0 errors): hold d 600
+[kestrel] coach (18.7s, age 18.8s, first look): STATE=playing MODE=live SCORE=? ACT=hold d KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.2s, age 16.4s, routine): STATE=playing MODE=live SCORE=100 ACT=click 500 600; tap p; tap Enter; hold d+Space 450; hold d 400 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot K                 44.8s gain=100.0 hud=46 nov/s=3.40 alive=45s deaths=0 (time)
+[kestrel] coach (19.1s, age 19.2s, routine): STATE=playing MODE=live SCORE=100 ACT=click 383 712; hold a 300; hold a+Space 350; hold d 250; hold d+Space  KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot run_jump_12        8.0s gain=14.0 hud=12 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] atlas: slot run_jump_24        8.0s gain=0.0 hud=15 nov/s=2.50 alive=32s deaths=0 (time)
+[kestrel] coach (14.3s, age 14.4s, routine): STATE=playing MODE=live SCORE=100 ACT=click 500 300; tap p; wait 200; tap Escape; wait 200; hold ArrowLeft 4 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot tap_8              8.0s gain=0.0 hud=16 nov/s=2.50 alive=32s deaths=0 (time)
+[kestrel] atlas: slot K                  8.0s gain=0.0 hud=13 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] atlas: slot run_jumphold       8.0s gain=0.0 hud=17 nov/s=2.62 alive=32s deaths=0 (time)
+[kestrel] coach (25.8s, age 26.0s, routine): STATE=playing MODE=live SCORE=100 ACT=clicks 383 712 2; hold d 900; hold a 700; hold Space 900 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (15.7s, age 15.8s, routine): STATE=playing MODE=live SCORE=130 ACT=hold d KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (13.1s, age 13.2s, screen frozen): STATE=gameover MODE=live SCORE=200 ACT=tap Enter; wait 300; hold d KERNEL=none CODE=yes
+[kestrel] atlas: slot jump_zigzag        8.0s gain=0.0 hud=33 nov/s=7.37 alive=32s deaths=0 (time)
+[kestrel] coach (10.9s, age 11.0s, screen frozen): STATE=gameover MODE=live SCORE=200 ACT=click 497 741; tap Enter; wait 300; hold d KERNEL=none CODE=yes
+[kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+[kestrel] atlas: slot run_jump_12       40.0s gain=100.0 hud=72 nov/s=3.16 alive=133s deaths=0 (time)
+[kestrel] atlas: slot run_jump_12        5.2s gain=0.0 hud=3 nov/s=2.50 alive=138s deaths=1 (left play)
+[kestrel] start: 'tap Enter' left the screen (change 0.23) at 139.6s
+[kestrel] coach (13.5s, age 13.6s, screen frozen): STATE=gameover MODE=live SCORE=200 ACT=click 490 883; wait 300; click 490 883; wait 300; hold d KERNEL=none CODE=yes
+[kestrel] coach (18.9s, age 19.0s, screen frozen): STATE=playing MODE=live SCORE=200 ACT=hold d KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (12.0s, age 12.0s, routine): STATE=playing MODE=live SCORE=200 ACT=hold d+Space 500 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (8.9s, age 9.0s, routine): STATE=playing MODE=live SCORE=200 ACT=hold a 180; hold d+Space 650 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot run_jump_12       40.2s gain=200.0 hud=81 nov/s=3.38 alive=40s deaths=0 (time)
+[kestrel] coach (29.0s, age 29.2s, routine): STATE=playing MODE=live SCORE=200 ACT=click 500 450; wait 60; hold ArrowRight+Space 700 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (9.2s, age 9.4s, routine): STATE=playing MODE=live SCORE=260 ACT=hold a 180; hold d+Space 650 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] atlas: slot run_jump_12       40.2s gain=0.0 hud=63 nov/s=2.52 alive=80s deaths=0 (time)
+[kestrel] atlas: slot K                 16.2s gain=220.0 hud=60 nov/s=6.39 alive=65s deaths=0 (time)
+[kestrel] coach (12.9s, age 13.0s, routine): STATE=playing MODE=live SCORE=429 ACT=hold d+Space 650 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (16.7s, age 16.8s, routine): STATE=playing MODE=live SCORE=420 ACT=hold a 400; hold d+Space 900 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (6.9s, age 7.0s, routine): STATE=gameover MODE=live SCORE=430 ACT=tap Enter; wait 400; click 391 878; wait 400; hold d 400 KERNEL=none CODE=yes
+[kestrel] coach (4.2s, age 4.4s, routine): STATE=playing MODE=live SCORE=30 ACT=hold d+Space 650 KERNEL=none CODE=keep
+[kestrel] coach (3.3s, age 3.4s, routine): STATE=gameover MODE=live SCORE=220 ACT=tap Enter; wait 350; click 450 721; wait 350; hold d 400 KERNEL=none CODE=keep
+[kestrel] tournament: back to the better controller (144.8/min vs -294.1/min)
+[kestrel] controller: code
+[kestrel] coach (9.2s, age 9.2s, routine): STATE=playing MODE=live SCORE=0 ACT=hold a 260; hold d 260; hold d+Space 950 KERNEL=none CODE=yes
+[kestrel] controller: code
+[kestrel] coach (3.6s, age 3.8s, routine): STATE=playing MODE=live SCORE=30 ACT=hold d+Space 700 KERNEL=none CODE=keep
+[kestrel] atlas: slot K                 40.2s gain=0.0 hud=60 nov/s=3.35 alive=137s deaths=0 (time)
+[kestrel] coach (4.3s, age 4.4s, routine): STATE=playing MODE=live SCORE=30 ACT=hold d+Space 700 KERNEL=none CODE=keep
+[kestrel] coach (2.2s, age 2.4s, routine): STATE=playing MODE=live SCORE=230 ACT=hold d+Space 700 KERNEL=none CODE=keep
+[kestrel] coach (3.2s, age 3.4s, routine): STATE=playing MODE=live SCORE=60 ACT=hold d+Space 700 KERNEL=none CODE=keep
+[kestrel] atlas: slot K                 40.2s gain=30.0 hud=120 nov/s=4.59 alive=161s deaths=0 (time)
