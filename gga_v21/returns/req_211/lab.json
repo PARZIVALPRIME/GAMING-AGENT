@@ -1,0 +1,72 @@
+{
+ "base": {
+  "mean": 0.2620805526527857,
+  "raw": {
+   "g2048": 7012,
+   "black_hole_square": 2,
+   "radius_raid": 650,
+   "zero_volt_x": 2985,
+   "space_huggers": 111,
+   "bounce_back": 2006,
+   "elematter": 20,
+   "canvas_td": 333,
+   "a_dark_room": 0,
+   "progress_knight": 44,
+   "klondike": 2,
+   "canvas_cruiser": 0.6124976600539719,
+   "puttlab": 0,
+   "pulsegrid": 0
+  },
+  "status": {
+   "g2048": "ok",
+   "black_hole_square": "ok",
+   "radius_raid": "ok",
+   "zero_volt_x": "ok",
+   "space_huggers": "ok",
+   "bounce_back": "ok",
+   "elematter": "ok",
+   "canvas_td": "ok",
+   "a_dark_room": "ok",
+   "progress_knight": "ok",
+   "klondike": "ok",
+   "canvas_cruiser": "ok",
+   "puttlab": "ok",
+   "pulsegrid": "ok"
+  }
+ },
+ "off": {
+  "mean": 0.2740521978021978,
+  "raw": {
+   "g2048": 7008,
+   "black_hole_square": 6,
+   "radius_raid": 800,
+   "zero_volt_x": 2875,
+   "space_huggers": 106,
+   "bounce_back": 1001,
+   "elematter": 20,
+   "canvas_td": 439,
+   "a_dark_room": 0,
+   "progress_knight": 55,
+   "klondike": 1,
+   "canvas_cruiser": 0,
+   "puttlab": 0,
+   "pulsegrid": 0
+  },
+  "status": {
+   "g2048": "ok",
+   "black_hole_square": "ok",
+   "radius_raid": "ok",
+   "zero_volt_x": "ok",
+   "space_huggers": "ok",
+   "bounce_back": "ok",
+   "elematter": "ok",
+   "canvas_td": "ok",
+   "a_dark_room": "ok",
+   "progress_knight": "ok",
+   "klondike": "ok",
+   "canvas_cruiser": "ok",
+   "puttlab": "ok",
+   "pulsegrid": "ok"
+  }
+ }
+}

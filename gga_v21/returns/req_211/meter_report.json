@@ -1,0 +1,608 @@
+[
+ {
+  "tag": "base",
+  "game": "a_dark_room",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": [
+   20,
+   0,
+   0
+  ],
+  "crop": null,
+  "hud_events": 149,
+  "hud_rho": null,
+  "who": [
+   [
+    "aim_fire",
+    1913
+   ],
+   [
+    "K",
+    800
+   ],
+   [
+    "click_movers",
+    133
+   ],
+   [
+    "fire_center",
+    46
+   ]
+  ],
+  "p95_ms": 16.7
+ },
+ {
+  "tag": "base",
+  "game": "black_hole_square",
+  "truth_n": 599,
+  "truth_last": 2,
+  "whole": [
+   8,
+   0,
+   2
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    2999
+   ]
+  ],
+  "p95_ms": 8.3
+ },
+ {
+  "tag": "base",
+  "game": "bounce_back",
+  "truth_n": 599,
+  "truth_last": 2006,
+  "whole": [
+   21,
+   8,
+   12
+  ],
+  "crop": null,
+  "hud_events": 2136,
+  "hud_rho": 0.33,
+  "who": [
+   [
+    "K",
+    2431
+   ],
+   [
+    "fire_orbit",
+    289
+   ],
+   [
+    "aim_fire",
+    51
+   ],
+   [
+    "fire_zigzag",
+    50
+   ]
+  ],
+  "p95_ms": 39.9
+ },
+ {
+  "tag": "base",
+  "game": "canvas_cruiser",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": [
+   26,
+   0,
+   22
+  ],
+  "crop": null,
+  "hud_events": 2011,
+  "hud_rho": 0.25,
+  "who": [
+   [
+    "K",
+    2122
+   ],
+   [
+    "run_jump_12",
+    646
+   ],
+   [
+    "kestrel",
+    119
+   ],
+   [
+    "accel_wiggle",
+    51
+   ]
+  ],
+  "p95_ms": 33.6
+ },
+ {
+  "tag": "base",
+  "game": "canvas_td",
+  "truth_n": 599,
+  "truth_last": 161,
+  "whole": [
+   10,
+   1,
+   1
+  ],
+  "crop": null,
+  "hud_events": 289,
+  "hud_rho": 0.76,
+  "who": [
+   [
+    "K",
+    1863
+   ],
+   [
+    "click_movers",
+    654
+   ],
+   [
+    "kestrel",
+    190
+   ],
+   [
+    "click_center",
+    145
+   ]
+  ],
+  "p95_ms": 13.0
+ },
+ {
+  "tag": "base",
+  "game": "elematter",
+  "truth_n": 599,
+  "truth_last": 20,
+  "whole": [
+   33,
+   26,
+   27
+  ],
+  "crop": null,
+  "hud_events": 340,
+  "hud_rho": 0.74,
+  "who": [
+   [
+    "kestrel",
+    1605
+   ],
+   [
+    "K",
+    1392
+   ],
+   [
+    "release",
+    1
+   ],
+   [
+    "probe",
+    1
+   ]
+  ],
+  "p95_ms": 11.2
+ },
+ {
+  "tag": "base",
+  "game": "g2048",
+  "truth_n": 599,
+  "truth_last": 968,
+  "whole": [
+   51,
+   24,
+   38
+  ],
+  "crop": null,
+  "hud_events": 1472,
+  "hud_rho": 0.67,
+  "who": [
+   [
+    "K",
+    2556
+   ],
+   [
+    "kestrel",
+    205
+   ],
+   [
+    "run_jump_12",
+    108
+   ],
+   [
+    "click_movers",
+    78
+   ]
+  ],
+  "p95_ms": 17.9
+ },
+ {
+  "tag": "base",
+  "game": "klondike",
+  "truth_n": 599,
+  "truth_last": 1,
+  "whole": [
+   10,
+   8,
+   10
+  ],
+  "crop": null,
+  "hud_events": 0,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    2999
+   ]
+  ],
+  "p95_ms": 7.8
+ },
+ {
+  "tag": "base",
+  "game": "progress_knight",
+  "truth_n": 599,
+  "truth_last": 44,
+  "whole": [
+   19,
+   0,
+   0
+  ],
+  "crop": [
+   4,
+   0,
+   0
+  ],
+  "hud_events": 524,
+  "hud_rho": 0.56,
+  "who": [
+   [
+    "K",
+    2308
+   ],
+   [
+    "click_movers",
+    453
+   ],
+   [
+    "click_grid",
+    102
+   ],
+   [
+    "click_center",
+    102
+   ]
+  ],
+  "p95_ms": 7.6
+ },
+ {
+  "tag": "base",
+  "game": "pulsegrid",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": 137,
+  "hud_rho": null,
+  "who": [
+   [
+    "K",
+    1339
+   ],
+   [
+    "kestrel",
+    1054
+   ],
+   [
+    "click_grid",
+    519
+   ],
+   [
+    "click_movers",
+    51
+   ]
+  ],
+  "p95_ms": 14.4
+ },
+ {
+  "tag": "base",
+  "game": "puttlab",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": [
+   26,
+   8,
+   23
+  ],
+  "crop": null,
+  "hud_events": 3,
+  "hud_rho": null,
+  "who": [
+   [
+    "kestrel",
+    2825
+   ],
+   [
+    "K",
+    102
+   ],
+   [
+    "aim_fire",
+    26
+   ],
+   [
+    "click_movers",
+    26
+   ]
+  ],
+  "p95_ms": 7.3
+ },
+ {
+  "tag": "base",
+  "game": "radius_raid",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": [
+   52,
+   39,
+   39
+  ],
+  "crop": null,
+  "hud_events": 448,
+  "hud_rho": 0.29,
+  "who": [
+   [
+    "fire_zigzag",
+    1406
+   ],
+   [
+    "aim_fire",
+    453
+   ],
+   [
+    "fire_sweep_slow",
+    452
+   ],
+   [
+    "fire_spin",
+    228
+   ]
+  ],
+  "p95_ms": 13.2
+ },
+ {
+  "tag": "base",
+  "game": "space_huggers",
+  "truth_n": 599,
+  "truth_last": 111,
+  "whole": [
+   14,
+   0,
+   0
+  ],
+  "crop": null,
+  "hud_events": 2386,
+  "hud_rho": 0.54,
+  "who": [
+   [
+    "fire_orbit",
+    1104
+   ],
+   [
+    "aim_fire",
+    453
+   ],
+   [
+    "fire_sweep_slow",
+    452
+   ],
+   [
+    "fire_spin",
+    452
+   ]
+  ],
+  "p95_ms": 42.9
+ },
+ {
+  "tag": "base",
+  "game": "zero_volt_x",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": [
+   55,
+   52,
+   53
+  ],
+  "crop": null,
+  "hud_events": 901,
+  "hud_rho": 0.88,
+  "who": [
+   [
+    "K",
+    1068
+   ],
+   [
+    "fire_spin",
+    653
+   ],
+   [
+    "fire_sweep_slow",
+    452
+   ],
+   [
+    "fire_hold",
+    452
+   ]
+  ],
+  "p95_ms": 35.2
+ },
+ {
+  "tag": "off",
+  "game": "a_dark_room",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 13.4
+ },
+ {
+  "tag": "off",
+  "game": "black_hole_square",
+  "truth_n": 599,
+  "truth_last": 6,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 4.8
+ },
+ {
+  "tag": "off",
+  "game": "bounce_back",
+  "truth_n": 599,
+  "truth_last": 1001,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 33.6
+ },
+ {
+  "tag": "off",
+  "game": "canvas_cruiser",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 22.8
+ },
+ {
+  "tag": "off",
+  "game": "canvas_td",
+  "truth_n": 599,
+  "truth_last": 60,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 15.8
+ },
+ {
+  "tag": "off",
+  "game": "elematter",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 14.2
+ },
+ {
+  "tag": "off",
+  "game": "g2048",
+  "truth_n": 599,
+  "truth_last": 3288,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 14.3
+ },
+ {
+  "tag": "off",
+  "game": "klondike",
+  "truth_n": 599,
+  "truth_last": 1,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 5.7
+ },
+ {
+  "tag": "off",
+  "game": "progress_knight",
+  "truth_n": 599,
+  "truth_last": 55,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 5.9
+ },
+ {
+  "tag": "off",
+  "game": "pulsegrid",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 7.5
+ },
+ {
+  "tag": "off",
+  "game": "puttlab",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 5.3
+ },
+ {
+  "tag": "off",
+  "game": "radius_raid",
+  "truth_n": 599,
+  "truth_last": 800,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 8.3
+ },
+ {
+  "tag": "off",
+  "game": "space_huggers",
+  "truth_n": 599,
+  "truth_last": 100,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 37.6
+ },
+ {
+  "tag": "off",
+  "game": "zero_volt_x",
+  "truth_n": 599,
+  "truth_last": 0,
+  "whole": null,
+  "crop": null,
+  "hud_events": null,
+  "hud_rho": null,
+  "who": [],
+  "p95_ms": 33.9
+ }
+]

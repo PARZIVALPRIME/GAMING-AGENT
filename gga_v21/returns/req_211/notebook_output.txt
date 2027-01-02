@@ -1,0 +1,1761 @@
+Run mode: pre-flight only
+
+generalist-gaming-agent -> /kaggle/input/competitions/generalist-gaming-agent/gga/protocol.py
+dfranzen/pennyroyal-v253/versions/1 -> /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 -> /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/model.safetensors.index.json
+dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1 -> /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1/model.safetensors.index.json
+All 4 inputs are mounted.
+
+rerun=False
+wheelhouse=/kaggle/input/datasets/dfranzen/pennyroyal-v253
+flash=/kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1
+draft=/kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+common setup done at 3s
+
+server interpreter: /usr/bin/python3.12 (3, 12, True)
+Precaching: Started...
+Precaching: loaded 211 files (6.70 GB) in 4.39 seconds.
+
+=== installing Pennyroyal (offline) ===
+$ /tmp/sgl-intel/bin/uv venv --python /usr/bin/python3.12 /tmp/sgl-intel/venv
+$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels -r /kaggle/input/datasets/dfranzen/pennyroyal-v253/requirements.lock
+$ /tmp/sgl-intel/bin/uv pip install --python /tmp/sgl-intel/venv/bin/python --no-index --find-links /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels --reinstall --no-deps /kaggle/input/datasets/dfranzen/pennyroyal-v253/wheels/sglang-0.5.19+gd00d88efc8d6-cp312-cp312-linux_x86_64.whl
+$ /tmp/sgl-intel/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+Host compiler: g++-13
+$ /tmp/sgl-intel/venv/bin/python -c 'import sglang, torch; print('"'"'sglang'"'"', sglang.__version__, '"'"'| torch'"'"', torch.__version__); assert torch.cuda.is_available(), '"'"'CUDA unavailable'"'"'; print('"'"'GPU:'"'"', torch.cuda.get_device_name(0), '"'"'capability:'"'"', torch.cuda.get_device_capability(0))'
+sglang 0.5.19+gd00d88efc8d6 | torch 2.13.0+cu130
+GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition capability: (12, 0)
+Target: /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 | shards: 38 | PLE dtype: checkpoint default (typically BF16)
+Draft source: /kaggle/input/models/dfranzen/albucino-qwen3-8-flash-next-drafter/transformers/default/1
+SGLang draft view: /tmp/sgl-intel/draft-view-746747f37bf36968 (2 linked weight shards)
+
+/tmp/sgl-intel/venv/bin/sglang serve --model-path /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1 --load-format safetensors --model-loader-extra-config '{"enable_multithread_load":false}' --served-model-name flashnext --host 127.0.0.1 --port 8001 --tensor-parallel-size 1 --dtype bfloat16 --quantization auto-round --kv-cache-dtype fp8_e4m3 --mem-fraction-static 0.94 --context-length 65536 --page-size 64 --max-running-requests 2 --chunked-prefill-size 8192 --max-prefill-tokens 16384 --cuda-graph-max-bs-decode 2 --cuda-graph-bs-decode 1 2 --mamba-ssm-dtype bfloat16 --max-mamba-cache-size 16 --mamba-radix-cache-strategy extra_buffer --mamba-track-interval 64 --mamba-backend flashinfer --linear-attn-decode-backend flashinfer --linear-attn-prefill-backend flashinfer --moe-runner-backend auto --ple-offload-embedding --trust-remote-code --mm-feature-transport cpu --image-processor-backend pil --reasoning-parser qwen3 --tool-call-parser qwen3_coder --default-chat-template-kwargs '{"preserve_thinking":true}' --watchdog-timeout 1800 --schedule-policy lpm --warmups structured_output --enable-cache-report --enable-metrics --enable-request-time-stats-logging --weight-loader-prefetch-checkpoints --weight-loader-drop-cache-after-load --chat-template /kaggle/input/models/dfranzen/intel-qwen3.8-flash-next-w4a16-autoround/transformers/default/1/chat_template.jinja --gdn-mtp-cache-mode none --speculative-algorithm NEXTN --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --speculative-draft-model-path /tmp/sgl-intel/draft-view-746747f37bf36968 --speculative-draft-model-quantization compressed-tensors --speculative-moe-runner-backend auto --speculative-draft-kv-cache-dtype fp8_e4m3 --speculative-accept-threshold-single 1.0 --speculative-accept-threshold-acc 1.0 --speculative-token-map /kaggle/input/datasets/dfranzen/pennyroyal-v253/hot_tokens_64k.pt
+Precaching: Started...
+
+SGLang pid 751 -> /kaggle/working/serve.log (launched at 44s)
+
+{"use_starter": true, "use_explorer": true, "use_brief_binding": true, "use_llm": true, "use_kernels": true, "use_code": true, "use_turn_mode": true, "use_fast_turns": false, "use_turn_recovery": false, "use_live_review": false, "use_v6_scoring": false, "use_menu_stack": true, "use_unstick": true, "use_jump_kernel": true, "use_blocks_kernel": true, "use_ctl_hold": true, "use_merge_deep": true, "use_kernel_stick": true, "use_paddle_kernel": true, "use_nav": false, "use_tournament": true, "use_lead": true, "use_solvers": true, "use_actor": true, "use_soft_sandbox": true, "use_lenient_code": true, "use_reject_feedback": true, "use_path_guard": true, "use_tracker_fixes": true, "use_attempt_tournament": true, "use_free_code_prompt": false, "use_compound_agency": false, "use_probe_pulses": false, "use_colour_lock": false, "play_published": true}
+{"enabled": true, "slot_s": 10.0, "exploit_s": 40.0, "max_arms": 6, "screen_share": 0.35, "score_reads": true, "read_mode": "alt", "rewind": false, "budget_ms": 60.0}
+
+Writing /kaggle/working/kestrel/__init__.py
+
+Writing /kaggle/working/kestrel/cfg.py
+
+Writing /kaggle/working/kestrel/vis.py
+
+Writing /kaggle/working/kestrel/brief.py
+
+Writing /kaggle/working/kestrel/act.py
+
+Writing /kaggle/working/kestrel/merge.py
+
+Writing /kaggle/working/kestrel/kernels.py
+
+Writing /kaggle/working/kestrel/nav.py
+
+Writing /kaggle/working/kestrel/coach.py
+
+Writing /kaggle/working/kestrel/core.py
+
+Writing /kaggle/working/atlas/__init__.py
+
+Writing /kaggle/working/atlas/llm.py
+
+Writing /kaggle/working/atlas/arms.py
+
+Writing /kaggle/working/atlas/rewind.py
+
+Writing /kaggle/working/atlas/core.py
+
+Writing /kaggle/working/solvers/__init__.py
+
+Writing /kaggle/working/solvers/dispatch.py
+
+Writing /kaggle/working/solvers/generic.py
+
+Writing /kaggle/working/solvers/asteroid_capitalist.py
+
+Writing /kaggle/working/solvers/blarglike.py
+
+Writing /kaggle/working/solvers/cavebots.py
+
+Writing /kaggle/working/solvers/off_line.py
+
+Writing /kaggle/working/agent.py
+
+lab tools written; agents: {'base': '/kaggle/working/agent.py', 'off': '/kaggle/working/agent.py'} settings: {'off': 'atlas_enabled=false'}
+
+pool sources: /kaggle/working/pool_src_none
+pool built at /kaggle/working/pool: 
+
+NOT IN THE PRACTICE PACK (skipped): []
+practice games: ['g2048', 'black_hole_square', 'radius_raid', 'zero_volt_x', 'space_huggers', 'bounce_back', 'elematter', 'canvas_td', 'a_dark_room', 'progress_knight', 'klondike', 'canvas_cruiser', 'puttlab', 'pulsegrid']
+
+Precaching: loaded 62 files (185.40 GB) in 321.82 seconds.
+
+model healthy after 549s from notebook start
+
+agent loaded in 0.7s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+g2048: normalization uses a provisional/guessed reference (8000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+g2048                  r0 score= 0.876 raw=7012 steps=2999 refused=0 on_time=100% p50=14ms p95=18ms speed=0.997 ok
+
+per game (mean over repeats; sd):
+  g2048                  0.876
+mean over the 1 scored games: 0.8765
+results: /kaggle/working/lab_runs/base/g2048/results.json
+===== g2048 base: score 0.8765 | coach replies 60, p50 3.0s
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] controller: cycle ['ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowUp']
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] coach (6.3s, age 6.4s, controller rejected): STATE=playing MODE=turns SCORE=104 ACT=tap ArrowLeft KERNEL=none CODE=none
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] coach (4.1s, age 4.2s, controller rejected): STATE=playing MODE=live SCORE=76 ACT=tap ArrowLeft; tap ArrowDown KERNEL=keep CODE=none
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+g2048: normalization uses a provisional/guessed reference (8000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+g2048                  r0 score= 0.876 raw=7008 steps=2999 refused=0 on_time=100% p50=12ms p95=14ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  g2048                  0.876
+mean over the 1 scored games: 0.8760
+results: /kaggle/working/lab_runs/off/g2048/results.json
+===== g2048 off: score 0.876 | coach replies 54, p50 2.2s
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] controller: cycle ['ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
+    [kestrel] controller: cycle ['ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowRight']
+    [kestrel] tournament: back to the better controller (3819.8/min vs -1385.0/min)
+    [kestrel] controller: cycle ['ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+black_hole_square: normalization uses a provisional/guessed reference (12). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+black_hole_square      r0 score= 0.500 raw=6 steps=2999 refused=0 on_time=100% p50=3ms p95=5ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  black_hole_square      0.500
+mean over the 1 scored games: 0.5000
+results: /kaggle/working/lab_runs/off/black_hole_square/results.json
+===== black_hole_square off: score 0.5 | coach replies 39, p50 13.6s
+
+black_hole_square: normalization uses a provisional/guessed reference (12). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+black_hole_square      r0 score= 0.167 raw=2 steps=2999 refused=0 on_time=100% p50=6ms p95=8ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  black_hole_square      0.167
+mean over the 1 scored games: 0.1667
+results: /kaggle/working/lab_runs/base/black_hole_square/results.json
+===== black_hole_square base: score 0.16666666666666666 | coach replies 44, p50 9.6s
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+radius_raid: normalization uses a provisional/guessed reference (40000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+radius_raid            r0 score= 0.016 raw=650 steps=2999 refused=0 on_time=100% p50=11ms p95=13ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  radius_raid            0.016
+mean over the 1 scored games: 0.0163
+results: /kaggle/working/lab_runs/base/radius_raid/results.json
+===== radius_raid base: score 0.01625 | coach replies 42, p50 10.5s
+    [kestrel] controller: code
+    [kestrel] controller: field {'type': 'field', 'player': 'green', 'foe': ['cyan'], 'bad': ['cyan'], 'keys': {'left': 'a', 'right': 'd', 'up': 'w', 'down': 's'}, 'aim': True, 'fire':
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (270.7/min vs 75.0/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (270.7/min vs 109.5/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+radius_raid: normalization uses a provisional/guessed reference (40000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+radius_raid            r0 score= 0.020 raw=800 steps=2999 refused=0 on_time=100% p50=7ms p95=8ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  radius_raid            0.020
+mean over the 1 scored games: 0.0200
+results: /kaggle/working/lab_runs/off/radius_raid/results.json
+===== radius_raid off: score 0.02 | coach replies 46, p50 7.0s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller stopped: TypeError: type() takes one argument in a controller
+    [kestrel] controller: code
+    [kestrel] controller stopped: TypeError: type() takes one argument in a controller
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+zero_volt_x: normalization uses a provisional/guessed reference (20000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+zero_volt_x            r0 score= 0.144 raw=2875 steps=2999 refused=0 on_time=100% p50=26ms p95=34ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  zero_volt_x            0.144
+mean over the 1 scored games: 0.1437
+results: /kaggle/working/lab_runs/off/zero_volt_x/results.json
+===== zero_volt_x off: score 0.14375 | coach replies 48, p50 7.2s
+    [kestrel] controller: field {'type': 'field', 'player': 'orange', 'bad': ['red'], 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'fire'
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: AttributeError: 'tuple' object has no attribute 'y'
+    [kestrel] coach (7.4s, age 7.6s, controller rejected): STATE=playing MODE=live SCORE=550 ACT=hold ArrowLeft+Z 300; tap A 5 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (727.6/min vs -768.8/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+zero_volt_x: normalization uses a provisional/guessed reference (20000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+zero_volt_x            r0 score= 0.149 raw=2985 steps=2999 refused=0 on_time=100% p50=17ms p95=35ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  zero_volt_x            0.149
+mean over the 1 scored games: 0.1492
+results: /kaggle/working/lab_runs/base/zero_volt_x/results.json
+===== zero_volt_x base: score 0.14925 | coach replies 42, p50 11.1s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (7.7s, age 7.8s, controller rejected): STATE=playing MODE=live SCORE=110 ACT=click 500 450; tap a; wait 120; tap a; wait 120; tap a; wait 120; tap  KERNEL=none CODE
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: field {'type': 'field', 'player': 'green', 'good': ['blue', 'cyan'], 'bad': ['orange'], 'foe': ['red'], 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', '
+    [kestrel] controller: field {'type': 'field', 'player': 'orange', 'good': ['purple', 'white'], 'bad': [], 'foe': ['red'], 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up':
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+space_huggers: normalization uses a provisional/guessed reference (600). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+space_huggers          r0 score= 0.022 raw=111 steps=2999 refused=0 on_time=100% p50=34ms p95=43ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  space_huggers          0.022
+mean over the 1 scored games: 0.0220
+results: /kaggle/working/lab_runs/base/space_huggers/results.json
+===== space_huggers base: score 0.022 | coach replies 43, p50 11.8s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+space_huggers: normalization uses a provisional/guessed reference (600). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+space_huggers          r0 score= 0.012 raw=106 steps=2999 refused=0 on_time=100% p50=29ms p95=38ms speed=0.999 ok
+
+per game (mean over repeats; sd):
+  space_huggers          0.012
+mean over the 1 scored games: 0.0120
+results: /kaggle/working/lab_runs/off/space_huggers/results.json
+===== space_huggers off: score 0.012 | coach replies 48, p50 9.2s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+bounce_back: normalization uses a provisional/guessed reference (4000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+bounce_back            r0 score= 0.250 raw=1001 steps=2999 refused=0 on_time=100% p50=16ms p95=34ms speed=0.999 ok
+
+per game (mean over repeats; sd):
+  bounce_back            0.250
+mean over the 1 scored games: 0.2502
+results: /kaggle/working/lab_runs/off/bounce_back/results.json
+===== bounce_back off: score 0.25025 | coach replies 64, p50 7.4s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (8.3s, age 8.4s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=click 785 315; hold d+w 500 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+bounce_back: normalization uses a provisional/guessed reference (4000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+bounce_back            r0 score= 0.501 raw=2006 steps=2999 refused=0 on_time=100% p50=34ms p95=40ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  bounce_back            0.501
+mean over the 1 scored games: 0.5015
+results: /kaggle/working/lab_runs/base/bounce_back/results.json
+===== bounce_back base: score 0.5015 | coach replies 40, p50 12.4s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (7.6s, age 7.8s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=hold w; move 600 200; click 600 200 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+elematter: normalization uses a provisional/guessed reference (20). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+elematter              r0 score= 1.000 raw=20 steps=2999 refused=0 on_time=100% p50=6ms p95=11ms speed=0.971 ok
+
+per game (mean over repeats; sd):
+  elematter              1.000
+mean over the 1 scored games: 1.0000
+results: /kaggle/working/lab_runs/base/elematter/results.json
+===== elematter base: score 1.0 | coach replies 61, p50 4.9s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+elematter: normalization uses a provisional/guessed reference (20). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+elematter              r0 score= 1.000 raw=20 steps=2999 refused=0 on_time=100% p50=5ms p95=14ms speed=0.981 ok
+
+per game (mean over repeats; sd):
+  elematter              1.000
+mean over the 1 scored games: 1.0000
+results: /kaggle/working/lab_runs/off/elematter/results.json
+===== elematter off: score 1.0 | coach replies 33, p50 17.1s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+canvas_td: normalization uses a provisional/guessed reference (500). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+canvas_td              r0 score= 0.878 raw=439 steps=2999 refused=0 on_time=100% p50=4ms p95=16ms speed=0.942 ok
+
+per game (mean over repeats; sd):
+  canvas_td              0.878
+mean over the 1 scored games: 0.8780
+results: /kaggle/working/lab_runs/off/canvas_td/results.json
+===== canvas_td off: score 0.878 | coach replies 53, p50 5.9s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (4317.5/min vs 0.0/min)
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+canvas_td: normalization uses a provisional/guessed reference (500). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+canvas_td              r0 score= 0.666 raw=333 steps=2999 refused=0 on_time=100% p50=8ms p95=13ms speed=0.901 ok
+
+per game (mean over repeats; sd):
+  canvas_td              0.666
+mean over the 1 scored games: 0.6660
+results: /kaggle/working/lab_runs/base/canvas_td/results.json
+===== canvas_td base: score 0.666 | coach replies 59, p50 7.3s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+a_dark_room: normalization uses a provisional/guessed reference (300). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+a_dark_room            r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=13ms p95=17ms speed=0.993 ok
+
+per game (mean over repeats; sd):
+  a_dark_room            0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/base/a_dark_room/results.json
+===== a_dark_room base: score 0.0 | coach replies 76, p50 3.8s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (21.1/min vs 10.2/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+a_dark_room: normalization uses a provisional/guessed reference (300). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+a_dark_room            r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=5ms p95=13ms speed=0.975 ok
+
+per game (mean over repeats; sd):
+  a_dark_room            0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/off/a_dark_room/results.json
+===== a_dark_room off: score 0.0 | coach replies 76, p50 3.5s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (33.3/min vs 11.1/min)
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+progress_knight: normalization uses a provisional/guessed reference (400). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+progress_knight        r0 score= 0.138 raw=55 steps=2999 refused=0 on_time=100% p50=3ms p95=6ms speed=0.991 ok
+
+per game (mean over repeats; sd):
+  progress_knight        0.138
+mean over the 1 scored games: 0.1375
+results: /kaggle/working/lab_runs/off/progress_knight/results.json
+===== progress_knight off: score 0.1375 | coach replies 70, p50 6.8s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+progress_knight: normalization uses a provisional/guessed reference (400). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+progress_knight        r0 score= 0.110 raw=44 steps=2999 refused=0 on_time=100% p50=6ms p95=8ms speed=0.989 ok
+
+per game (mean over repeats; sd):
+  progress_knight        0.110
+mean over the 1 scored games: 0.1100
+results: /kaggle/working/lab_runs/base/progress_knight/results.json
+===== progress_knight base: score 0.11 | coach replies 51, p50 6.0s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (6.3/min vs 2.5/min)
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+klondike               r0 score= 0.038 raw=2 steps=2999 refused=0 on_time=100% p50=6ms p95=8ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  klondike               0.038
+mean over the 1 scored games: 0.0385
+results: /kaggle/working/lab_runs/base/klondike/results.json
+===== klondike base: score 0.038461538461538464 | coach replies 60, p50 6.3s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+klondike: normalization uses a provisional/guessed reference (52). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+klondike               r0 score= 0.019 raw=1 steps=2999 refused=0 on_time=100% p50=4ms p95=6ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  klondike               0.019
+mean over the 1 scored games: 0.0192
+results: /kaggle/working/lab_runs/off/klondike/results.json
+===== klondike off: score 0.019230769230769232 | coach replies 74, p50 5.2s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+canvas_cruiser: normalization uses a provisional/guessed reference (5). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+canvas_cruiser         r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=12ms p95=23ms speed=0.999 ok
+
+per game (mean over repeats; sd):
+  canvas_cruiser         0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/off/canvas_cruiser/results.json
+===== canvas_cruiser off: score 0.0 | coach replies 35, p50 13.8s
+    [kestrel] controller: field {'type': 'field', 'player': 'brown', 'bad': ['green'], 'path': 'gray', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'Ar
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: UnboundLocalError: cannot access local variable 'h' where it is not associated with a value
+    [kestrel] coach (13.8s, age 13.8s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown 1000; tap R; hold ArrowUp 1500 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+canvas_cruiser: normalization uses a provisional/guessed reference (5). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+canvas_cruiser         r0 score= 0.122 raw=0.6124976600539719 steps=2999 refused=0 on_time=100% p50=14ms p95=34ms speed=0.999 ok
+
+per game (mean over repeats; sd):
+  canvas_cruiser         0.122
+mean over the 1 scored games: 0.1225
+results: /kaggle/working/lab_runs/base/canvas_cruiser/results.json
+===== canvas_cruiser base: score 0.12249953201079437 | coach replies 33, p50 14.6s
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+puttlab: normalization uses a provisional/guessed reference (10). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+puttlab                r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=5ms p95=7ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  puttlab                0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/base/puttlab/results.json
+===== puttlab base: score 0.0 | coach replies 43, p50 9.2s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+puttlab: normalization uses a provisional/guessed reference (10). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+puttlab                r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=3ms p95=5ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  puttlab                0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/off/puttlab/results.json
+===== puttlab off: score 0.0 | coach replies 43, p50 7.7s
+agent loaded in 0.1s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+pulsegrid: normalization uses a provisional/guessed reference (600000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+pulsegrid              r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=6ms p95=8ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  pulsegrid              0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/off/pulsegrid/results.json
+===== pulsegrid off: score 0.0 | coach replies 44, p50 7.0s
+agent loaded in 0.2s; local readers: ['a_dark_room', 'asteroid_capitalist', 'black_hole_square', 'blarglike', 'bounce_back', 'canvas_cruiser', 'canvas_td', 'elematter', 'g2048', 'klondike', 'off_line', 'progress_knight', 'pulsegrid', 'puttlab', 'radius_raid', 'space_huggers', 'zero_volt_x']; blind=True
+
+pulsegrid: normalization uses a provisional/guessed reference (600000). This is not a calibrated human baseline; configure it after measuring the human run. 
+
+pulsegrid              r0 score= 0.000 raw=0 steps=2999 refused=0 on_time=100% p50=8ms p95=14ms speed=1.0 ok
+
+per game (mean over repeats; sd):
+  pulsegrid              0.000
+mean over the 1 scored games: 0.0000
+results: /kaggle/working/lab_runs/base/pulsegrid/results.json
+===== pulsegrid base: score 0.0 | coach replies 50, p50 9.8s
+
+game                  base score  base raw     off score   off raw
+a_dark_room                0.000         0         0.000         0
+black_hole_square          0.167         2         0.500         6
+bounce_back                0.501      2006         0.250      1001
+canvas_cruiser             0.1220.6124976600539719         0.000         0
+canvas_td                  0.666       333         0.878       439
+elematter                  1.000        20         1.000        20
+g2048                      0.876      7012         0.876      7008
+klondike                   0.038         2         0.019         1
+progress_knight            0.110        44         0.138        55
+pulsegrid                  0.000         0         0.000         0
+puttlab                    0.000         0         0.000         0
+radius_raid                0.016       650         0.020       800
+space_huggers              0.022       111         0.012       106
+zero_volt_x                0.149      2985         0.144      2875
+MEAN                       0.262                   0.274          
+
+LAB_JSON {"base": {"mean": 0.2620805526527857, "raw": {"g2048": 7012, "black_hole_square": 2, "radius_raid": 650, "zero_volt_x": 2985, "space_huggers": 111, "bounce_back": 2006, "elematter": 20, "canvas_td": 333, "a_dark_room": 0, "progress_knight": 44, "klondike": 2, "canvas_cruiser": 0.6124976600539719, "puttlab": 0, "pulsegrid": 0}, "status": {"g2048": "ok", "black_hole_square": "ok", "radius_raid": "ok", "zero_volt_x": "ok", "space_huggers": "ok", "bounce_back": "ok", "elematter": "ok", "canvas_td": "ok", "a_dark_room": "ok", "progress_knight": "ok", "klondike": "ok", "canvas_cruiser": "ok", "puttlab": "ok", "pulsegrid": "ok"}}, "off": {"mean": 0.2740521978021978, "raw": {"g2048": 7008, "black_hole_square": 6, "radius_raid": 800, "zero_volt_x": 2875, "space_huggers": 106, "bounce_back": 1001, "elematter": 20, "canvas_td": 439, "a_dark_room": 0, "progress_knight": 55, "klondike": 1, "canvas_cruiser": 0, "puttlab": 0, "pulsegrid": 0}, "status": {"g2048": "ok", "black_hole_square": "ok", "radius_raid": "ok", "zero_volt_x": "ok", "space_huggers": "ok", "bounce_back": "ok", "elematter": "ok", "canvas_td": "ok", "a_dark_room": "ok", "progress_knight": "ok", "klondike": "ok", "canvas_cruiser": "ok", "puttlab": "ok", "pulsegrid": "ok"}}}
+
+===== base 1376 log lines
+--- [kestrel] === game 1: 1600x1000 | coach replies 60, with new CODE 0
+    [kestrel] actor (0.33s, 1 used, 0 errors): hold ArrowDown 600; hold ArrowLeft 600; hold ArrowDown 600
+    [kestrel] coach (19.1s, age 19.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [20, 175, 940, 780]} CODE=none
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] controller: cycle ['ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowUp']
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] hold: score rose 104 -> 1636 under the controller in play; new one not installed
+    [kestrel] hold: score rose 104 -> 1636 under the controller in play; new one not installed
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] coach (6.3s, age 6.4s, controller rejected): STATE=playing MODE=turns SCORE=104 ACT=tap ArrowLeft KERNEL=none CODE=none
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] coach (4.1s, age 4.2s, controller rejected): STATE=playing MODE=live SCORE=76 ACT=tap ArrowLeft; tap ArrowDown KERNEL=keep CODE=none
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 44, with new CODE 1
+    [kestrel] coach (3.4s, age 3.6s, first look): STATE=menu MODE=turns SCORE=? ACT=drag 800 500 100 500 KERNEL=none CODE=none
+    [kestrel] controller: code
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 42, with new CODE 34
+    [kestrel] coach (21.3s, age 21.4s, first look): STATE=playing MODE=live SCORE=0 ACT=hold Shift+Mouse 500 450 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: field {'type': 'field', 'player': 'green', 'foe': ['cyan'], 'bad': ['cyan'], 'keys': {'left': 'a', 'right': 'd', 'up': 'w', 'down': 's'}, 'aim': True, 'fire': 'mouse', 'keep': 22
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] hold: score rose 0 -> 45 under the controller in play; new one not installed
+    [kestrel] tournament: back to the better controller (270.7/min vs 75.0/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] hold: score rose 85 -> 100 under the controller in play; new one not installed
+    [kestrel] tournament: back to the better controller (270.7/min vs 109.5/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] unstick: 3 coach inputs did not leave the screen; cycling start inputs
+--- [kestrel] === game 1: 1600x1000 | coach replies 42, with new CODE 30
+    [kestrel] actor (0.35s, 1 used, 0 errors): hold ArrowUp 600; tap Z
+    [kestrel] coach (23.5s, age 23.6s, first look): STATE=menu MODE=live SCORE=0 ACT=click 500 500; tap Enter; wait 1200 KERNEL=none CODE=yes
+    [kestrel] actor (0.30s, 26 used, 0 errors): hold ArrowUp 600; hold Z 600
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (7.7s, age 7.8s, controller rejected): STATE=playing MODE=live SCORE=110 ACT=click 500 450; tap a; wait 120; tap a; wait 120; tap a; wait 120; tap  KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 43, with new CODE 38
+    [kestrel] actor (0.34s, 1 used, 0 errors): hold ArrowLeft 600
+    [kestrel] coach (24.3s, age 24.4s, first look): STATE=playing MODE=live SCORE=? ACT=hold d+z KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 40, with new CODE 40
+    [kestrel] coach (28.1s, age 28.2s, first look): STATE=playing MODE=live SCORE=0 ACT=hold d; move 900 500; click 900 500 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (7.6s, age 7.8s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=hold w; move 600 200; click 600 200 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 61, with new CODE 0
+    [kestrel] actor (0.34s, 1 used, 0 errors): click 523 633
+    [kestrel] coach (14.3s, age 14.4s, first look): STATE=playing MODE=turns SCORE=1 ACT=click 587 650; click 430 620; click 587 650; click 900 985 KERNEL=none CODE=none
+    [kestrel] actor (0.72s, 26 used, 0 errors): wait 5000
+    [kestrel] actor (0.52s, 51 used, 0 errors): click 585 300; wait 500; click 585 300; wait 500; click 585 300; wait 500; click 585 300
+    [kestrel] actor (0.44s, 76 used, 0 errors): click 575 230; wait 300; click 325 230; wait 300; click 900 965
+    [kestrel] actor (0.64s, 101 used, 0 errors): wait 600; wait 600; wait 600; wait 600
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 59, with new CODE 11
+    [kestrel] coach (3.1s, age 3.2s, first look): STATE=menu MODE=live SCORE=? ACT=click 118 142 KERNEL=none CODE=none
+    [kestrel] actor (0.52s, 1 used, 0 errors): click 118 142; wait 500; tap 1; click 118 142; click 118 142; click 118 142
+    [kestrel] actor (0.38s, 26 used, 0 errors): click 170 930; click 250 550; click 400 550
+    [kestrel] actor (0.50s, 51 used, 0 errors): tap 1; click 300 150; tap 1; click 700 150; tap 1; click 700 700; tap 1; click 300 700; wa
+    [kestrel] actor (0.49s, 76 used, 0 errors): tap 4; click 300 180; wait 300; tap 4; click 700 180; wait 300; tap 4; click 300 300; wait
+    [kestrel] actor (0.48s, 101 used, 0 errors): tap 4; click 200 250; wait 300; tap 4; click 750 520; wait 300; tap 4; click 400 520; wait
+    [kestrel] actor (0.35s, 126 used, 0 errors): tap Enter; wait 500; tap Enter; wait 500; tap Enter; wait 500
+    [kestrel] actor (0.48s, 151 used, 0 errors): click 402 935; click 250 250; click 450 250; click 650 250; click 750 250
+    [kestrel] actor (0.25s, 176 used, 0 errors): click 50 950
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 76, with new CODE 29
+    [kestrel] actor (0.30s, 1 used, 0 errors): click 918 55
+    [kestrel] coach (13.0s, age 12.8s, first look): STATE=playing MODE=live SCORE=? ACT=click 623 53 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] hold: score rose 11 -> 26 under the controller in play; new one not installed
+    [kestrel] hold: score rose 11 -> 28 under the controller in play; new one not installed
+    [kestrel] hold: score rose 11 -> 28 under the controller in play; new one not installed
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] hold: score rose 11 -> 32 under the controller in play; new one not installed
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] stick: the controller in play keeps playing; MODE turns ignored
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 51, with new CODE 31
+    [kestrel] actor (0.23s, 1 used, 0 errors): click 545 333
+    [kestrel] coach (29.4s, age 28.4s, first look): STATE=playing MODE=live SCORE=4 ACT=click 430 680; click 525 720 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 60, with new CODE 0
+    [kestrel] coach (11.8s, age 12.0s, first look): STATE=playing MODE=turns SCORE=0 ACT=drag 613 455 90 355; drag 770 470 363 415 KERNEL=none CODE=none
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 33, with new CODE 23
+    [kestrel] actor (0.32s, 1 used, 0 errors): hold ArrowUp 1500
+    [kestrel] coach (30.7s, age 30.8s, first look): STATE=playing MODE=live SCORE=0 ACT=hold ArrowUp KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] actor (0.87s, 26 used, 0 errors): hold ArrowDown+ArrowLeft 1500
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] actor (0.26s, 51 used, 0 errors): hold ArrowUp+ArrowRight 700
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] actor (0.28s, 76 used, 0 errors): hold ArrowUp+ArrowRight 1000
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 43, with new CODE 0
+    [kestrel] actor (0.37s, 1 used, 0 errors): drag 115 535 215 535
+    [kestrel] actor (0.23s, 26 used, 0 errors): tap r
+    [kestrel] coach (28.0s, age 28.2s, first look): STATE=playing MODE=live SCORE=0 ACT=drag 115 536 5 628 KERNEL=none CODE=none
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 50, with new CODE 1
+    [kestrel] actor (0.35s, 1 used, 0 errors): click 667 492
+    [kestrel] coach (32.5s, age 32.6s, first look): STATE=menu MODE=live SCORE=? ACT=click 668 494 KERNEL=none CODE=yes
+    [kestrel] unstick: 3 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 3 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] actor (0.48s, 26 used, 0 errors): drag 667 493 667 493; wait 2000; tap d; tap f; tap j; tap k; wait 2000
+    [kestrel] unstick: 9 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 3 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] actor (1.05s, 51 used, 0 errors): hold Mouse 665 500 350; wait 1800; tap Enter; wait 1000; click 665 500
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 5 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] actor (0.59s, 76 used, 0 errors): click 670 364; wait 400; click 260 375; wait 400; click 670 496; wait 1500; tap Space; wai
+    [kestrel] unstick: 7 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+===== off 1094 log lines
+--- [kestrel] === game 1: 1600x1000 | coach replies 54, with new CODE 0
+    [kestrel] actor (0.30s, 1 used, 0 errors): hold ArrowDown 600
+    [kestrel] coach (8.0s, age 8.0s, first look): STATE=playing MODE=live SCORE=0 ACT=tap ArrowLeft KERNEL={'type': 'merge', 'box': [15, 222, 878, 808]} CODE=none
+    [kestrel] kernel rejected: ValueError: board box or tile palette does not match; use turns instead
+    [kestrel] controller: cycle ['ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
+    [kestrel] controller: cycle ['ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowRight']
+    [kestrel] tournament: back to the better controller (3819.8/min vs -1385.0/min)
+    [kestrel] controller: cycle ['ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 39, with new CODE 0
+    [kestrel] coach (2.9s, age 3.0s, first look): STATE=menu MODE=turns SCORE=? ACT=drag 850 500 150 500 KERNEL=none CODE=none
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 46, with new CODE 18
+    [kestrel] coach (22.2s, age 22.2s, first look): STATE=playing MODE=live SCORE=0 ACT=tap F KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller stopped: TypeError: type() takes one argument in a controller
+    [kestrel] controller: code
+    [kestrel] controller stopped: TypeError: type() takes one argument in a controller
+    [kestrel] coach (11.0s, age 11.2s, controller error): STATE=playing MODE=live SCORE=275 ACT=hold w+Mouse 633 887 300 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] coach (9.8s, age 9.8s, controller error): STATE=gameover MODE=live SCORE=275 ACT=click 497 700 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] hold: score rose 70 -> 80 under the controller in play; new one not installed
+    [kestrel] hold: score rose 70 -> 170 under the controller in play; new one not installed
+    [kestrel] hold: score rose 70 -> 320 under the controller in play; new one not installed
+    [kestrel] controller: code
+    [kestrel] unstick: 3 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 48, with new CODE 17
+    [kestrel] actor (0.34s, 1 used, 0 errors): hold ArrowUp 600; tap Z
+    [kestrel] coach (6.9s, age 7.0s, first look): STATE=menu MODE=live SCORE=0 ACT=click 500 500; wait 1200 KERNEL=none CODE=none
+    [kestrel] controller: field {'type': 'field', 'player': 'orange', 'bad': ['red'], 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'fire': 'Z', 'keep': 180}
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: AttributeError: 'tuple' object has no attribute 'y'
+    [kestrel] coach (7.4s, age 7.6s, controller rejected): STATE=playing MODE=live SCORE=550 ACT=hold ArrowLeft+Z 300; tap A 5 KERNEL=none CODE=yes
+    [kestrel] hold: score rose 0 -> 550 under the controller in play; new one not installed
+    [kestrel] hold: score rose 0 -> 565 under the controller in play; new one not installed
+    [kestrel] hold: score rose 0 -> 565 under the controller in play; new one not installed
+    [kestrel] hold: score rose 0 -> 565 under the controller in play; new one not installed
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] tournament: back to the better controller (727.6/min vs -768.8/min)
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 48, with new CODE 40
+    [kestrel] actor (0.35s, 1 used, 0 errors): hold ArrowLeft 800
+    [kestrel] coach (16.5s, age 16.6s, first look): STATE=playing MODE=live SCORE=100 (level 1) ACT=hold z+ArrowRight KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 64, with new CODE 33
+    [kestrel] coach (28.9s, age 29.0s, first look): STATE=playing MODE=live SCORE=0 ACT=move 500 500 50; hold ArrowRight 300 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: TypeError: type() takes one argument in a controller
+    [kestrel] coach (8.3s, age 8.4s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=click 785 315; hold d+w 500 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+--- [kestrel] === game 1: 1600x1000 | coach replies 33, with new CODE 30
+    [kestrel] actor (0.26s, 1 used, 0 errors): click 570 350
+    [kestrel] actor (0.56s, 26 used, 0 errors): click 425 190; click 450 230; click 520 230; click 530 160; click 375 160; click 300 160
+    [kestrel] coach (31.8s, age 31.4s, first look): STATE=playing MODE=live SCORE=1 ACT=click 587 650; click 200 300; click 650 650; click 300 400 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 53, with new CODE 35
+    [kestrel] coach (3.0s, age 3.2s, first look): STATE=menu MODE=turns SCORE=? ACT=click 118 142 KERNEL=none CODE=none
+    [kestrel] actor (0.80s, 1 used, 0 errors): tap 1; click 850 250; click 850 650; tap =; tap Enter
+    [kestrel] actor (0.46s, 26 used, 0 errors): click 70 930; click 850 250; click 70 930; click 850 650; tap =; tap Enter
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 76, with new CODE 37
+    [kestrel] actor (0.31s, 1 used, 0 errors): click 919 53
+    [kestrel] coach (14.8s, age 14.4s, first look): STATE=playing MODE=turns SCORE=? ACT=click 623 53 KERNEL=none CODE=none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 70, with new CODE 0
+    [kestrel] actor (0.33s, 1 used, 0 errors): click 549 333
+    [kestrel] coach (28.9s, age 27.8s, first look): STATE=playing MODE=live SCORE=4 ACT=drag 650 800 650 250 KERNEL=none CODE=none
+    [kestrel] actor (0.42s, 26 used, 0 errors): click 32 381; wait 1000; click 57 681; wait 1000; click 46 923; wait 1000
+    [kestrel] actor (0.18s, 51 used, 0 errors): wait 5800
+    [kestrel] actor (0.54s, 76 used, 0 errors): click 455 555; wait 5000
+    [kestrel] actor (0.43s, 101 used, 0 errors): click 520 440; wait 5000; wait 1000
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 74, with new CODE 0
+    [kestrel] coach (15.0s, age 15.2s, first look): STATE=playing MODE=turns SCORE=0 ACT=drag 633 480 90 355; drag 765 490 368 415; click 89 129 KERNEL=none CODE=none
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 35, with new CODE 27
+    [kestrel] actor (0.34s, 1 used, 0 errors): hold ArrowUp 1000
+    [kestrel] coach (21.3s, age 21.2s, first look): STATE=playing MODE=live SCORE=? ACT=hold ArrowUp 400 KERNEL={'type': 'field', 'player': 'brown', 'bad': ['green'], 'path': 'gray', 'keys': {'left': 'A C
+    [kestrel] controller: field {'type': 'field', 'player': 'brown', 'bad': ['green'], 'path': 'gray', 'keys': {'left': 'ArrowLeft', 'right': 'ArrowRight', 'up': 'ArrowUp', 'down': 'ArrowDown'}, 'aim': Fa
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] code rejected: ValueError: UnboundLocalError: cannot access local variable 'h' where it is not associated with a value
+    [kestrel] coach (13.8s, age 13.8s, controller rejected): STATE=playing MODE=live SCORE=0 ACT=hold ArrowDown 1000; tap R; hold ArrowUp 1500 KERNEL=none CODE=yes
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: none
+    [kestrel] actor (0.27s, 26 used, 0 errors): hold ArrowUp+ArrowRight 1500
+    [kestrel] actor (0.26s, 51 used, 0 errors): hold ArrowUp+ArrowRight 1000
+    [kestrel] actor (0.27s, 76 used, 0 errors): hold ArrowUp+ArrowRight 1000
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+    [kestrel] controller: code
+--- [kestrel] === game 1: 1600x1000 | coach replies 43, with new CODE 0
+    [kestrel] actor (0.39s, 1 used, 0 errors): drag 115 533 300 533
+    [kestrel] actor (0.29s, 26 used, 0 errors): drag 263 535 100 535
+    [kestrel] coach (27.4s, age 27.6s, first look): STATE=playing MODE=live SCORE=0 ACT=drag 115 536 60 620 KERNEL=none CODE=none
+    [kestrel] actor (0.29s, 51 used, 0 errors): drag 192 628 100 750
+    [kestrel] kestrel ready; switches: use_starter, use_explorer, use_brief_binding, use_llm, use_kernels, use_code, use_turn_mode, use_tournament, use_attempt_tournament, use_soft_sandbox, use_lenient_co
+--- [kestrel] === game 1: 1600x1000 | coach replies 44, with new CODE 1
+    [kestrel] actor (0.31s, 1 used, 0 errors): click 667 492
+    [kestrel] coach (30.4s, age 30.6s, first look): STATE=menu MODE=live SCORE=? ACT=click 664 504 KERNEL=none CODE=yes
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+    [kestrel] unstick: 2 coach inputs did not leave the screen; cycling start inputs
+
+===== base read-out
+FAIL  card filled: 0/14 games, 0 'card: none', median nan s
+PASS  card turn_based only where turn-based: real-time games called turn-based: []
+FAIL  looks: player boxed: 0/14 real-time games
+PASS  looks: boxes on the thing: 0/0 weak (box missed the sprite or no colour of its own)
+PASS  looks: tracker agrees with coach: confirmed 0, relearned 0
+PASS  code gate: rejection rate: 0 dry-run rejections / 238 CODE replies
+PASS  code gate: young refusals: 0 in 14 games
+FAIL  judge: verdict mix: 0 kept, 0 reverted
+PASS  judge: the winner plays after a revert: 0 reverts replaced at once
+PASS  judge stays out of survival games: judge lines in []
+PASS  survival deferral honoured: 0 deferred controllers installed at once
+PASS  no step errors: 0
+
+SOME CHECKS FAILED
+===== off read-out
+FAIL  card filled: 0/14 games, 0 'card: none', median nan s
+PASS  card turn_based only where turn-based: real-time games called turn-based: []
+FAIL  looks: player boxed: 0/14 real-time games
+PASS  looks: boxes on the thing: 0/0 weak (box missed the sprite or no colour of its own)
+PASS  looks: tracker agrees with coach: confirmed 0, relearned 0
+PASS  code gate: rejection rate: 0 dry-run rejections / 238 CODE replies
+PASS  code gate: young refusals: 0 in 14 games
+FAIL  judge: verdict mix: 0 kept, 0 reverted
+PASS  judge: the winner plays after a revert: 0 reverts replaced at once
+PASS  judge stays out of survival games: judge lines in []
+PASS  survival deferral honoured: 0 deferred controllers installed at once
+PASS  no step errors: 0
+
+SOME CHECKS FAILED
+
+arm    game                    truth | whole frame n/exact/5% | cut-out n/exact/5% | hud ev  rho | p95ms | who played
+base   a_dark_room                 0 |             20/  0/  0 |                -   |   149  None |  16.7 | [('aim_fire', 1913), ('K', 800), ('click_movers', 133), ('fire_center', 46)]
+base   black_hole_square           2 |              8/  0/  2 |                -   |     0  None |   8.3 | [('kestrel', 2999)]
+base   bounce_back              2006 |             21/  8/ 12 |                -   |  2136  0.33 |  39.9 | [('K', 2431), ('fire_orbit', 289), ('aim_fire', 51), ('fire_zigzag', 50)]
+base   canvas_cruiser              0 |             26/  0/ 22 |                -   |  2011  0.25 |  33.6 | [('K', 2122), ('run_jump_12', 646), ('kestrel', 119), ('accel_wiggle', 51)]
+base   canvas_td                 161 |             10/  1/  1 |                -   |   289  0.76 |  13.0 | [('K', 1863), ('click_movers', 654), ('kestrel', 190), ('click_center', 145)]
+base   elematter                  20 |             33/ 26/ 27 |                -   |   340  0.74 |  11.2 | [('kestrel', 1605), ('K', 1392), ('release', 1), ('probe', 1)]
+base   g2048                     968 |             51/ 24/ 38 |                -   |  1472  0.67 |  17.9 | [('K', 2556), ('kestrel', 205), ('run_jump_12', 108), ('click_movers', 78)]
+base   klondike                    1 |             10/  8/ 10 |                -   |     0  None |   7.8 | [('kestrel', 2999)]
+base   progress_knight            44 |             19/  0/  0 |          4/  0/  0 |   524  0.56 |   7.6 | [('K', 2308), ('click_movers', 453), ('click_grid', 102), ('click_center', 102)]
+base   pulsegrid                   0 |                    -   |                -   |   137  None |  14.4 | [('K', 1339), ('kestrel', 1054), ('click_grid', 519), ('click_movers', 51)]
+base   puttlab                     0 |             26/  8/ 23 |                -   |     3  None |   7.3 | [('kestrel', 2825), ('K', 102), ('aim_fire', 26), ('click_movers', 26)]
+base   radius_raid                 0 |             52/ 39/ 39 |                -   |   448  0.29 |  13.2 | [('fire_zigzag', 1406), ('aim_fire', 453), ('fire_sweep_slow', 452), ('fire_spin', 228)]
+base   space_huggers             111 |             14/  0/  0 |                -   |  2386  0.54 |  42.9 | [('fire_orbit', 1104), ('aim_fire', 453), ('fire_sweep_slow', 452), ('fire_spin', 452)]
+base   zero_volt_x                 0 |             55/ 52/ 53 |                -   |   901  0.88 |  35.2 | [('K', 1068), ('fire_spin', 653), ('fire_sweep_slow', 452), ('fire_hold', 452)]
+off    a_dark_room                 0 |                    -   |                -   |  None  None |  13.4 | []
+off    black_hole_square           6 |                    -   |                -   |  None  None |   4.8 | []
+off    bounce_back              1001 |                    -   |                -   |  None  None |  33.6 | []
+off    canvas_cruiser              0 |                    -   |                -   |  None  None |  22.8 | []
+off    canvas_td                  60 |                    -   |                -   |  None  None |  15.8 | []
+off    elematter                   0 |                    -   |                -   |  None  None |  14.2 | []
+off    g2048                    3288 |                    -   |                -   |  None  None |  14.3 | []
+off    klondike                    1 |                    -   |                -   |  None  None |   5.7 | []
+off    progress_knight            55 |                    -   |                -   |  None  None |   5.9 | []
+off    pulsegrid                   0 |                    -   |                -   |  None  None |   7.5 | []
+off    puttlab                     0 |                    -   |                -   |  None  None |   5.3 | []
+off    radius_raid               800 |                    -   |                -   |  None  None |   8.3 | []
+off    space_huggers             100 |                    -   |                -   |  None  None |  37.6 | []
+off    zero_volt_x                 0 |                    -   |                -   |  None  None |  33.9 | []
+TOTAL readings (n, exact, within 5%): {'whole': [345, 166, 227], 'crop': [4, 0, 0]}
+METER_JSON [{"tag": "base", "game": "a_dark_room", "truth_n": 599, "truth_last": 0, "whole": [20, 0, 0], "crop": null, "hud_events": 149, "hud_rho": null, "who": [["aim_fire", 1913], ["K", 800], ["click_movers", 133], ["fire_center", 46]], "p95_ms": 16.7}, {"tag": "base", "game": "black_hole_square", "truth_n": 599, "truth_last": 2, "whole": [8, 0, 2], "crop": null, "hud_events": 0, "hud_rho": null, "who": [["kestrel", 2999]], "p95_ms": 8.3}, {"tag": "base", "game": "bounce_back", "truth_n": 599, "truth_last": 2006, "whole": [21, 8, 12], "crop": null, "hud_events": 2136, "hud_rho": 0.33, "who": [["K", 2431], ["fire_orbit", 289], ["aim_fire", 51], ["fire_zigzag", 50]], "p95_ms": 39.9}, {"tag": "base", "game": "canvas_cruiser", "truth_n": 599, "truth_last": 0, "whole": [26, 0, 22], "crop": null, "hud_events": 2011, "hud_rho": 0.25, "who": [["K", 2122], ["run_jump_12", 646], ["kestrel", 119], ["accel_wiggle", 51]], "p95_ms": 33.6}, {"tag": "base", "game": "canvas_td", "truth_n": 599, "truth_last": 161, "whole": [10, 1, 1], "crop": null, "hud_events": 289, "hud_rho": 0.76, "who": [["K", 1863], ["click_movers", 654], ["kestrel", 190], ["click_center", 145]], "p95_ms": 13.0}, {"tag": "base", "game": "elematter", "truth_n": 599, "truth_last": 20, "whole": [33, 26, 27], "crop": null, "hud_events": 340, "hud_rho": 0.74, "who": [["kestrel", 1605], ["K", 1392], ["release", 1], ["probe", 1]], "p95_ms": 11.2}, {"tag": "base", "game": "g2048", "truth_n": 599, "truth_last": 968, "whole": [51, 24, 38], "crop": null, "hud_events": 1472, "hud_rho": 0.67, "who": [["K", 2556], ["kestrel", 205], ["run_jump_12", 108], ["click_movers", 78]], "p95_ms": 17.9}, {"tag": "base", "game": "klondike", "truth_n": 599, "truth_last": 1, "whole": [10, 8, 10], "crop": null, "hud_events": 0, "hud_rho": null, "who": [["kestrel", 2999]], "p95_ms": 7.8}, {"tag": "base", "game": "progress_knight", "truth_n": 599, "truth_last": 44, "whole": [19, 0, 0], "crop": [4, 0, 0], "hud_events": 524, "hud_rho": 0.56, "who": [["K", 2308], ["click_movers", 453], ["click_grid", 102], ["click_center", 102]], "p95_ms": 7.6}, {"tag": "base", "game": "pulsegrid", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": 137, "hud_rho": null, "who": [["K", 1339], ["kestrel", 1054], ["click_grid", 519], ["click_movers", 51]], "p95_ms": 14.4}, {"tag": "base", "game": "puttlab", "truth_n": 599, "truth_last": 0, "whole": [26, 8, 23], "crop": null, "hud_events": 3, "hud_rho": null, "who": [["kestrel", 2825], ["K", 102], ["aim_fire", 26], ["click_movers", 26]], "p95_ms": 7.3}, {"tag": "base", "game": "radius_raid", "truth_n": 599, "truth_last": 0, "whole": [52, 39, 39], "crop": null, "hud_events": 448, "hud_rho": 0.29, "who": [["fire_zigzag", 1406], ["aim_fire", 453], ["fire_sweep_slow", 452], ["fire_spin", 228]], "p95_ms": 13.2}, {"tag": "base", "game": "space_huggers", "truth_n": 599, "truth_last": 111, "whole": [14, 0, 0], "crop": null, "hud_events": 2386, "hud_rho": 0.54, "who": [["fire_orbit", 1104], ["aim_fire", 453], ["fire_sweep_slow", 452], ["fire_spin", 452]], "p95_ms": 42.9}, {"tag": "base", "game": "zero_volt_x", "truth_n": 599, "truth_last": 0, "whole": [55, 52, 53], "crop": null, "hud_events": 901, "hud_rho": 0.88, "who": [["K", 1068], ["fire_spin", 653], ["fire_sweep_slow", 452], ["fire_hold", 452]], "p95_ms": 35.2}, {"tag": "off", "game": "a_dark_room", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 13.4}, {"tag": "off", "game": "black_hole_square", "truth_n": 599, "truth_last": 6, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 4.8}, {"tag": "off", "game": "bounce_back", "truth_n": 599, "truth_last": 1001, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 33.6}, {"tag": "off", "game": "canvas_cruiser", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 22.8}, {"tag": "off", "game": "canvas_td", "truth_n": 599, "truth_last": 60, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 15.8}, {"tag": "off", "game": "elematter", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 14.2}, {"tag": "off", "game": "g2048", "truth_n": 599, "truth_last": 3288, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 14.3}, {"tag": "off", "game": "klondike", "truth_n": 599, "truth_last": 1, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 5.7}, {"tag": "off", "game": "progress_knight", "truth_n": 599, "truth_last": 55, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 5.9}, {"tag": "off", "game": "pulsegrid", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 7.5}, {"tag": "off", "game": "puttlab", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 5.3}, {"tag": "off", "game": "radius_raid", "truth_n": 599, "truth_last": 800, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 8.3}, {"tag": "off", "game": "space_huggers", "truth_n": 599, "truth_last": 100, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 37.6}, {"tag": "off", "game": "zero_volt_x", "truth_n": 599, "truth_last": 0, "whole": null, "crop": null, "hud_events": null, "hud_rho": null, "who": [], "p95_ms": 33.9}]
+===== base a_dark_room 25 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, aim_fire, click_grid, click_center, fire_circle, fire_center
+    [kestrel] atlas: slot K                 10.2s gain=None hud=0 nov/s=1.86 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=4 nov/s=2.06 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      10.2s gain=None hud=4 nov/s=2.06 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          10.0s gain=None hud=3 nov/s=1.85 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_grid         5.0s gain=None hud=2 nov/s=0.00 alive=20s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=4 nov/s=2.00 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_center       5.6s gain=0.0 hud=1 nov/s=0.27 alive=22s deaths=0 (dead screen)
+    [kestrel] atlas: slot fire_circle        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+    [kestrel] atlas: slot fire_center        9.2s gain=0.0 hud=1 nov/s=0.22 alive=37s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=5 nov/s=1.45 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=None hud=45 nov/s=1.29 alive=125s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=16.0 hud=56 nov/s=1.50 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=8.0 hud=3 nov/s=0.07 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      11.2s gain=None hud=1 nov/s=0.31 alive=45s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_movers       5.2s gain=None hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot aim_fire          40.2s gain=8.0 hud=3 nov/s=1.58 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=8.0 hud=3 nov/s=1.69 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=6.0 hud=1 nov/s=1.69 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=10.0 hud=2 nov/s=1.72 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=8.0 hud=2 nov/s=1.69 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=6.0 hud=3 nov/s=1.69 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=8.0 hud=2 nov/s=1.69 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.0s gain=6.0 hud=2 nov/s=1.69 alive=160s deaths=0 (time)
+===== base black_hole_square 2 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, drag_wave_y, drag_wave_x, drag_wave_y_fast, click_movers, click_grid, click_center
+===== base bounce_back 24 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, aim_fire, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, zigzag_10
+    [kestrel] atlas: slot K                 10.2s gain=None hud=5 nov/s=6.86 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=17 nov/s=7.21 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          10.2s gain=None hud=14 nov/s=7.01 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       10.0s gain=0.0 hud=17 nov/s=6.40 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin_thrust  10.0s gain=None hud=6 nov/s=5.30 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=26 nov/s=7.40 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        10.0s gain=None hud=24 nov/s=7.20 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   10.0s gain=None hud=7 nov/s=7.20 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot zigzag_10         10.0s gain=None hud=2 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=42 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=178 nov/s=7.48 alive=141s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=190 nov/s=7.18 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=199 nov/s=7.48 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        40.2s gain=None hud=112 nov/s=5.26 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=194 nov/s=7.48 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=160 nov/s=6.38 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=54 nov/s=2.94 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit         7.6s gain=0.0 hud=1 nov/s=0.26 alive=30s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=163 nov/s=6.93 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=2.0 hud=166 nov/s=7.38 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=1000.0 hud=184 nov/s=7.40 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=0.0 hud=194 nov/s=7.50 alive=160s deaths=0 (time)
+===== base canvas_cruiser 20 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, accel_wiggle, accel, run_jump_12
+    [kestrel] atlas: slot K                 10.2s gain=0.0 hud=8 nov/s=6.23 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=0.0 hud=19 nov/s=7.50 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot accel_wiggle      10.2s gain=0.0 hud=24 nov/s=7.21 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot accel             10.0s gain=0.0 hud=40 nov/s=3.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12       10.0s gain=0.0 hud=39 nov/s=6.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=0.0 hud=29 nov/s=6.00 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=0.0 hud=129 nov/s=7.20 alive=101s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=134 nov/s=4.42 alive=141s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=84 nov/s=3.78 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12       40.2s gain=None hud=124 nov/s=3.62 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=167 nov/s=7.33 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=135 nov/s=7.50 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=162 nov/s=7.35 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12       40.2s gain=None hud=158 nov/s=5.66 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=165 nov/s=7.33 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=158 nov/s=7.03 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=172 nov/s=6.93 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12       38.6s gain=None hud=146 nov/s=5.74 alive=154s deaths=0 (left play)
+===== base canvas_td 27 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, click_grid, click_center
+    [kestrel] atlas: slot K                 10.2s gain=None hud=0 nov/s=2.55 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=0 nov/s=2.60 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      10.2s gain=None hud=0 nov/s=2.50 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot click_grid        10.0s gain=0.0 hud=3 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_center      10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=0.0 hud=7 nov/s=2.60 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=10.0 hud=27 nov/s=2.72 alive=101s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=55 nov/s=3.17 alive=141s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot click_movers      40.2s gain=None hud=40 nov/s=3.59 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      40.2s gain=0.0 hud=23 nov/s=3.76 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      40.2s gain=None hud=24 nov/s=3.17 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot click_grid        12.0s gain=None hud=4 nov/s=1.88 alive=48s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_grid         5.2s gain=None hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=8 nov/s=2.21 alive=138s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 2
+    [kestrel] atlas: slot click_center      19.0s gain=None hud=8 nov/s=1.34 alive=76s deaths=0 (dead screen)
+    [kestrel] atlas: no progress for 25s of play: restart probe 3
+    [kestrel] atlas: slot K                 40.2s gain=None hud=23 nov/s=2.10 alive=40s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 4
+    [kestrel] atlas: slot K                 40.2s gain=None hud=20 nov/s=2.51 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=12 nov/s=2.51 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=12 nov/s=2.50 alive=80s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 5
+    [kestrel] atlas: slot K                 40.0s gain=15.0 hud=15 nov/s=2.50 alive=120s deaths=0 (time)
+===== base elematter 11 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, click_grid, click_center
+    [kestrel] atlas: slot K                 10.2s gain=1.0 hud=5 nov/s=4.22 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                  1.0s gain=0.0 hud=2 nov/s=6.50 alive=4s deaths=0 (left play)
+    [kestrel] atlas: slot K                 40.0s gain=0.0 hud=24 nov/s=3.06 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=5.0 hud=11 nov/s=2.37 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=0.0 hud=77 nov/s=3.77 alive=120s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=2.0 hud=95 nov/s=5.98 alive=160s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=13.0 hud=74 nov/s=6.23 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=28 nov/s=6.58 alive=161s deaths=0 (time)
+===== base g2048 27 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, click_grid, run_jump_12
+    [kestrel] atlas: slot K                 10.2s gain=28.0 hud=10 nov/s=3.14 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                  4.0s gain=44.0 hud=10 nov/s=4.50 alive=14s deaths=0 (left play)
+    [kestrel] atlas: slot click_movers       5.2s gain=0.0 hud=0 nov/s=0.00 alive=5s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_grid         5.2s gain=0.0 hud=0 nov/s=0.00 alive=10s deaths=0 (dead screen)
+    [kestrel] atlas: slot run_jump_12        4.0s gain=44.0 hud=7 nov/s=2.50 alive=14s deaths=0 (left play)
+    [kestrel] atlas: slot K                 10.0s gain=316.0 hud=33 nov/s=6.95 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12        7.4s gain=52.0 hud=11 nov/s=1.89 alive=17s deaths=0 (dead screen)
+    [kestrel] atlas: slot run_jump_12        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+    [kestrel] atlas: slot run_jump_12        5.0s gain=0.0 hud=0 nov/s=0.00 alive=20s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                 40.0s gain=637.0 hud=104 nov/s=6.11 alive=67s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=3279.0 hud=142 nov/s=6.97 alive=108s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=2156.0 hud=136 nov/s=7.28 alive=148s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=130 nov/s=6.59 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=2203.0 hud=132 nov/s=6.54 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=123 nov/s=6.82 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=0 nov/s=0.00 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot click_movers       5.2s gain=0.0 hud=0 nov/s=0.00 alive=5s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_movers       5.2s gain=0.0 hud=0 nov/s=0.00 alive=10s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_grid         2.2s gain=0.0 hud=0 nov/s=0.00 alive=9s deaths=0 (left play)
+    [kestrel] atlas: slot K                 40.2s gain=1436.0 hud=119 nov/s=7.19 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=120 nov/s=6.75 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=116 nov/s=6.95 alive=121s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=759.0 hud=119 nov/s=7.01 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=0.0 hud=136 nov/s=7.01 alive=160s deaths=0 (time)
+===== base klondike 2 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, drag_wave_y, drag_wave_x, drag_wave_y_fast, click_movers, click_grid, click_center
+===== base progress_knight 27 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, click_grid, click_center
+    [kestrel] atlas: slot K                 10.2s gain=None hud=4 nov/s=2.65 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=0.0 hud=17 nov/s=2.60 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      10.2s gain=None hud=18 nov/s=2.89 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot click_grid        10.0s gain=None hud=18 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_center      10.0s gain=None hud=15 nov/s=2.60 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=18 nov/s=3.20 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=None hud=61 nov/s=1.96 alive=101s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=3.0 hud=42 nov/s=1.43 alive=141s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=3 nov/s=0.06 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 2
+    [kestrel] atlas: slot click_movers      40.2s gain=0.0 hud=1 nov/s=0.25 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot click_grid         5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_grid         5.2s gain=None hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_center       5.2s gain=None hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_center       5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: no progress for 25s of play: restart probe 3
+    [kestrel] atlas: slot click_movers      40.2s gain=0.0 hud=0 nov/s=0.25 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 4
+    [kestrel] atlas: slot K                 40.2s gain=0.0 hud=0 nov/s=0.00 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=2.0 hud=46 nov/s=2.15 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=1.0 hud=64 nov/s=2.52 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=1.0 hud=47 nov/s=2.55 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=47 nov/s=2.57 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.0s gain=None hud=43 nov/s=2.50 alive=160s deaths=0 (time)
+===== base pulsegrid 21 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, click_movers, click_grid, run_jump_12
+    [kestrel] atlas: slot K                 10.2s gain=None hud=1 nov/s=0.98 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=0 nov/s=0.10 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot click_movers      10.2s gain=None hud=0 nov/s=5.34 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot click_grid        10.0s gain=None hud=6 nov/s=3.15 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot run_jump_12        6.4s gain=None hud=0 nov/s=0.70 alive=26s deaths=0 (dead screen)
+    [kestrel] atlas: slot K                  0.2s gain=None hud=0 nov/s=0.00 alive=47s deaths=1 (left play)
+    [kestrel] atlas: slot K                  8.2s gain=None hud=2 nov/s=0.55 alive=8s deaths=1 (left play)
+    [kestrel] atlas: slot K                 17.0s gain=None hud=3 nov/s=0.47 alive=17s deaths=1 (left play)
+    [kestrel] atlas: slot K                 40.0s gain=None hud=8 nov/s=0.96 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot click_grid        40.2s gain=None hud=21 nov/s=1.93 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot K                 31.2s gain=None hud=6 nov/s=0.58 alive=111s deaths=1 (left play)
+    [kestrel] atlas: slot K                 34.0s gain=None hud=23 nov/s=1.15 alive=34s deaths=1 (left play)
+    [kestrel] atlas: slot K                 32.0s gain=None hud=8 nov/s=0.59 alive=32s deaths=1 (left play)
+    [kestrel] atlas: slot click_grid        13.2s gain=None hud=8 nov/s=1.59 alive=13s deaths=0 (left play)
+    [kestrel] atlas: slot K                 40.2s gain=None hud=21 nov/s=1.14 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                  0.2s gain=None hud=0 nov/s=0.00 alive=40s deaths=1 (left play)
+    [kestrel] atlas: slot K                 16.6s gain=None hud=2 nov/s=0.42 alive=17s deaths=1 (left play)
+    [kestrel] atlas: slot click_grid        40.2s gain=None hud=24 nov/s=1.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 26.8s gain=None hud=4 nov/s=1.01 alive=67s deaths=1 (left play)
+===== base puttlab 7 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, aim_fire, click_movers, fire_circle, drag_wave_y, drag_wave_x, drag_wave_y_fast
+    [kestrel] atlas: slot K                 10.2s gain=None hud=1 nov/s=2.06 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=2 nov/s=1.86 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire           5.2s gain=None hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot click_movers       5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot fire_circle        3.8s gain=None hud=0 nov/s=0.00 alive=15s deaths=0 (left play)
+===== base radius_raid 28 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, aim_fire, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, fire_spin
+    [kestrel] atlas: slot K                 10.2s gain=20.0 hud=3 nov/s=5.78 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=20.0 hud=8 nov/s=3.68 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          10.2s gain=0.0 hud=15 nov/s=5.25 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       10.0s gain=100.0 hud=6 nov/s=2.80 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin_thrust  10.0s gain=25.0 hud=8 nov/s=3.60 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=25.0 hud=8 nov/s=4.00 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        10.0s gain=25.0 hud=10 nov/s=3.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   10.0s gain=0.0 hud=4 nov/s=2.80 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin         10.0s gain=0.0 hud=4 nov/s=4.10 alive=40s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot K                 10.0s gain=20.0 hud=12 nov/s=3.90 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=90.0 hud=33 nov/s=4.68 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=180.0 hud=14 nov/s=3.32 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.0s gain=180.0 hud=25 nov/s=2.96 alive=120s deaths=0 (dead screen)
+    [kestrel] atlas: slot fire_orbit         5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: slot fire_orbit         5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: no progress for 25s of play: restart probe 2
+    [kestrel] atlas: slot fire_spin_thrust   5.2s gain=0.0 hud=0 nov/s=0.00 alive=21s deaths=0 (dead screen)
+    [kestrel] atlas: no progress for 25s of play: restart probe 3
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=0.0 hud=29 nov/s=4.00 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=90.0 hud=45 nov/s=4.68 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=85.0 hud=51 nov/s=3.67 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin         35.4s gain=75.0 hud=25 nov/s=2.92 alive=116s deaths=0 (left play)
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=44 nov/s=4.18 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=19 nov/s=3.99 alive=80s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=50.0 hud=36 nov/s=3.52 alive=121s deaths=0 (time)
+===== base space_huggers 28 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, aim_fire, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, fire_spin
+    [kestrel] atlas: slot K                 10.2s gain=None hud=8 nov/s=5.69 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=None hud=19 nov/s=5.74 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          10.2s gain=None hud=24 nov/s=7.50 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       10.0s gain=1.0 hud=32 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin_thrust  10.0s gain=0.0 hud=24 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=13.0 hud=27 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        10.0s gain=7.0 hud=37 nov/s=7.30 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   10.0s gain=None hud=42 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin         10.0s gain=None hud=35 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=None hud=39 nov/s=7.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        40.2s gain=0.0 hud=159 nov/s=7.50 alive=141s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot fire_orbit        40.2s gain=102.0 hud=157 nov/s=7.45 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=165 nov/s=7.39 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=174 nov/s=7.40 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 2
+    [kestrel] atlas: slot fire_spin         40.2s gain=0.0 hud=140 nov/s=4.81 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 3
+    [kestrel] atlas: slot fire_spin         40.2s gain=0.0 hud=141 nov/s=4.45 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 4
+    [kestrel] atlas: slot aim_fire          40.2s gain=0.0 hud=178 nov/s=7.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot aim_fire          40.2s gain=0.0 hud=177 nov/s=7.46 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        40.2s gain=302.0 hud=188 nov/s=7.50 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=None hud=193 nov/s=7.50 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        40.0s gain=None hud=181 nov/s=7.47 alive=160s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 5
+===== base zero_volt_x 32 atlas lines
+    [kestrel] atlas ready: enabled=True, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+    [kestrel] atlas: arms K, fire_zigzag, fire_spin_thrust, fire_orbit, fire_sweep_slow, fire_spin, fire_hold
+    [kestrel] atlas: slot K                 10.2s gain=0.0 hud=11 nov/s=6.76 alive=10s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.2s gain=0.0 hud=7 nov/s=4.26 alive=20s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       10.2s gain=0.0 hud=0 nov/s=2.70 alive=31s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin_thrust  10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_orbit        10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=110.0 hud=16 nov/s=4.70 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_sweep_slow   10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot fire_spin         10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 1
+    [kestrel] atlas: slot fire_hold         10.0s gain=0.0 hud=0 nov/s=2.50 alive=40s deaths=0 (time)
+    [kestrel] atlas: slot K                 10.0s gain=0.0 hud=0 nov/s=2.55 alive=40s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 2
+    [kestrel] atlas: slot fire_hold         40.2s gain=0.0 hud=0 nov/s=2.50 alive=141s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 3
+    [kestrel] atlas: slot fire_hold         40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 4
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 5
+    [kestrel] atlas: slot fire_sweep_slow   40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 6
+    [kestrel] atlas: slot fire_spin         40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 7
+    [kestrel] atlas: slot fire_spin         40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: no progress for 25s of play: restart probe 8
+    [kestrel] atlas: slot fire_spin         40.2s gain=0.0 hud=0 nov/s=2.51 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=200.0 hud=135 nov/s=6.08 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot K                 40.2s gain=140.0 hud=117 nov/s=5.57 alive=161s deaths=0 (time)
+    [kestrel] atlas: slot fire_zigzag       40.2s gain=0.0 hud=184 nov/s=7.23 alive=161s deaths=0 (time)
+===== off a_dark_room 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off black_hole_square 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off bounce_back 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off canvas_cruiser 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off canvas_td 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off elematter 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off g2048 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off klondike 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off progress_knight 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off pulsegrid 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off puttlab 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off radius_raid 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off space_huggers 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
+===== off zero_volt_x 1 atlas lines
+    [kestrel] atlas ready: enabled=False, slot_s=10.0, max_arms=6, read_mode=alt, rewind=False, oracle=False
