@@ -6,7 +6,11 @@
 >
 > **Read the whole brief before doing anything.** It is long because five earlier rounds failed for reasons listed
 > here. It is organised as: A. mission · B. the competition · C. what the Kaggle forum already proved · D. where we
-> stand · E. what to research (everywhere) · F. how to research · G. deliverables · H. self-check.
+> stand · **S. where we are stuck (solve these)** · E. what to research (everywhere) · F. how to research ·
+> G. deliverables · H. self-check.
+>
+> **Research is the main goal.** We do not want schedules, timelines or weekly plans. We want knowledge, answers to
+> the problems we could not solve, and ideas with evidence.
 
 ---
 
@@ -25,15 +29,19 @@ The leader is about **twice as good as us on games it has never seen**, and nobo
 **Your mission:** search **everything in the world that could help**: directly (game-playing agents) or indirectly
 (any field with a transferable idea: robotics, control, automated game testing, speedrunning, computer-use agents,
 program synthesis, test-time learning, perception, LLM serving, human learning, anything). Filter hard against our
-constraints and our evidence, and return a **ranked, evidence-graded, code-located plan** that can plausibly take our
-**unseen-game mean from ~0.22 to ≥ 0.45**, plus the best single thing to submit **today**.
+constraints and our evidence, and return **ranked, evidence-graded, code-located ideas** that can plausibly take our
+**unseen-game mean from ~0.22 to ≥ 0.45**. Before that, **read everything in this folder and tell us what we
+ actually know** (see G, `V5_WHAT_WE_KNOW.md`). And **attack every problem in Part S**, the places where we have been
+stuck from the start.
 
 You succeed if:
-1. You find at least one idea, with evidence, that could plausibly add **+0.10 or more per unseen game**, with a
-   concrete design and a cheap test, **or** you show convincingly (with sources) why no such idea exists and what the
-   best achievable plan is.
-2. Every recommendation says exactly where it goes in our code and how it could fail.
-3. Nothing you recommend is on the "proven harmful / proven useless" lists in Part C, unless you bring new evidence
+1. You give us a clear, sourced picture of what we know and do not know, from our own files.
+2. For each stuck problem in Part S you give an answer: a solution with evidence, a way to find out, or a reasoned
+   "this cannot be solved, here is why".
+3. You find at least one idea, with evidence, that could plausibly add **+0.10 or more per unseen game**, with a
+   concrete design and a cheap test, **or** you show convincingly (with sources) why no such idea exists.
+4. Every recommendation says exactly where it goes in our code and how it could fail.
+5. Nothing you recommend is on the "proven harmful / proven useless" lists in Part C, unless you bring new evidence
    that explains why it would work now.
 
 ---
@@ -151,6 +159,35 @@ https://huggingface.co/openbmb/MiniCPM-o-5_5 · organisers https://generalistgam
 - **Local test beds:** 24-game gym `gga_v22/data/gga-game-gym.zip` (13 original games + `tools/compare.py` for paired
   tests), practice pack and pool (see `README.md`), harness `generalist-gaming-agent/`.
 - Leaderboard: `research/lb/leaderboard.csv`. **Never open `.env`.**
+- Everything else: `README.md` (scoreboard and history), `logs/` (lab logs, incl. sample-game scores),
+  `experiments/`, `drafts/`, `kestrel/` (HANDOFF notes, FINAL_NOTES, REPORT), `claude_results/`, `raju_claude/`,
+  `handoff/reviews/`, `gga_v20/`, `gga_v21/`, `gga_v22/` (engineer's code, tests, lab, returns), `research/`.
+  **Read all of it** (skim code, read every Markdown/notes/log summary) before researching outside.
+
+---
+
+# S. WHERE WE ARE STUCK (solve these)
+
+These are the problems we have not been able to solve from the start. For each one: find out what is really going on
+(use our logs and code), search the world for how others solved the same or an analogous problem, and give us an
+answer with evidence. If a problem is really several problems, split it.
+
+| # | Problem | What we have seen | Where to look in our folder |
+|---|---|---|---|
+| S1 | **We do not know how the top teams reach ≥ 0.49 per unseen game.** | Everyone who publishes is at ~0.19–0.25. | Part C, `research/lb/leaderboard.csv`, `ref_workbooks/` |
+| S2 | **We cannot tell whether a change helps.** | Public noise ±0.035, 1 submission per day; local lab without the model does not reproduce model behaviour; local wins did not show on the LB (ours and others'). | `gga_v20/`–`gga_v22/` (lab, requests, returns), `README.md` |
+| S3 | **The agent does not discover what scores.** | Same game, same agent: 66,943 vs 2,035; ours 545 vs 4,350 (brick_breaker), 9,356 vs 16,032 (sunset_racer). | `gga_v22/returns/req_221/lab_runs/*/*/agent.log` |
+| S4 | **The agent stalls for minutes at one score, yet restarting is dangerous.** | v12 said "playing, 545" in 20 of 30 coach replies; a naive restart cost another team 0.36 → 0.22. | req_221 logs (`STATE=... SCORE=...` lines), Part C3/C5 |
+| S5 | **Good controllers get overwritten.** | The coach installed 12–22 controllers per game in 9 of 24 games; v12's tournament fired 0–1 times; the "hold" refused ~37 of ~175 installs. | req_221 logs (`[kestrel] controller:`, `hold:` lines), `kestrel/agent/` |
+| S6 | **Whole genres score ~0 for us.** | In req_221 near-zero: buoy_run, lantern_cave, marble_maze, tower_guard, paddle_duel, echo_vault, polarity_gates, ice_slide, weigh_house, crane_stack, fair_mines. | `gga_v22/returns/req_221/lab.json`, game briefs in the gym zip |
+| S7 | **Getting into the game at all.** | Runs stuck on menus/credits screens; start keys vary; mouse-only starts. | `kestrel/agent/` start step, logs |
+| S8 | **Games with no readable score.** | The meter is 80% exact where a score is visible; unclear elsewhere. | `gga_v22/returns/req_221/meter_report.json` |
+| S9 | **Actor vs coach share one GPU.** | Deep coach calls slow the actor; low token caps cut code. | Part C5 (Planto), our step-time numbers in req_221 |
+| S10 | **We cannot bound the value of a different or bigger model.** | "Harness beats backbone" (same 125B: 0.098 vs 0.39); we never tested another model in our harness. | Part C5, `ref_workbooks/` (e.g. `gga-v56-two-tier-125b`) |
+| S11 | **Puzzle, turn-based and mouse-heavy games.** | Model-written controllers fit real-time keyboard games best; clicks/drags often misplaced. | req_221 logs for puzzle games, `ref_workbooks/new_2027-01-02/gga-grid-navigation-candidate.ipynb` |
+| S12 | **Why the same code swings so much.** | Level seeds, model sampling, reply timing all vary; we do not know which dominates for us. | req_221 (two arms), Part C1 |
+| S13 | **Sample-game solvers: keep or drop?** | They add ~0.18–0.20 public and 0 private; host has not ruled. | Part C2, `submissions/version-12-0.392.ipynb` |
+| S14 | **Anything else you find** in our files that looks like a recurring failure. | — | everything |
 
 ---
 
@@ -238,9 +275,9 @@ phnghiapro (44), Planto (52), Victor Neves (55): GitHub, blogs, papers, talks, X
 
 # F. HOW TO RESEARCH
 
-1. **Orient (short):** read Part C, `research/forum/FORUM_NOTES.md`, the rules, skim `gga-agent-0-429.ipynb` and
-   v12. Write `research/agent_report/v5_00_orientation.md` (≤ 15 lines): what surprised you, what you think this
-   brief gets wrong.
+1. **Read our whole folder first** (Part D list): notes, reports, handoffs, prompts, engineer reviews, logs, lab
+   results, public notebooks, forum notes, rules, harness. Measure things from the logs yourself where useful. Write
+   `V5_WHAT_WE_KNOW.md` (see G) before going to the web. Note anything in this brief you think is wrong.
 2. **Go wide:** for each of E1–E8, list ≥ 10 candidate sources (papers, repos, posts) before reading deeply. Use many
    search phrasings; follow citations forward and backward; prefer primary sources with numbers and code.
 3. **Go deep:** read the best 3–5 per area in full. Extract the mechanism, the numbers, and the conditions.
@@ -254,7 +291,8 @@ phnghiapro (44), Planto (52), Victor Neves (55): GitHub, blogs, papers, talks, X
 7. **Estimate in one currency:** Δ mean score **per unseen game** (private board), with a range; public effect
    separately. Show the arithmetic (e.g. "+0.5 on 3 of 16 genres ≈ +0.09").
 8. **Red-team your top 5:** the strongest reason each will fail, referencing C3/C4.
-9. **Save as you go:** `v5_E1.md` … `v5_E8.md` in `research/agent_report/`, so partial work is usable.
+9. **Save as you go:** `v5_S.md` (stuck problems) and `v5_E1.md` … `v5_E8.md` in `research/agent_report/`, so
+   partial work is usable.
 
 ### Do not
 - Recommend per-game solvers for unseen games, blind overrides of the model, or naive game-over restarts.
@@ -266,22 +304,31 @@ phnghiapro (44), Planto (52), Victor Neves (55): GitHub, blogs, papers, talks, X
 
 # G. DELIVERABLES (in `research/agent_report/`)
 
+### `V5_WHAT_WE_KNOW.md` (written first, from our folder only)
+1. **What we know for certain** (measured), each with the file it comes from.
+2. **What we believe but have not proven**, and what would prove or disprove it.
+3. **What we do not know at all.**
+4. **Contradictions** between our files (e.g. a report claiming X where the logs show Y).
+5. **Our agent in one page:** how v12 actually works, from the code, not from the docs.
+6. **What every round (v01–v25) tried, what it cost, what it gained.**
+
 ### `V5_REPORT.md`
-1. **Top line (≤ 10 lines):** the idea most likely to double unseen-game scores, why, and how we will know within a
-   week.
-2. **Today's submission** (we have one per day): one exact change (file, function, setting) or "resubmit v12 to
-   measure noise", with reason and risk. Remember C1: a single submission cannot prove < 0.035.
-3. **Master ranked table:**
+1. **Top line (≤ 10 lines):** the idea most likely to double unseen-game scores, why, and what result would confirm it.
+2. **Stuck problems S1–S14:** for each, what is really going on, what the world knows about it (sources), and our
+   answer: solution / how to find out / why it cannot be solved. Details in `v5_S.md`.
+3. **Best single next submission:** one exact change (file, function, setting) or "resubmit v12 to measure noise",
+   with reason and risk. Remember C1: a single submission cannot prove < 0.035.
+4. **Master ranked table:**
 
    | Rank | Idea | Mechanism (1–2 lines) | Δ per unseen game | Δ public | Grade | Key sources | Transfer test (a–e) | In v12 / 0.429? (path) | Where it goes | Cost | How it fails |
    |---|---|---|---|---|---|---|---|---|---|---|---|
 
-4. **E1 discovery protocol** in full (the most important section).
-5. **E2 primitive library**, **E3 attempt policy**, **E4 model configuration**, **E5 coach design**, **E6 go/no-go**.
-6. **E7 adjacent-fields table** and **E8 top-team hypotheses**.
-7. **Six-week plan:** ordered experiments, each with a paired local test (same seeds, ≥ 8 non-sample games, full 10
-   minutes, written pass criterion) and the decision it drives; when to use the one daily submission.
-8. **Questions for the host** (rulings we need).
+5. **E1 discovery protocol** in full (the most important research section).
+6. **E2 primitive library**, **E3 attempt policy**, **E4 model configuration**, **E5 coach design**, **E6 go/no-go**.
+7. **E7 adjacent-fields table** and **E8 top-team hypotheses**.
+8. **Tests that would settle each top idea:** for each, the paired local test (same seeds, ≥ 8 non-sample games, full
+   10 minutes) and the written pass criterion. No schedule.
+9. **Questions for the host** (rulings we need).
 
 ### `V5_BRIEF_FOR_ENGINEER.md` (≤ 1 page)
 What to build first, second, third; source, code location, pass criterion for each.
@@ -293,10 +340,13 @@ Every source: URL/path, one line on what it gave, grade. ≥ 60 sources expected
 
 # H. SELF-CHECK (answer before you finish)
 
+- [ ] I read our whole folder and wrote V5_WHAT_WE_KNOW.md before researching outside.
+- [ ] Every stuck problem S1–S14 has an answer (solution, way to find out, or why not).
 - [ ] I read Part C and FORUM_NOTES.md; nothing I recommend is in C3/C4 without new evidence.
 - [ ] E1 has a concrete first-2-minutes protocol, not a paper summary.
 - [ ] Every ranked idea has Δ per unseen game, grade, source, transfer test, code location and failure mode.
 - [ ] I covered all of E1–E8 with ≥ 10 candidate sources each, or said why not.
-- [ ] Today's recommendation is one exact change, or plainly "resubmit v12".
+- [ ] The next-submission recommendation is one exact change, or plainly "resubmit v12".
+- [ ] I gave no schedules or weekly plans, only knowledge, answers and tests.
 - [ ] At least one idea targets **+0.10 per unseen game**, or I explained with evidence why none exists.
 - [ ] Anything I could not access is listed at the top of V5_REPORT.md.
