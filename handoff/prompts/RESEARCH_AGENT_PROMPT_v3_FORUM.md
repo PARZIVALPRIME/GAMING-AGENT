@@ -1,8 +1,10 @@
-# RESEARCH AGENT BRIEF v3: Find out what the top teams know (forum and public-work intelligence only)
+# RESEARCH AGENT BRIEF v3: Find out what the top teams know, and check it against our code
 
-> This is a **narrow, web-only** task. You do **not** need our files: everything you need is in this brief.
-> The previous research pass restated our own notes and recommended something we had already built. This time we
-> want **only new information from outside**, with a link for every claim.
+> You have **the web and read access to our whole project folder**. Use the web to find what the top teams do; use
+> the folder to check whether our agent already does it and where a change would go.
+> The previous research pass could not open our files, restated our own notes, and recommended something we had
+> already built. This time we want **new information from outside**, each item with a link, **mapped onto our
+> code** with a file path.
 
 ---
 
@@ -32,6 +34,28 @@ SGLang cache builder; turn mode; the public notebooks `ozertuu/gga-agent-0-429`,
 `evgendvorkin/gga-universal-68-73-85-23-5-game-local`, `kindasomethin/gga-0-415-thinking-coach-fast-actor-turn-mode`;
 that public scores vary between runs (0.33–0.43 for the same code).
 Mention these **only** if a source adds a **number or detail we do not have** (e.g. "X gained +0.05 from Y").
+
+### Our folder: where things are (read-only for you)
+The project root is the folder that contains `handoff/`. Notebooks are single-line JSON: read them with Python
+(`json.load(f)['cells']`, join each cell's `source`) or search their text.
+
+| What | Path |
+|---|---|
+| Rules (full text) | `docs/RULES AND OVERVIEW.txt` |
+| Official harness (scoring, protocol, game loop) | `generalist-gaming-agent/gga/` (`state.py`, `scoring.py`, `protocol.py`, `game.py`, `lockstep.py`), `generalist-gaming-agent/games.json` |
+| **Our best submission (v12, 0.392)** | `submissions/version-12-0.392.ipynb` |
+| Our other scored submissions (score in file name) | `submissions/` |
+| Our agent source and docs | `kestrel/agent/`, `kestrel/README.md`, `kestrel/REPORT.md`, `kestrel/FINAL_NOTES.md`, `v12plus/` |
+| Project scoreboard and history | `README.md` |
+| Real-model runs: 24 games × 2 arms, per-game logs | `gga_v22/returns/req_221/lab_runs/<arm>/<game>/{results.json,agent.log}`, summary `gga_v22/returns/req_221/lab.json` |
+| Older lab logs (incl. sample-game scores) | `logs/` (e.g. `logs/lab7-v15-partial.log`) |
+| Public notebooks (older) | `ref_workbooks/` |
+| Public notebooks (newest, 2 Jan 2027) | `ref_workbooks/new_2027-01-02/` |
+| Full public leaderboard, 2 Jan 2027 | `research/lb/leaderboard.csv` |
+| Our engineer's rounds and conclusions | `handoff/prompts/` (PROMPT_v20 … v26), `gga_v20/`, `gga_v21/`, `gga_v22/` |
+| Previous research pass | `research/agent_report/` (if present) |
+
+Do **not** open `.env` or any credential file.
 
 ---
 
@@ -70,6 +94,21 @@ For each of the top 20 names on https://www.kaggle.com/competitions/generalist-g
 Who built the benchmark; any paper, blog or repo; how human baselines were set; stated intentions ("what a good agent
 should do"). These hint at what scores well.
 
+### Step 5: Check every finding against our code (uses the folder)
+For each finding from Steps 1–4:
+1. **Do we already do it?** Search `submissions/version-12-0.392.ipynb` and `kestrel/agent/` for it. Answer yes /
+   partly / no, with the function or setting name and path.
+2. **Where would it go?** Name the file and function in v12 that would change, and what the change is (one line).
+3. **Is there evidence in our own runs?** Where relevant, check `gga_v22/returns/req_221/` logs (e.g. if a finding is
+   "top teams restart early after game over", measure how long our agent spends on game-over screens).
+4. **Sample games:** from `logs/` and the public notebooks, report what we and the best public notebooks score on the
+   4 sample games, so we know how much of any public score is sample-only (this part does not help the private board).
+
+### Step 6: Build today's candidate list
+From Steps 1–5, list at most 5 changes we could put into a submission **today**, ranked by expected gain on the
+**private** board (hidden games), with the public gain shown separately. A change qualifies only if it has an outside
+source with a link **and** a named place in our code.
+
 ---
 
 ## 3. Deliverable: one file, `FORUM_INTEL.md`, in exactly this structure
@@ -80,8 +119,8 @@ credible without numbers; C = your inference).
 
 **B. New findings table:** only items not in the "already known" list.
 
-| # | Finding (specific) | Who said it / where | Link | Grade | What we should do with it |
-|---|---|---|---|---|---|
+| # | Finding (specific) | Who said it / where | Link | Grade | Do we have it? (path/function) | Where it would go in v12 | Δprivate / Δpublic (range) |
+|---|---|---|---|---|---|---|---|
 
 **C. Host clarifications:** every rule-relevant host statement, quoted briefly, with link and date (external data,
 pre-trained or fine-tuned models, larger models, hard-coding, sample-game scripting, anything about hidden games).
@@ -94,7 +133,21 @@ pre-trained or fine-tuned models, larger models, hard-coding, sample-game script
 **F. Thread log:** every thread opened, with columns: title, link, date, author (rank if top 100), useful? (yes/no),
 one-line note. Must have ≥ 40 rows, or a stated reason why not.
 
-**G. Access problems:** every page you could not load or read (login walls, rendering), so we can open it ourselves.
+**G. Access problems:** every page or file you could not load or read (login walls, rendering), so we can open it
+ourselves.
+
+**H. Today's candidates (Step 6):** at most 5 rows.
+
+| Rank | Change | Outside source (link) | Our code location | Δprivate | Δpublic | Risk | How we test it |
+|---|---|---|---|---|---|---|---|
+
+Then one sentence: "If we can do only one thing today, do #_ because ...". If nothing qualifies, say so.
+
+**I. Hand-off for our engineer (≤ 15 lines):** what to build, in order, each with link, code location and the result
+that would make us keep or drop it.
+
+Write the file to `research/agent_report/FORUM_INTEL.md` (create the folder if needed). Write nothing else in our
+folder.
 
 ---
 
@@ -108,9 +161,15 @@ one-line note. Must have ≥ 40 rows, or a stated reason why not.
   first line, and fill Section G with the exact URLs you need us to open. Do not invent content.
 - Public material only. Do not contact anyone, post anything, or try to identify the hidden games (report only what
   hosts have said about it).
+- **Our folder is read-only** except `research/agent_report/`. Do not run notebooks, submit, or push to git. Never
+  open `.env`.
+- **Web first, folder second.** Spend most of your time on Steps 1–3; use the folder to check and place findings,
+  not to summarise our own notes back to us.
 
 ## 5. Self-check before you finish
 - [ ] ≥ 40 threads in the log, with links (or a stated reason).
 - [ ] Every row in table B is new to us and has a link.
 - [ ] Section A names concrete methods, not categories ("uses Qwen3-VL-32B as coach at 2 Hz" rather than "better model").
 - [ ] Nothing from the "already known" list is presented as a finding.
+- [ ] Every row in table B says whether v12 already does it, with a path.
+- [ ] Section H has only items with both an outside link and a code location, or says nothing qualifies.
